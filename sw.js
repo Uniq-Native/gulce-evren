@@ -10,12 +10,14 @@
    Hikâye atölyesi (hikaye/) de aynı oturum motorunu kullanır; resim bankası SHELL'de değil, açılınca önbelleğe girer.
    Ana sayfanın "Günün bilgisi" kutusu content/bilgi.json ve shared/bilgi.js ile çalışır (eski content/uzay.json artık okunmuyor).
    Uzay Yolculuğu (yolculuk/): ana sayfa şeridi ve veli kartı yolculuk/logic.js'i yükler; durak görselleri img/yolculuk/ kurulumda iner.
-   Rover Görevleri (rover/): Blockly kütüphanesi ve medyası rover/lib/blockly altında, kurulumda iner (CDN yok, çevrimdışı çalışır). */
-var VERSION = "gulce-v40";
+   Rover Görevleri (rover/): Blockly kütüphanesi ve medyası rover/lib/blockly altında, kurulumda iner (CDN yok, çevrimdışı çalışır).
+   Dünya Kâşifi (dunya/): kabuk ve ülke listesi kurulumda iner; harita (dunya/content/harita.json) içerik kuralıyla açılınca,
+   bayraklar (dunya/bayrak/) ilk görüldüklerinde önbelleğe girer. Veli kartı dunya/logic.js'i yükler. */
+var VERSION = "gulce-v41";
 var SHELL = [
   "./", "index.html", "modules.json", "content/bilgi.json", "shared/bilgi.js", "manifest.webmanifest", "shared/gulce.js", "shared/mic.js", "shared/ui.css", "shared/bulut.js", "shared/bulut-ayar.js", "shared/guncelle.js", "shared/nova.js",
   "icons/icon-192.png", "icons/icon-512.png",
-  "img/moduller/carpim.webp", "img/moduller/bolme.webp", "img/moduller/ingilizce.webp", "img/moduller/okuma.webp", "img/moduller/hikaye.webp", "img/moduller/ses.svg", "img/moduller/dersler.svg", "img/moduller/rover.svg",
+  "img/moduller/carpim.webp", "img/moduller/bolme.webp", "img/moduller/ingilizce.webp", "img/moduller/okuma.webp", "img/moduller/hikaye.webp", "img/moduller/ses.svg", "img/moduller/dersler.svg", "img/moduller/rover.svg", "img/moduller/dunya.svg",
   "carpim/", "carpim/index.html",
   "ingilizce/", "ingilizce/index.html", "ingilizce/app.js", "ingilizce/style.css", "ingilizce/content/index.json",
   "bolme/", "bolme/index.html", "bolme/app.js", "bolme/logic.js", "bolme/style.css",
@@ -31,7 +33,8 @@ var SHELL = [
   "rover/lib/blockly/media/1x1.gif", "rover/lib/blockly/media/delete-icon.svg", "rover/lib/blockly/media/dropdown-arrow.svg", "rover/lib/blockly/media/foldout-icon.svg", "rover/lib/blockly/media/handclosed.cur", "rover/lib/blockly/media/handdelete.cur", "rover/lib/blockly/media/handopen.cur", "rover/lib/blockly/media/pilcrow.png", "rover/lib/blockly/media/quote0.png", "rover/lib/blockly/media/quote1.png", "rover/lib/blockly/media/resize-handle.svg", "rover/lib/blockly/media/sprites.svg",
   "yolculuk/", "yolculuk/index.html", "yolculuk/app.js", "yolculuk/logic.js", "yolculuk/style.css", "yolculuk/content/duraklar.json",
   "img/yolculuk/ay.webp", "img/yolculuk/venus.webp", "img/yolculuk/merkur.webp", "img/yolculuk/gunes.webp", "img/yolculuk/mars.webp", "img/yolculuk/jupiter.webp", "img/yolculuk/io.webp", "img/yolculuk/europa.webp", "img/yolculuk/ganymede.webp", "img/yolculuk/kallisto.webp", "img/yolculuk/saturn.webp", "img/yolculuk/titan.webp", "img/yolculuk/enceladus.webp", "img/yolculuk/uranus.webp", "img/yolculuk/neptun.webp", "img/yolculuk/triton.webp", "img/yolculuk/pluton.webp", "img/yolculuk/voyager.webp", "img/yolculuk/ulker.webp", "img/yolculuk/orion.webp", "img/yolculuk/samanyolu.webp", "img/yolculuk/andromeda.webp",
-  "hikaye/", "hikaye/index.html", "hikaye/app.js", "hikaye/logic.js", "hikaye/depo.js", "hikaye/cizim.js", "hikaye/style.css", "hikaye/content/resimler.json"
+  "hikaye/", "hikaye/index.html", "hikaye/app.js", "hikaye/logic.js", "hikaye/depo.js", "hikaye/cizim.js", "hikaye/style.css", "hikaye/content/resimler.json",
+  "dunya/", "dunya/index.html", "dunya/app.js", "dunya/logic.js", "dunya/harita.js", "dunya/style.css", "dunya/content/ulkeler.json"
 ];
 
 self.addEventListener("install", function (e) {
@@ -59,7 +62,8 @@ self.addEventListener("fetch", function (e) {
      önbellekte varsa ağa hiç gidilmez, yoksa ilk açılışta önbelleğe girer. Böylece bir kez açılan hikâye internetsiz de okunur
      (Nova internetsiz gelmez). Kayıtlı sesler artık yok. */
   /* Hikâye atölyesinin resim bankası (hikaye/resim/, küçükleri resim/k/) da aynı yolla: kurulumda inmez, açılan resim önbelleğe girer. */
-  if (/\/okuma\/content\/.+\.webp$/.test(path) || /\/hikaye\/resim\/.+\.webp$/.test(path)) {
+  /* Dünya Kâşifi bayrakları da: yalnız görülen bayrak iner ve önbellekte kalır. */
+  if (/\/okuma\/content\/.+\.webp$/.test(path) || /\/hikaye\/resim\/.+\.webp$/.test(path) || /\/dunya\/bayrak\/[a-z]+\.svg$/.test(path)) {
     e.respondWith(caches.match(req.url).then(function (hit) {
       return hit || fetch(req.url).then(function (res) {
         if (res.status === 200) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(req.url, copy); }); }

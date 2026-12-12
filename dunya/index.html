@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0A0F24">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<title>Gülce'nin Dünya Kâşifi</title>
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/bulut-ayar.js"></script>
+<script src="../shared/bulut.js"></script>
+<script src="../shared/gulce.js"></script>
+<script src="logic.js"></script>
+<script src="harita.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="home" id="homeLink" href="../" aria-label="Ana sayfaya dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 3.8l9 7.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 10.2V20h4.9v-5.6h3V20h4.9v-9.8L12 5.2z" fill="currentColor"/></svg><span>Ana sayfa</span></a>
+  <h1 id="title">Gülce'nin Dünya Kâşifi</h1>
+  <span class="badge" id="todayBadge">Bugün yapılmadı</span>
+</header>
+
+<!-- ANA EKRAN -->
+<section id="home" class="screen fit on">
+  <div class="ust">
+    <div class="oyunlar" id="oyunlar"></div>
+    <div class="yan">
+      <button class="panel pas-kart" id="pasBtn" type="button">
+        <span class="pas-kapak" aria-hidden="true"><b>PASAPORT</b><i></i><small>DÜNYA KÂŞİFİ</small></span>
+        <span class="pas-yazi"><b id="pasSayi">0 damga</b><small id="pasAlt">Her ülkeyi 3 kez bil, damgası pasaportuna girsin.</small></span>
+      </button>
+      <div class="panel kademe-kart">
+        <div class="et">Kademe</div>
+        <div id="kademeler" class="kademeler"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OYUN -->
+<section id="oyun" class="screen fit">
+  <div class="progress"><i id="progBar"></i></div>
+  <div class="qhead">
+    <span class="chip" id="qOyun"></span>
+    <span class="muted" id="qSayi"></span>
+    <button class="key small" id="araBtn" type="button">Ara ver</button>
+  </div>
+  <div class="panel qcard soru" id="soru">
+    <div class="sorusatir">
+      <img class="sbayrak" id="sBayrak" alt="" hidden>
+      <div class="sorumetin">
+        <div class="prompt" id="sMetin"></div>
+        <div class="alt-en" id="sAlt"></div>
+      </div>
+      <button class="say" id="sDinle" type="button" aria-label="Dinle" hidden>🔊</button>
+    </div>
+    <div class="harita-kap" id="haritaKap" hidden>
+      <div class="zoom">
+        <button type="button" id="zArti" aria-label="Yakınlaştır">+</button>
+        <button type="button" id="zEksi" aria-label="Uzaklaştır">−</button>
+        <button type="button" id="zSifir" aria-label="Bütün dünya">⤢</button>
+      </div>
+      <div class="ipucu" id="ipucu" hidden></div>
+    </div>
+    <div class="secenekler" id="secenekler" hidden></div>
+  </div>
+  <div class="feedback" id="feedback" hidden>
+    <div class="fb" id="fbMetin"></div>
+    <button class="key primary" id="devamBtn" type="button">Devam</button>
+  </div>
+</section>
+
+<!-- BİTİŞ -->
+<section id="bitti" class="screen fit">
+  <div class="panel donecard esnek">
+    <div class="huge">🌍</div>
+    <div class="big" id="bitBaslik">Tur tamam!</div>
+    <div class="muted" id="bitAlt"></div>
+    <div class="yeni-damgalar kay" id="bitDamga"></div>
+    <div class="dugmeler">
+      <button class="key" id="tekrarBtn" type="button">Bir tur daha</button>
+      <button class="key" id="bitPasBtn" type="button">Pasaportu aç</button>
+      <button class="key primary" id="donBtn" type="button">Kâşif üssüne dön</button>
+    </div>
+  </div>
+</section>
+
+<!-- PASAPORT -->
+<section id="pasaport" class="screen fit">
+  <div class="pas-bas">
+    <button class="key small" id="pasGeri" type="button">‹ Geri</button>
+    <div class="big">Pasaportum</div>
+    <div class="muted" id="pasOzet"></div>
+  </div>
+  <div class="kitalar-serit" id="pasKita"></div>
+  <div class="damgalar kay" id="damgalar"></div>
+</section>
+
+<div class="kart-arka" id="kartArka" hidden>
+  <div class="panel ulke-kart" role="dialog" aria-modal="true" aria-labelledby="kAd">
+    <button class="kapat" id="kKapat" type="button" aria-label="Kapat">×</button>
+    <img class="kbayrak" id="kBayrak" alt="">
+    <div class="kad" id="kAd"></div>
+    <div class="ken"><span id="kEn" lang="en"></span> <button class="say" id="kDinle" type="button" aria-label="İngilizce adını dinle">🔊</button></div>
+    <dl>
+      <dt>Başkent</dt><dd id="kBaskent"></dd>
+      <dt>Kıta</dt><dd id="kKita"></dd>
+    </dl>
+    <p class="kbilgi" id="kBilgi"></p>
+    <div class="kdamga" id="kDamga"></div>
+  </div>
+</div>
+
+<div class="loading" id="loading">Yükleniyor…</div>
+<p class="credit">Harita: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (kamu malı). Bayraklar: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a>, MIT lisansı.</p>
+<script src="app.js"></script>
+</body>
+</html>

@@ -32,3 +32,4 @@ jobs:
       - run: node scripts/test-yolculuk.mjs
       - run: node scripts/test-hikaye.mjs
       - run: node scripts/test-rover.mjs
+      - run: node scripts/test-dunya.mjs

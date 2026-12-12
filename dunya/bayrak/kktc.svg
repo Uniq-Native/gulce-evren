@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="flag-kktc" viewBox="50 0 800 600">
+  <path fill="#fff" d="M0 0h900v600H0z"/>
+  <path fill="#e30a17" d="M0 60h900v60H0zm0 420h900v60H0z"/>
+  <circle cx="300" cy="300" r="150" fill="#e30a17"/>
+  <circle cx="337.5" cy="300" r="120" fill="#fff"/>
+  <path fill="#e30a17" d="m417.5 300 135.7-44.1-83.9 115.4V228.7l83.9 115.4z"/>
+</svg>
