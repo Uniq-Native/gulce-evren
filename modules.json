@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "homeOrder": ["konusma", "dersler", "kelime", "okuma", "bilsem", "yarisma", "rover", "dunya", "ses", "ingilizce", "carpim", "bolme", "hikaye"],
+  "homeOrder": ["konusma", "dersler", "kelime", "okuma", "bilsem", "yarisma", "sekil", "rover", "dunya", "ses", "ingilizce", "carpim", "bolme", "hikaye"],
   "subjects": [
     {
       "id": "matematik",
@@ -44,6 +44,17 @@
           "image": null,
           "progressKey": "gulce.bilsem",
           "daily": false
+        },
+        {
+          "id": "sekil",
+          "href": "sekil/",
+          "title": "Şekil Atölyesi",
+          "text": "Tangram, pentomino, simetri ve küp açınımı: parçaları çevir, döndür, yerleştir.",
+          "glyph": "◭",
+          "color": "coral",
+          "image": "img/moduller/sekil.svg",
+          "progressKey": "gulce.sekil",
+          "daily": true
         }
       ]
     },

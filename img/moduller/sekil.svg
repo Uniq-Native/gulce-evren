@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="gok" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#151C46"/>
+      <stop offset="1" stop-color="#2B2468"/>
+    </linearGradient>
+    <radialGradient id="isik" cx=".72" cy=".2" r=".6">
+      <stop offset="0" stop-color="#5EE6C8" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#5EE6C8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#gok)"/>
+  <rect width="512" height="512" fill="url(#isik)"/>
+  <g fill="#FFFFFF">
+    <circle cx="58" cy="64" r="3"/><circle cx="140" cy="36" r="2"/><circle cx="430" cy="58" r="2.5"/><circle cx="470" cy="150" r="2"/>
+    <circle cx="44" cy="210" r="2"/><circle cx="92" cy="330" r="2.5"/><circle cx="452" cy="300" r="2"/><circle cx="400" cy="420" r="3"/>
+    <circle cx="70" cy="452" r="2"/><circle cx="300" cy="40" r="1.8"/>
+  </g>
+  <g fill="#FFD166">
+    <path d="M396 196 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6z"/>
+    <path d="M108 128 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z"/>
+  </g>
+  <!-- tangram roketi -->
+  <g stroke="#0A0F24" stroke-width="5" stroke-linejoin="round" transform="rotate(-18 256 270)">
+    <polygon points="196,170 316,170 256,110" fill="#6FC8FF"/>
+    <polygon points="196,170 316,170 196,290" fill="#FF8A6B"/>
+    <polygon points="316,170 316,290 196,290" fill="#FFD166"/>
+    <polygon points="196,230 196,290 136,350 136,290" fill="#9B8CFF"/>
+    <polygon points="316,230 316,290 376,350 376,290" fill="#5EE6C8"/>
+    <polygon points="226,290 286,290 286,330 226,330" fill="#A8E86A"/>
+    <polygon points="230,334 282,334 256,410" fill="#FF8A6B" opacity=".9" stroke="none"/>
+    <polygon points="240,334 272,334 256,384" fill="#FFD166" stroke="none"/>
+  </g>
+</svg>

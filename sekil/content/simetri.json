@@ -1,0 +1,180 @@
+{
+ "schema": 1,
+ "renkler": {
+  "a": "#FFD166",
+  "b": "#6FC8FF",
+  "c": "#FF8A6B",
+  "d": "#A8E86A",
+  "e": "#9B8CFF"
+ },
+ "seviyeler": [
+  {
+   "id": "s01",
+   "ad": "Desen",
+   "eksen": "dikey",
+   "taraf": "sol",
+   "resim": ["..aa..", ".aaaa.", "..aa..", "..aa..", "..aa..", "......"]
+  },
+  {
+   "id": "s02",
+   "ad": "Desen",
+   "eksen": "dikey",
+   "taraf": "sag",
+   "resim": ["..aa..", ".aaaa.", ".aaaa.", ".aaaa.", "......", "......"]
+  },
+  {
+   "id": "s03",
+   "ad": "Küçük robot",
+   "eksen": "dikey",
+   "taraf": "sol",
+   "resim": ["..aa..", ".a..a.", "aaaaaa", "a.aa.a", "..aa..", ".a..a."]
+  },
+  {
+   "id": "s04",
+   "ad": "Desen",
+   "eksen": "yatay",
+   "taraf": "ust",
+   "resim": ["aa....", ".aa...", ".aaa..", ".aaa..", ".aa...", "aa...."]
+  },
+  {
+   "id": "s05",
+   "ad": "Desen",
+   "eksen": "yatay",
+   "taraf": "alt",
+   "resim": ["......", ".aaa..", "aaaaa.", "aaaaa.", ".aaa..", "......"]
+  },
+  {
+   "id": "s06",
+   "ad": "İki renk",
+   "eksen": "dikey",
+   "taraf": "sag",
+   "resim": ["......", "ab..ba", "bbaabb", ".abba.", "..bb..", "..aa.."]
+  },
+  {
+   "id": "s07",
+   "ad": "İki renk",
+   "eksen": "yatay",
+   "taraf": "ust",
+   "resim": ["...b..", ".aaba.", ".abaa.", ".abaa.", ".aaba.", "...b.."]
+  },
+  {
+   "id": "s08",
+   "ad": "Roket",
+   "eksen": "dikey",
+   "taraf": "sol",
+   "resim": ["...aa...", "..aaaa..", "..abba..", "..aaaa..", "..aaaa..", ".caaaac.", "cc.aa.cc", "...dd..."]
+  },
+  {
+   "id": "s09",
+   "ad": "Kalp",
+   "eksen": "dikey",
+   "taraf": "sag",
+   "resim": [".aa..aa.", "aaaaaaaa", "aabaabaa", "aaaaaaaa", ".aaaaaa.", "..aaaa..", "...aa...", "........"]
+  },
+  {
+   "id": "s10",
+   "ad": "Balık",
+   "eksen": "yatay",
+   "taraf": "ust",
+   "resim": ["..aaa...", ".aaaaa.a", "aabaaaaa", "aaaaaaa.", "aaaaaaa.", "aabaaaaa", ".aaaaa.a", "..aaa..."]
+  },
+  {
+   "id": "s11",
+   "ad": "Büyük desen",
+   "eksen": "dikey",
+   "taraf": "sol",
+   "resim": ["accaacca", "aaaaaaaa", ".caccac.", ".aa..aa.", "..c..c..", "........", "........", "........"]
+  },
+  {
+   "id": "s12",
+   "ad": "Büyük desen",
+   "eksen": "yatay",
+   "taraf": "alt",
+   "resim": ["........", "c.cc....", "ccccbcc.", ".bcbb...", ".bcbb...", "ccccbcc.", "c.cc....", "........"]
+  },
+  {
+   "id": "s13",
+   "ad": "Çapraz ayna",
+   "eksen": "capraz",
+   "taraf": "alt",
+   "resim": ["aaa...", "aaa...", "aaa...", "......", "......", "......"]
+  },
+  {
+   "id": "s14",
+   "ad": "Çapraz ayna",
+   "eksen": "capraz",
+   "taraf": "ust",
+   "resim": ["aaa...", "aaa...", "aaaa..", "..a...", "......", "......"]
+  },
+  {
+   "id": "s15",
+   "ad": "Ters çapraz",
+   "eksen": "ters-capraz",
+   "taraf": "ust",
+   "resim": ["..bbb.", ".bbbbb", "....bb", "....bb", "....b.", "......"]
+  },
+  {
+   "id": "s16",
+   "ad": "Çapraz iki renk",
+   "eksen": "capraz",
+   "taraf": "alt",
+   "resim": ["ac.aa.", "ccccc.", ".c.a..", "aca...", "ac....", "......"]
+  },
+  {
+   "id": "s17",
+   "ad": "Uzaylı",
+   "eksen": "dikey",
+   "taraf": "sag",
+   "resim": [".a....a.", "..a..a..", "..aaaa..", ".abaaba.", "aaaaaaaa", "a.aaaa.a", "a.a..a.a", "...cc..."]
+  },
+  {
+   "id": "s18",
+   "ad": "Uzay gemisi",
+   "eksen": "yatay",
+   "taraf": "ust",
+   "resim": ["..aa....", "...aa...", "ccaaaaa.", "..aaabba", "..aaabba", "ccaaaaa.", "...aa...", "..aa...."]
+  },
+  {
+   "id": "s19",
+   "ad": "Kelebek",
+   "eksen": "dikey",
+   "taraf": "sol",
+   "resim": ["aa....aa", "aba..aba", "abbccbba", ".aaccaa.", ".aaccaa.", "abbccbba", "abaccaba", "aa....aa"]
+  },
+  {
+   "id": "s20",
+   "ad": "Büyük çapraz",
+   "eksen": "capraz",
+   "taraf": "ust",
+   "resim": ["........", "........", "......a.", ".....aaa", "....bbba", "...abbba", "..aabbba", "...aaaab"]
+  },
+  {
+   "id": "s21",
+   "ad": "Büyük ters çapraz",
+   "eksen": "ters-capraz",
+   "taraf": "alt",
+   "resim": [".dc.d...", ".dcdd...", ".dddd...", "..ddcddd", "....ddd.", "....ddcc", ".....ddd", "........"]
+  },
+  {
+   "id": "s22",
+   "ad": "Üç renk",
+   "eksen": "dikey",
+   "taraf": "sag",
+   "resim": ["...bb...", "..aaaa..", "..bbbb..", ".bbddbb.", "..bddb..", "..dddd..", ".abaaba.", ".baaaab."]
+  },
+  {
+   "id": "s23",
+   "ad": "Üç renkli çapraz",
+   "eksen": "capraz",
+   "taraf": "alt",
+   "resim": ["........", "....b...", "...aaaaa", "..a..ab.", ".ba..bac", "..aabcca", "..abacaa", "..a.caa."]
+  },
+  {
+   "id": "s24",
+   "ad": "Üç renk",
+   "eksen": "yatay",
+   "taraf": "alt",
+   "resim": ["....bee.", "...cbc..", "..ccbbee", "..cccecc", "..cccecc", "..ccbbee", "...cbc..", "....bee."]
+  }
+ ]
+}
