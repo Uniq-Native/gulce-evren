@@ -20,6 +20,7 @@ Tablette Chrome'da açıp menüden **"Ana ekrana ekle" / "Uygulamayı yükle"** 
 | `hikaye/` | Türkçe ve okuma → Hikâye atölyesi: Captain Nova ile sesli konuşarak Türkçe kendi hikâyesini kurar, resimlerini çizer ya da seçer; bitenler kitap rafına girer. |
 | `bilsem/` | BİLSEM hazırlık → Deneme Uçuşu: tablet sınavına benzer süreli deneme (40 ya da 18 soru) ve 9 soru türünde çalışma. Sorular her açılışta `bilsem/logic.js` tarafından yeniden üretilir. MEB soru sayısını, süresini ve içeriğini yayımlamadığı için sayı ve süreler tahmindir. |
 | `rover/` | Kodlama → Rover Görevleri: Blockly ile blokla kodlama, Mars aracı ızgara haritada yürür (25 görev: sıralama, döngü, koşul, iç içe, fonksiyon). |
+| `dunya/` | Dünya ve bilim → Dünya Kâşifi: harita (dokunmatik yakınlaştırma), kıtalar, okyanuslar, ülkeler, bayraklar, başkentler, İngilizce ülke adları; bilinen ülkeler pasaporta damga olur. |
 | `yolculuk/` | Uzay Yolculuğu: bütün modüllerin ortak ilerleme ve ödül döngüsü (kutucuk değil; ana sayfada selamın altındaki gemi şeridinden açılır). |
 | `shared/` | Ortak parçalar: `gulce.js` (isim, kayıt, gün serisi), `mic.js` (sesli giriş), `ui.css` (renkler, düğmeler). |
 
@@ -54,7 +55,7 @@ https://uniq-native.github.io/gulce-evren/?ad=Mira
 - `color`: `lime`, `sky`, `amber`, `coral`.
 - `image`: kutucuk görseli, `img/moduller/<id>.png`, **512×512 PNG**, kenarlara kadar dolu kare (köşeler sayfada yuvarlatılır, yazı yok). Yoksa ya da yüklenemezse `glyph` gösterilir.
 4. `sw.js` içindeki `SHELL` listesine modülün dosyalarını ekle ve `VERSION` değerini artır (yoksa tabletteki eski önbellek kalır).
-5. Ana sayfadaki yerini `modules.json` kökündeki `homeOrder` dizisinde belirle: kartlar konuya göre gruplanmadan bu sırayla tek liste olarak dizilir (yeni modül için id'yi istenen yere yaz). Şu anki sıra: Captain Nova Konuşma Atölyesi, Nova ile Dersler, Kelime Kâşifi, Okuma köşesi, BİLSEM Deneme Uçuşu, Rover Görevleri, Ses ve kelime oyunları, Novakid çalışması, Çarpım Makinesi, Bölme Atölyesi, Hikâye atölyesi, sonra yakında kartları. Her modül dizide tam bir kez bulunur; "yakında" kartları en sonda durur. Konu (ders) bilgisi kartta ve veli ekranında aynen kalır.
+5. Ana sayfadaki yerini `modules.json` kökündeki `homeOrder` dizisinde belirle: kartlar konuya göre gruplanmadan bu sırayla tek liste olarak dizilir (yeni modül için id'yi istenen yere yaz). Şu anki sıra: Captain Nova Konuşma Atölyesi, Nova ile Dersler, Kelime Kâşifi, Okuma köşesi, BİLSEM Deneme Uçuşu, Rover Görevleri, Dünya Kâşifi, Ses ve kelime oyunları, Novakid çalışması, Çarpım Makinesi, Bölme Atölyesi, Hikâye atölyesi, sonra yakında kartları. Her modül dizide tam bir kez bulunur; "yakında" kartları en sonda durur. Konu (ders) bilgisi kartta ve veli ekranında aynen kalır.
 6. `node scripts/validate-modules.mjs` çalıştır (`homeOrder` dahil).
 
 ## Ortak sesli giriş (`shared/mic.js`)
@@ -405,3 +406,12 @@ node scripts/build-carpim.mjs && node scripts/validate-modules.mjs && node scrip
 ## Yayınlama
 
 `main` dalına gelen değişiklikler GitHub Pages tarafından kök dizinden otomatik yayınlanır. Firebase Hosting yapılandırması repoda duruyor, ancak hesabın Google Cloud proje kotası dolu olduğu için kullanılmıyor.
+
+## Dünya Kâşifi (`dunya/`)
+
+Kısa turlar (8 soru): **kıtalar ve okyanuslar** (haritada bul), **ülkeyi bul** (haritaya dokun; iki parmakla yakınlaştırma, +/− düğmeleri), **bayraklar** (bayrağı ya da adı seç), **başkentler** (seçmeli), **İngilizce adlar** (cihazın İngilizce sesiyle söylenir). Üç kademe: 1) Türkiye, komşuları (KKTC dahil) ve büyük ülkeler, 2) Avrupa, 3) dünya; bir kademe öncekinin yarısı damgalanınca açılır. Bir ülke 3 kez doğru bilinince (yanlış bir basamak geri götürür) pasaporta damga olur; damgaya dokununca bayrak, başkent, İngilizce ad ve kısa bir bilgi açılır.
+
+- Ülkeler, başkentler, bilgiler: `dunya/content/ulkeler.json` (Türkçe adlar Dışişleri/TDK yazımıyla). Tartışmalı ya da ülke olmayan yerler (`kademe: 0`) haritada çizilir ama sorulmaz; başkenti tek olmayan ülkeler başkent oyununa girmez.
+- Harita: Natural Earth 1:10m, Türkiye bakış açısı (kamu malı), `node scripts/dunya-veri.mjs harita` ile sadeleştirilmiş `dunya/content/harita.json` (~125 KB). Bayraklar: flag-icons (MIT, lisans `dunya/bayrak/LICENSE-flag-icons.txt`), yalnız kullanılanlar, `node scripts/dunya-veri.mjs bayrak`. KKTC bayrağını betik çizer. Ham veri depoya girmez.
+- Kayıt: `gulce.dunya` = `{ countries: {iso: {box, right, wrong, last, damga}}, kitalar: {...}, sessions: [{date, oyun, kademe, total, correct, secs}] }`. Biten her tur Uzay Yolculuğu'na günde 1 yakıt verir; veli ekranında damga sayısı ve kıta dağılımı görünür.
+- Test: `node scripts/test-dunya.mjs`.

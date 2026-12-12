@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "homeOrder": ["konusma", "dersler", "kelime", "okuma", "bilsem", "rover", "ses", "ingilizce", "carpim", "bolme", "hikaye"],
+  "homeOrder": ["konusma", "dersler", "kelime", "okuma", "bilsem", "rover", "dunya", "ses", "ingilizce", "carpim", "bolme", "hikaye"],
   "subjects": [
     {
       "id": "matematik",
@@ -122,6 +122,23 @@
           "image": "img/moduller/dersler.svg",
           "progressKey": "gulce.dersler",
           "daily": false
+        }
+      ]
+    },
+    {
+      "id": "dunya-bilim",
+      "title": "Dünya ve bilim",
+      "modules": [
+        {
+          "id": "dunya",
+          "href": "dunya/",
+          "title": "Dünya Kâşifi",
+          "text": "Harita, kıtalar, okyanuslar, bayraklar ve başkentler; bildiğin ülkeler pasaportuna damga olur.",
+          "glyph": "🌍",
+          "color": "sky",
+          "image": "img/moduller/dunya.svg",
+          "progressKey": "gulce.dunya",
+          "daily": true
         }
       ]
     },

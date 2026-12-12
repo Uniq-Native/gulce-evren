@@ -19,10 +19,10 @@
   /* grafik.js'in döndürdüğü SVG metni (içindeki bütün metinler kaçışlı) */
   function grafik(svg, cls) { var d = el("div", cls); d.innerHTML = svg; return d; }
 
-  var KEYS = ["gulce.stats", "gulce.bolme", "gulce.en", "gulce.kelime", "gulce.ses", "gulce.bilsem", "gulce.okuma", "gulce.konusma", "gulce.dersler", "gulce.rover"];
-  var NAMES = { "gulce.stats": "Çarpım Makinesi", "gulce.bolme": "Bölme Atölyesi", "gulce.en": "Novakid çalışması", "gulce.kelime": "Kelime Kâşifi", "gulce.ses": "Ses ve kelime oyunları", "gulce.bilsem": "BİLSEM denemesi", "gulce.okuma": "Okuma köşesi", "gulce.konusma": "Captain Nova Konuşma Atölyesi", "gulce.dersler": "Nova ile Dersler", "gulce.rover": "Rover Görevleri" };
+  var KEYS = ["gulce.stats", "gulce.bolme", "gulce.en", "gulce.kelime", "gulce.ses", "gulce.bilsem", "gulce.okuma", "gulce.konusma", "gulce.dersler", "gulce.rover", "gulce.dunya"];
+  var NAMES = { "gulce.stats": "Çarpım Makinesi", "gulce.bolme": "Bölme Atölyesi", "gulce.en": "Novakid çalışması", "gulce.kelime": "Kelime Kâşifi", "gulce.ses": "Ses ve kelime oyunları", "gulce.bilsem": "BİLSEM denemesi", "gulce.okuma": "Okuma köşesi", "gulce.konusma": "Captain Nova Konuşma Atölyesi", "gulce.dersler": "Nova ile Dersler", "gulce.rover": "Rover Görevleri", "gulce.dunya": "Dünya Kâşifi" };
   /* Modül görselleri (modules.json image, sw.js SHELL'de); görseli olmayanda simge */
-  var GORSEL = { "gulce.stats": "carpim.webp", "gulce.bolme": "bolme.webp", "gulce.en": "ingilizce.webp", "gulce.ses": "ses.svg", "gulce.okuma": "okuma.webp", "gulce.dersler": "dersler.svg", "gulce.rover": "rover.svg" };
+  var GORSEL = { "gulce.stats": "carpim.webp", "gulce.bolme": "bolme.webp", "gulce.en": "ingilizce.webp", "gulce.ses": "ses.svg", "gulce.okuma": "okuma.webp", "gulce.dersler": "dersler.svg", "gulce.rover": "rover.svg", "gulce.dunya": "dunya.svg" };
   var GLIF = { "gulce.kelime": "Aa", "gulce.bilsem": "◈", "gulce.konusma": "N" };
   var BIRIM = { "gulce.okuma": "hikâye", "gulce.konusma": "sohbet", "gulce.dersler": "ders", "gulce.rover": "görev" };
   var GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
@@ -622,6 +622,20 @@
     if (o.taslak) box.appendChild(el("p", "empty", "Yarım kalan hikâye: " + o.taslak));
   }
 
+  /* Dünya Kâşifi: "gulce.dunya" (dunya/logic.js). Damga sayısı, kıta dağılımı, kademeler, son damgalar. */
+  function renderDunya(d) {
+    var box = $("dunya"), DL = window.DunyaLogic; box.textContent = "";
+    if (!DL) return;
+    getJSON("../dunya/content/ulkeler.json").then(function (veri) {
+      var o = DL.ozet(veri, d, G.today());
+      box.appendChild(ministat([[String(o.damga), "damga · " + o.toplam + " ülkeden"], [String(o.ogreniliyor), "öğreniliyor · ülke"], [String(o.tur), "toplam · tur"]]));
+      var kt = DL.KITALAR.filter(function (k) { return o.kitalar[k.id]; }).map(function (k) { return k.ad + " " + o.kitalar[k.id]; });
+      bolum(box, "Kıtalara göre damgalar", cipler(kt.length ? kt : ["Henüz damga yok"], kt.length ? "ok" : ""));
+      bolum(box, "Kademeler", cipler(o.kademeler.map(function (k) { return k.no + ". " + k.ad + ": " + k.damga + "/" + k.toplam + (k.acik ? "" : " (kilitli)"); })));
+      if (o.son.length) bolum(box, "Son damgalar", cipler(o.son.map(function (x) { return (x.ulke.kisa || x.ulke.tr) + " · " + tarih(x.tarih); })));
+    }).catch(function () { box.appendChild(el("p", "empty", "Ülke listesi yüklenemedi.")); });
+  }
+
   /* Kelime Kâşifi seviye ilerlemesi (CEFR-J): A1, A2, B1 için öğrenilen / toplam (ilerleme halkası) */
   function renderSeviye(data) {
     var H = window.GulceHafta, sec = $("seviyeKart");
@@ -677,6 +691,7 @@
     renderOkuma(data["gulce.okuma"]);
     renderSes(data["gulce.ses"]);
     renderHikaye(data["gulce.hikaye"]);
+    renderDunya(data["gulce.dunya"]);
     renderKonusma(data["gulce.konusma"], data["gulce.nova"]);
     renderDersler(data["gulce.dersler"]);
     renderRover(data["gulce.rover"]);
