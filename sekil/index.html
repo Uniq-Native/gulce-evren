@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0A0F24">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<title>Şekil Atölyesi</title>
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/bulut-ayar.js"></script>
+<script src="../shared/bulut.js"></script>
+<script src="../shared/gulce.js"></script>
+<script src="logic.js"></script>
+<script src="tangram.js"></script>
+<script src="pentomino.js"></script>
+<script src="simetri.js"></script>
+<script src="kup.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="home" id="homeLink" href="../" aria-label="Ana sayfaya dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 3.8l9 7.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 10.2V20h4.9v-5.6h3V20h4.9v-9.8L12 5.2z" fill="currentColor"/></svg><span>Ana sayfa</span></a>
+  <h1 id="title">Şekil Atölyesi</h1>
+  <span class="badge" id="todayBadge">Bugün yapılmadı</span>
+</header>
+
+<!-- ATÖLYE MENÜSÜ -->
+<section id="menu" class="screen fit on">
+  <div class="menu-ust panel">
+    <img src="../img/moduller/sekil.svg" alt="" class="menu-resim">
+    <div class="menu-yazi">
+      <b id="menuBaslik">Şekil Atölyesi'ne hoş geldin</b>
+      <span class="muted" id="menuAlt">Parçaları çevir, döndür, yerleştir. Gözün ve aklın birlikte çalışsın!</span>
+    </div>
+  </div>
+  <div class="kartlar" id="kartlar"></div>
+</section>
+
+<!-- BULMACA LİSTESİ (kayabilir) -->
+<section id="liste" class="screen">
+  <div class="ltop">
+    <button class="key small" id="listeGeri" type="button">‹ Atölye</button>
+    <h2 id="listeBaslik"></h2>
+    <span class="chip" id="listeSayi"></span>
+  </div>
+  <div id="gruplar"></div>
+</section>
+
+<!-- OYUN (kaydırmadan sığar) -->
+<section id="oyun" class="screen fit" aria-label="Bulmaca">
+  <div class="otop">
+    <button class="key small" id="oyunGeri" type="button">‹ Liste</button>
+    <div class="obaslik"><b id="oAd"></b> <span class="chip" id="oChip"></span></div>
+    <span class="mesaj" id="mesaj" role="status" aria-live="polite"></span>
+    <button class="key small ipucu" id="ipucuBtn" type="button"><span aria-hidden="true">💡</span> İpucu <i id="ipucuSay"></i></button>
+  </div>
+  <div class="alan" id="alan"></div>
+</section>
+
+<!-- KUTLAMA -->
+<div class="party" id="party" hidden>
+  <div class="burst" id="burst" aria-hidden="true"></div>
+  <div class="panel partycard" role="dialog" aria-labelledby="partyTitle">
+    <div class="parti-resim" id="partyResim" aria-hidden="true"></div>
+    <div class="big" id="partyTitle">Harika!</div>
+    <div class="muted" id="partySub"></div>
+    <div class="partynot" id="partyNot" hidden></div>
+    <div class="partybtns">
+      <button class="key" id="partyListe" type="button">Listeye dön</button>
+      <button class="key primary" id="partySonraki" type="button">Sonraki ›</button>
+    </div>
+  </div>
+</div>
+
+<div class="loading" id="loading">Yükleniyor…</div>
+<script src="app.js"></script>
+</body>
+</html>

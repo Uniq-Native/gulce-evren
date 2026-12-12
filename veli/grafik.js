@@ -21,7 +21,8 @@
     "gulce.okuma": "#FFB36B",    // Okuma köşesi
     "gulce.konusma": "#9B8CFF",  // Captain Nova Konuşma Atölyesi (nova)
     "gulce.dersler": "#D7A8FF",  // Nova ile Dersler
-    "gulce.rover": "#E8604C"     // Rover Görevleri
+    "gulce.rover": "#E8604C",    // Rover Görevleri
+    "gulce.sekil": "#7BD389"     // Şekil Atölyesi
   };
   var IZ = "rgba(255,255,255,.09)", SOLUK = "#6A7299", METIN = "#EEF1FF", YAZI = "#A3AACD", VURGU = "#FFD166";
   var FONT = 'font-family="Avenir Next, Avenir, Segoe UI, Roboto, sans-serif"';

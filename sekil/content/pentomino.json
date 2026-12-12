@@ -1,0 +1,152 @@
+{
+ "schema": 1,
+ "bulmacalar": [
+  {
+   "id": "p01",
+   "w": 5,
+   "h": 3,
+   "parcalar": ["L", "N", "V"],
+   "cozum": ["LLLLV", "LNNNV", "NNVVV"]
+  },
+  {
+   "id": "p02",
+   "w": 5,
+   "h": 3,
+   "parcalar": ["N", "P", "U"],
+   "cozum": ["NNNUU", "PPNNU", "PPPUU"]
+  },
+  {
+   "id": "p03",
+   "w": 5,
+   "h": 3,
+   "parcalar": ["L", "P", "V"],
+   "cozum": ["LLLLV", "PPPLV", "PPVVV"]
+  },
+  {
+   "id": "p04",
+   "w": 5,
+   "h": 3,
+   "parcalar": ["F", "P", "U"],
+   "cozum": ["PPFUU", "PPFFU", "PFFUU"]
+  },
+  {
+   "id": "p05",
+   "w": 5,
+   "h": 4,
+   "parcalar": ["I", "L", "P", "V"],
+   "cozum": ["IIIII", "LLLLV", "PPPLV", "PPVVV"]
+  },
+  {
+   "id": "p06",
+   "w": 5,
+   "h": 4,
+   "parcalar": ["I", "P", "U", "Y"],
+   "cozum": ["IIIII", "PPUUU", "PPUYU", "PYYYY"]
+  },
+  {
+   "id": "p07",
+   "w": 5,
+   "h": 4,
+   "parcalar": ["F", "P", "U", "Y"],
+   "cozum": ["FYYYY", "FFFYP", "UFUPP", "UUUPP"]
+  },
+  {
+   "id": "p08",
+   "w": 5,
+   "h": 5,
+   "parcalar": ["L", "T", "V", "W", "Y"],
+   "cozum": ["LTVVV", "LTTTV", "LTWWV", "LLYWW", "YYYYW"]
+  },
+  {
+   "id": "p09",
+   "w": 5,
+   "h": 5,
+   "parcalar": ["L", "N", "U", "V", "Z"],
+   "cozum": ["LVVVZ", "LVZZZ", "LVZUU", "LLNNU", "NNNUU"]
+  },
+  {
+   "id": "p10",
+   "w": 5,
+   "h": 5,
+   "parcalar": ["I", "N", "T", "V", "Y"],
+   "cozum": ["INTTT", "INNTY", "IVNTY", "IVNYY", "IVVVY"]
+  },
+  {
+   "id": "p11",
+   "w": 6,
+   "h": 5,
+   "parcalar": ["F", "I", "T", "U", "W", "Y"],
+   "cozum": ["FYYYYW", "FFFYWW", "UFUWWT", "UUUTTT", "IIIIIT"]
+  },
+  {
+   "id": "p12",
+   "w": 6,
+   "h": 5,
+   "parcalar": ["F", "P", "T", "U", "X", "Y"],
+   "cozum": ["PPPFFY", "PPFFYY", "UUXFTY", "UXXXTY", "UUXTTT"]
+  },
+  {
+   "id": "p13",
+   "w": 6,
+   "h": 5,
+   "parcalar": ["N", "P", "V", "W", "Y", "Z"],
+   "cozum": ["NPPPZZ", "NNPPZY", "VNWZZY", "VNWWYY", "VVVWWY"]
+  },
+  {
+   "id": "p14",
+   "w": 7,
+   "h": 5,
+   "parcalar": ["F", "N", "P", "U", "V", "Y", "Z"],
+   "cozum": ["NNYYYYP", "FNNNYPP", "FFFVZPP", "UFUVZZZ", "UUUVVVZ"]
+  },
+  {
+   "id": "p15",
+   "w": 7,
+   "h": 5,
+   "parcalar": ["I", "P", "T", "V", "W", "Y", "Z"],
+   "cozum": ["IIIIIZZ", "TTTWWZY", "VTWWZZY", "VTWPPYY", "VVVPPPY"]
+  },
+  {
+   "id": "p16",
+   "w": 8,
+   "h": 5,
+   "parcalar": ["L", "N", "P", "U", "V", "W", "Y", "Z"],
+   "cozum": ["LUUNNNZV", "LUNNZZZV", "LUUWZVVV", "LLYWWPPP", "YYYYWWPP"]
+  },
+  {
+   "id": "p17",
+   "w": 8,
+   "h": 5,
+   "parcalar": ["F", "I", "L", "N", "P", "V", "W", "X"],
+   "cozum": ["FFIIIIIN", "LFFPPPNN", "LFXPPWNV", "LXXXWWNV", "LLXWWVVV"]
+  },
+  {
+   "id": "p18",
+   "w": 10,
+   "h": 4,
+   "parcalar": ["F", "I", "L", "N", "P", "T", "V", "W"],
+   "cozum": ["LIIIIIFTTT", "LPPPWFFFTV", "LPPWWFNNTV", "LLWWNNNVVV"]
+  },
+  {
+   "id": "p19",
+   "w": 9,
+   "h": 5,
+   "parcalar": ["F", "I", "L", "P", "T", "U", "V", "W", "Z"],
+   "cozum": ["FVVVZZPPP", "FFFVTZPPL", "UFUVTZZWL", "UUUTTTWWL", "IIIIIWWLL"]
+  },
+  {
+   "id": "p20",
+   "w": 10,
+   "h": 5,
+   "parcalar": ["F", "I", "L", "N", "T", "U", "W", "X", "Y", "Z"],
+   "cozum": ["FFZZIIIIIN", "LFFZTTTWWN", "LFXZZTWWNN", "LXXXYTWUNU", "LLXYYYYUUU"]
+  },
+  {
+   "id": "p21",
+   "w": 10,
+   "h": 6,
+   "parcalar": ["F", "I", "L", "N", "P", "T", "U", "V", "W", "X", "Y", "Z"],
+   "cozum": ["FIIIIILVVV", "FFFLLLLZZV", "YFNNNUUUZV", "YNNWTUXUZZ", "YYWWTXXXPP", "YWWTTTXPPP"]
+  }
+ ]
+}

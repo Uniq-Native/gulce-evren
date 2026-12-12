@@ -10,7 +10,8 @@
    Nova ile Dersler: "gulce.dersler" (dersler/logic.js); ders raporları (tur "ders") Nova kartında "Ders" etiketiyle.
    Rover Görevleri: "gulce.rover" (rover/logic.js özet): çözülen görev, yıldız, kademe ilerlemesi.
    Aile yarışması: "gulce.yarisma" (yarisma/logic.js özet): son oyunlar. Veli cihazında "Aile yarışmasına katıl" düğmesi
-   yarisma/?katil=1'i açar (Gülce tablette "Ailemi davet et" ile oda açınca). ?sahte=1 ile deneme kanalı. */
+   yarisma/?katil=1'i açar (Gülce tablette "Ailemi davet et" ile oda açınca). ?sahte=1 ile deneme kanalı.
+   Şekil Atölyesi: "gulce.sekil" (sekil/logic.js özet): tangram, pentomino, simetri çözülen sayısı, ipucu, küp açınımı doğruları. */
 (function () {
   "use strict";
   var G = window.Gulce, B = window.GulceBulut, N = window.GulceNova, SL = window.SesLogic, GR = window.GulceGrafik;
@@ -21,12 +22,12 @@
   /* grafik.js'in döndürdüğü SVG metni (içindeki bütün metinler kaçışlı) */
   function grafik(svg, cls) { var d = el("div", cls); d.innerHTML = svg; return d; }
 
-  var KEYS = ["gulce.stats", "gulce.bolme", "gulce.en", "gulce.kelime", "gulce.ses", "gulce.bilsem", "gulce.okuma", "gulce.konusma", "gulce.dersler", "gulce.rover", "gulce.dunya"];
-  var NAMES = { "gulce.stats": "Çarpım Makinesi", "gulce.bolme": "Bölme Atölyesi", "gulce.en": "Novakid çalışması", "gulce.kelime": "Kelime Kâşifi", "gulce.ses": "Ses ve kelime oyunları", "gulce.bilsem": "BİLSEM denemesi", "gulce.okuma": "Okuma köşesi", "gulce.konusma": "Captain Nova Konuşma Atölyesi", "gulce.dersler": "Nova ile Dersler", "gulce.rover": "Rover Görevleri", "gulce.dunya": "Dünya Kâşifi" };
+  var KEYS = ["gulce.stats", "gulce.bolme", "gulce.en", "gulce.kelime", "gulce.ses", "gulce.bilsem", "gulce.okuma", "gulce.konusma", "gulce.dersler", "gulce.rover", "gulce.dunya", "gulce.sekil"];
+  var NAMES = { "gulce.stats": "Çarpım Makinesi", "gulce.bolme": "Bölme Atölyesi", "gulce.en": "Novakid çalışması", "gulce.kelime": "Kelime Kâşifi", "gulce.ses": "Ses ve kelime oyunları", "gulce.bilsem": "BİLSEM denemesi", "gulce.okuma": "Okuma köşesi", "gulce.konusma": "Captain Nova Konuşma Atölyesi", "gulce.dersler": "Nova ile Dersler", "gulce.rover": "Rover Görevleri", "gulce.dunya": "Dünya Kâşifi", "gulce.sekil": "Şekil Atölyesi" };
   /* Modül görselleri (modules.json image, sw.js SHELL'de); görseli olmayanda simge */
-  var GORSEL = { "gulce.stats": "carpim.webp", "gulce.bolme": "bolme.webp", "gulce.en": "ingilizce.webp", "gulce.ses": "ses.svg", "gulce.okuma": "okuma.webp", "gulce.dersler": "dersler.svg", "gulce.rover": "rover.svg", "gulce.dunya": "dunya.svg" };
+  var GORSEL = { "gulce.stats": "carpim.webp", "gulce.bolme": "bolme.webp", "gulce.en": "ingilizce.webp", "gulce.ses": "ses.svg", "gulce.okuma": "okuma.webp", "gulce.dersler": "dersler.svg", "gulce.rover": "rover.svg", "gulce.dunya": "dunya.svg", "gulce.sekil": "sekil.svg" };
   var GLIF = { "gulce.kelime": "Aa", "gulce.bilsem": "◈", "gulce.konusma": "N" };
-  var BIRIM = { "gulce.okuma": "hikâye", "gulce.konusma": "sohbet", "gulce.dersler": "ders", "gulce.rover": "görev" };
+  var BIRIM = { "gulce.okuma": "hikâye", "gulce.konusma": "sohbet", "gulce.dersler": "ders", "gulce.rover": "görev", "gulce.sekil": "bulmaca" };
   var GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
   var AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 
@@ -38,6 +39,8 @@
   function sessionsOf(key, d) {
     return ((d && d.sessions) || []).filter(function (s) { return s && s.date; }).map(function (s) {
       if (key === "gulce.rover") return { key: key, date: s.date, time: s.time || "", total: 0, correct: 0, secs: Number(s.secs) || 0, title: roverAdi(s.level) };
+      if (key === "gulce.sekil") return { key: key, date: s.date, time: s.time || "", total: Number(s.toplam) || 0, correct: Number(s.dogru) || 0, secs: Number(s.secs) || 0,
+        title: ({ tangram: "Tangram", pentomino: "Pentomino", simetri: "Simetri", kup: "Küp açınımı" })[s.tur] || "" };
       if (key === "gulce.dersler") return { key: key, date: s.date, time: s.time || "", total: Number(s.soru) || 0, correct: Number(s.dogru) || 0, secs: Number(s.secs) || 0, title: dersAdi(s.ders) };
       return { key: key, date: s.date, time: s.time || "", total: Number(key === "gulce.stats" ? s.asked : s.total) || 0, correct: Number(s.correct) || 0, secs: Number(s.secs) || 0, title: s.title || "" };
     });
@@ -437,6 +440,29 @@
     });
   }
 
+  /* Şekil Atölyesi: "gulce.sekil" (sekil/logic.js). Üç oyunda çözülen bulmaca, ipucusuz çözülen, küp açınımı doğruları. */
+  var sekilP = null;
+  function loadSekil() {
+    return sekilP || (sekilP = Promise.all(["tangram", "pentomino", "simetri"].map(function (t) { return getJSON("../sekil/content/" + t + ".json"); }))
+      .then(function (j) { return { tangram: j[0], pentomino: j[1], simetri: j[2] }; })
+      .catch(function () { sekilP = null; return null; }));
+  }
+  function renderSekil(d) {
+    var SK = window.GulceSekil, box = $("sekil"); if (!SK || !box) return;
+    loadSekil().then(function (ic) {
+      box.textContent = "";
+      if (!ic) { box.appendChild(el("p", "empty", "Bulmaca listesi yüklenemedi.")); return; }
+      var o = SK.ozet(ic, d, G.today());
+      box.appendChild(ministat([[o.tangram.cozulen + "/" + o.tangram.toplam, "tangram"], [o.pentomino.cozulen + "/" + o.pentomino.toplam, "pentomino"], [o.simetri.cozulen + "/" + o.simetri.toplam, "simetri"]]));
+      if (!o.sessions) { box.appendChild(el("p", "empty", "Henüz bulmaca çözülmedi.")); return; }
+      var ipsuz = o.tangram.ipucsuz + o.pentomino.ipucsuz + o.simetri.ipucsuz;
+      var c = [ipsuz + " bulmaca ipucusuz", o.ipucu + " ipucu kullandı"];
+      if (o.kup.toplam) c.push("Küp açınımı: " + o.kup.dogru + "/" + o.kup.toplam + " doğru (" + o.kup.tur + " tur)");
+      if (o.bugun) c.push("Bugün " + o.bugun + " bulmaca");
+      box.appendChild(cipler(c, "ok"));
+    });
+  }
+
   /* Günlük süre sınırı (Worker). Ayarı yalnız veli hesabı değiştirebilir; Gülce hesabında yalnız okunur. */
   function istek(yol, govde) {
     return B.idToken().then(function (id) {
@@ -717,6 +743,7 @@
     renderDersler(data["gulce.dersler"]);
     renderRover(data["gulce.rover"]);
     renderYarisma(data["gulce.yarisma"]);
+    renderSekil(data["gulce.sekil"]);
     var all = [];
     KEYS.forEach(function (k) { all = all.concat(sessionsOf(k, data[k])); });
     renderModuller(all);
