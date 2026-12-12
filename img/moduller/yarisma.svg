@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Aile Yarışması kutucuğu: gece gökyüzünde kupa, iki yarışmacı, soru balonu -->
+  <defs>
+    <linearGradient id="gok" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A1F66"/>
+      <stop offset="1" stop-color="#0E1433"/>
+    </linearGradient>
+    <linearGradient id="altin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE9A8"/>
+      <stop offset=".55" stop-color="#FFD166"/>
+      <stop offset="1" stop-color="#C99A2E"/>
+    </linearGradient>
+    <radialGradient id="isik" cx=".5" cy=".42" r=".5">
+      <stop offset="0" stop-color="#FFD166" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#FFD166" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#gok)"/>
+  <g fill="#fff">
+    <circle cx="62" cy="70" r="3"/><circle cx="442" cy="52" r="2.5"/><circle cx="470" cy="190" r="2"/>
+    <circle cx="38" cy="236" r="2"/><circle cx="120" cy="34" r="1.8"/><circle cx="388" cy="118" r="1.6"/>
+  </g>
+  <circle cx="256" cy="220" r="200" fill="url(#isik)"/>
+  <!-- kupa -->
+  <path d="M176 112h160v52c0 58-34 96-80 104-46-8-80-46-80-104z" fill="url(#altin)"/>
+  <path d="M176 128h-34c0 44 22 70 50 76l-4-22c-14-6-24-22-26-38h14zM336 128h34c0 44-22 70-50 76l4-22c14-6 24-22 26-38h-14z" fill="#E8B84A"/>
+  <rect x="238" y="266" width="36" height="40" fill="#C99A2E"/>
+  <rect x="200" y="302" width="112" height="26" rx="8" fill="url(#altin)"/>
+  <path d="m256 140 12 25 27 3-20 18 6 27-25-14-25 14 6-27-20-18 27-3z" fill="#FFF6D6"/>
+  <!-- iki yarışmacı -->
+  <circle cx="132" cy="378" r="38" fill="#A8E86A"/>
+  <path d="M70 512c0-56 28-90 62-90s62 34 62 90z" fill="#A8E86A"/>
+  <circle cx="380" cy="368" r="44" fill="#6FC8FF"/>
+  <path d="M308 512c0-62 32-100 72-100s72 38 72 100z" fill="#6FC8FF"/>
+  <g fill="#10162F">
+    <circle cx="120" cy="374" r="5"/><circle cx="144" cy="374" r="5"/>
+    <circle cx="366" cy="362" r="5.5"/><circle cx="394" cy="362" r="5.5"/>
+  </g>
+  <path d="M120 392q12 10 24 0M366 384q14 11 28 0" fill="none" stroke="#10162F" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- soru balonu -->
+  <path d="M60 120a34 34 0 0 1 34-34h40a34 34 0 0 1 0 68h-18l-22 20 4-20a34 34 0 0 1-38-34z" fill="#9B8CFF"/>
+  <text x="114" y="135" font-family="Futura, 'Trebuchet MS', sans-serif" font-size="46" font-weight="800" fill="#fff" text-anchor="middle">?</text>
+  <!-- sayı balonu -->
+  <path d="M378 196a30 30 0 0 1 30-30h44a30 30 0 0 1 0 60h-26l4 18-20-18a30 30 0 0 1-32-30z" fill="#5EE6C8"/>
+  <text x="430" y="209" font-family="Futura, 'Trebuchet MS', sans-serif" font-size="34" font-weight="800" fill="#0A0F24" text-anchor="middle">10</text>
+</svg>

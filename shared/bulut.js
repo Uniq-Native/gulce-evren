@@ -16,6 +16,10 @@
      Her anahtar Firestore'da hub/gulce/kayit/{anahtar} belgesidir: {json, guncel, cihaz}.
      Gülce hesabı yazar ve okur, veli hesabı yalnız okur (firestore.rules).
      Yerelde her anahtarın son değişiklik zamanı tutulur; yeni olan kazanır.
+   - Aile Yarışması odası (yarisma/, dar istisna): ilerleme kaydı değil, kısa ömürlü oyun belgesi.
+     hub/gulce/oda/{4 hane} (oda, yalnız Gülce hesabı yazar) ve hub/gulce/oda/{4 hane}/katilim/veli (velinin katılımı ve
+     cevapları; veli cihazının buluta yazdığı TEK belge). Başka yol reddedilir (odaYolu). Oyun bitince ya da 2 saat sonra
+     tablet siler. Belgede {json, guncel, silinme}: silinme zaman damgasıdır (Firestore TTL ilkesi açılırsa kendiliğinden silinir).
    Tarayıcıda window.GulceBulut, Node'da module.exports (scripts/test-bulut.mjs). */
 (function (root, factory) {
   var api = factory(root);
@@ -83,7 +87,26 @@
     };
   }
 
-  var api = { syncable: syncable, derivePassword: derivePassword, plan: plan, toFields: toFields, fromDoc: fromDoc };
+  /* Aile Yarışması odası: izinli yol mu. yol hub/gulce altına göredir ("oda/1234", "oda/1234/katilim/veli", liste için "oda").
+     Veli profili yalnız kendi katılım belgesini yazıp silebilir; okuma ikisine de açık. */
+  var ODA_RE = /^oda(\/\d{4}(\/katilim\/veli)?)?$/;
+  function odaYolu(yol, profil, yazma) {
+    yol = String(yol || "");
+    if (!ODA_RE.test(yol)) return false;
+    if (!yazma) return true;
+    if (yol === "oda") return false;
+    return profil === "veli" ? /\/katilim\/veli$/.test(yol) : true;
+  }
+  function odaAlanlari(nesne, simdi) {
+    return { json: { stringValue: JSON.stringify(nesne) }, guncel: { integerValue: String(simdi) },
+      silinme: { timestampValue: new Date(simdi + 2 * 3600 * 1000).toISOString() } };
+  }
+  function odaOku(doc) {
+    try { return JSON.parse(doc.fields.json.stringValue); } catch (e) { return null; }
+  }
+
+  var api = { syncable: syncable, derivePassword: derivePassword, plan: plan, toFields: toFields, fromDoc: fromDoc,
+    odaYolu: odaYolu, odaAlanlari: odaAlanlari, odaOku: odaOku };
   if (typeof window === "undefined" || typeof document === "undefined") return api;
 
   /* ---------------- tarayıcı ---------------- */
@@ -415,5 +438,40 @@
     return token().then(function (s) { return s.idToken; });
   };
   api.lastSync = function () { return lget(K_SON, 0); };
+  /* Aile Yarışması odası (yukarıdaki dar istisna). Oturum gerekir; profil ne olursa olsun yalnız odaYolu'nun izin verdiği yol. */
+  function odaIstek(yol, yazma, method, body) {
+    if (!enabled) return Promise.reject(new Error("BULUT_KAPALI"));
+    if (!odaYolu(yol, profile(), yazma)) return Promise.reject(new Error("YOL_YASAK"));
+    return token().then(function (s) {
+      var h = { Authorization: "Bearer " + s.idToken };
+      if (body) h["Content-Type"] = "application/json";
+      return fetch(docsBase() + "/hub/gulce/" + yol + (method === "GET" && yol === "oda" ? "?pageSize=50" : ""),
+        { method: method, headers: h, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
+    });
+  }
+  api.oda = {
+    oku: function (yol) {
+      return odaIstek(yol, false, "GET").then(function (r) {
+        if (r.status === 404) return null;
+        if (!r.ok) throw new Error("ODA_" + r.status);
+        return r.json().then(odaOku);
+      });
+    },
+    liste: function () {
+      return odaIstek("oda", false, "GET").then(function (r) {
+        if (r.status === 404) return [];
+        if (!r.ok) throw new Error("ODA_" + r.status);
+        return r.json().then(function (j) { return (j.documents || []).map(odaOku).filter(Boolean); });
+      });
+    },
+    yaz: function (yol, nesne) {
+      return odaIstek(yol, true, "PATCH", { fields: odaAlanlari(nesne, Date.now()) }).then(function (r) {
+        if (!r.ok) { var e = new Error("ODA_" + r.status); e.status = r.status; throw e; }
+      });
+    },
+    sil: function (yol) {
+      return odaIstek(yol, true, "DELETE").then(function (r) { if (!r.ok && r.status !== 404) throw new Error("ODA_" + r.status); });
+    }
+  };
   return api;
 });

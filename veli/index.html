@@ -173,6 +173,9 @@ tr:last-child td { border-bottom: 0; }
 .deneme .sil { padding: 4px 2px; border: 0; background: transparent; color: var(--faint); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .deneme .sil.onay { color: var(--coral); }
 #surum { color: var(--faint); font-size: 13px; text-align: center; margin: 4px 0 0; }
+/* Aile yarışması kartı */
+.yr-katil { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; background: var(--nova); color: #120C3A; font-weight: 800; text-decoration: none; box-shadow: 0 3px 0 #5F51C9; }
+.yr-katil:active { transform: translateY(2px); box-shadow: 0 1px 0 #5F51C9; }
 </style>
 <script src="../shared/bulut-ayar.js"></script>
 <script src="../shared/bulut.js"></script>
@@ -186,6 +189,7 @@ tr:last-child td { border-bottom: 0; }
 <script src="../hikaye/logic.js"></script>
 <script src="../rover/logic.js"></script>
 <script src="../dunya/logic.js"></script>
+<script src="../yarisma/logic.js"></script>
 </head>
 <body>
 <div class="sayfa">
@@ -233,6 +237,7 @@ tr:last-child td { border-bottom: 0; }
       <section class="panel"><div class="kart-bas"><h2><img class="ikon" src="../img/moduller/hikaye.webp" alt="">Hikâyeler</h2></div><div id="hikaye"></div></section>
       <section class="panel"><div class="kart-bas"><h2><img class="ikon" src="../img/moduller/rover.svg" alt="">Rover Görevleri <small>blokla kodlama</small></h2></div><div id="rover"></div></section>
       <section class="panel"><div class="kart-bas"><h2><img class="ikon" src="../img/moduller/dunya.svg" alt="">Dünya Kâşifi <small>pasaport</small></h2></div><div id="dunya"></div><p class="not">Bir ülke 3 kez doğru bilinince (yanlış cevap bir basamak geri götürür) pasaporta damga olur. Kademeler: önceki kademenin yarısı damgalanınca açılır.</p></section>
+      <section class="panel" id="yarismaKart"><div class="kart-bas"><h2><img class="ikon" src="../img/moduller/yarisma.svg" alt="">Aile yarışması</h2><a class="yr-katil" id="yarismaKatil" href="../yarisma/?katil=1" hidden>Aile yarışmasına katıl</a></div><div id="yarisma"></div></section>
     </div>
   </div>
 

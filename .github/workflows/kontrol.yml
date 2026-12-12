@@ -33,3 +33,4 @@ jobs:
       - run: node scripts/test-hikaye.mjs
       - run: node scripts/test-rover.mjs
       - run: node scripts/test-dunya.mjs
+      - run: node scripts/test-yarisma.mjs

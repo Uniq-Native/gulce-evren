@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0A0F24">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<title>Aile Yarışması</title>
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/bulut-ayar.js"></script>
+<script src="../shared/bulut.js"></script>
+<script src="../shared/gulce.js"></script>
+<script src="../yolculuk/logic.js"></script>
+<script src="logic.js"></script>
+<script src="kanal.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="home" id="homeLink" href="../" aria-label="Ana sayfaya dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 3.8l9 7.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 10.2V20h4.9v-5.6h3V20h4.9v-9.8L12 5.2z" fill="currentColor"/></svg><span id="homeYazi">Ana sayfa</span></a>
+  <h1 id="title">Aile Yarışması</h1>
+  <span class="badge" id="kanalRozet" hidden>Deneme kanalı</span>
+  <button class="sesBtn" id="sesBtn" type="button" aria-label="Sesi kapat" aria-pressed="true">🔊</button>
+</header>
+
+<!-- KURULUM -->
+<section id="kurulum" class="ekran">
+  <div class="kur-izgara">
+    <div class="panel kur-kutu">
+      <h2>Kimler yarışıyor?</h2>
+      <div id="oyuncular" class="oyuncular"></div>
+      <div class="ekle-satir" id="ekleSatir"></div>
+    </div>
+    <div class="panel kur-kutu">
+      <h2>Konu</h2>
+      <div id="kategoriler" class="cipler" role="group" aria-label="Konu"></div>
+      <h2 class="ara">Herkese kaç soru?</h2>
+      <div id="turlar" class="cipler" role="group" aria-label="Soru sayısı"></div>
+      <p class="adil muted">Herkes kendi seviyesinde soru alır: çocuğa tablo çarpımı, yetişkine iki basamaklı. Hız yarışı yok, doğru cevaba 10 puan.</p>
+    </div>
+  </div>
+  <div class="kur-alt">
+    <button class="key primary buyuk" id="basla" type="button">Aynı tablette başla</button>
+    <button class="key davet" id="davetBtn" type="button" hidden>Babamı davet et <small>kendi telefonundan katılsın</small></button>
+  </div>
+  <p class="son-oyun muted" id="sonOyun"></p>
+</section>
+
+<!-- DAVET (tablet: iki cihaz odası) -->
+<section id="davet" class="ekran">
+  <div class="panel davet-kutu">
+    <p class="muted" id="davetUst">Oda açılıyor…</p>
+    <div class="kod" id="odaKod" aria-live="polite">····</div>
+    <ol class="adimlar" id="davetAdim">
+      <li>Babanın telefonunda <b>Gülce Hub → Veli ekranı</b>'nı aç.</li>
+      <li><b>Aile yarışmasına katıl</b>'a dokun; bu kodu görecek.</li>
+    </ol>
+    <div class="bekleyen" id="davetDurum"><span class="nokta"></span> <span id="davetYazi">Bekleniyor…</span></div>
+    <div class="davet-alt">
+      <button class="key" id="davetIptal" type="button">Vazgeç</button>
+      <button class="key primary buyuk" id="davetBasla" type="button" disabled>Başlat</button>
+    </div>
+  </div>
+</section>
+
+<!-- SIRA (aynı tablet: tableti uzat) -->
+<section id="sira" class="ekran">
+  <div class="sira-kutu">
+    <div class="avatar dev" id="siraAvatar"></div>
+    <p class="sira-baslik" id="siraBaslik">Sıra sende!</p>
+    <p class="muted" id="siraAlt"></p>
+    <button class="key primary buyuk" id="hazir" type="button">Hazırım</button>
+  </div>
+  <div class="skor" id="siraSkor"></div>
+</section>
+
+<!-- SORU -->
+<section id="soru" class="ekran">
+  <div class="skor" id="skor"></div>
+  <div class="panel soru-kart" id="soruKart">
+    <div class="soru-ust">
+      <span class="etiket" id="soruEtiket"></span>
+      <span class="kim" id="soruKim"></span>
+      <span class="tur-say" id="turSay"></span>
+    </div>
+    <div class="sure"><i id="sureBar"></i></div>
+    <p class="soru-baslik" id="soruBaslik"></p>
+    <div class="soru-govde" id="soruGovde">
+      <img class="soru-resim" id="soruResim" alt="" hidden>
+      <p class="soru-metin" id="soruMetin"></p>
+      <button class="dinle" id="dinle" type="button" hidden aria-label="Dinle">🔊 Dinle</button>
+    </div>
+    <div class="secenekler" id="secenekler"></div>
+    <div class="geri" id="geri" hidden>
+      <p class="geri-baslik" id="geriBaslik"></p>
+      <p class="geri-bilgi" id="geriBilgi"></p>
+      <p class="geri-diger" id="geriDiger" hidden></p>
+      <button class="key primary" id="devam" type="button">Devam</button>
+    </div>
+  </div>
+</section>
+
+<!-- SON -->
+<section id="son" class="ekran">
+  <div class="konfeti" id="konfeti" aria-hidden="true"></div>
+  <div class="son-kutu">
+    <div class="kupa" aria-hidden="true">🏆</div>
+    <p class="son-baslik" id="sonBaslik"></p>
+    <ol class="podyum" id="podyum"></ol>
+    <div class="son-alt">
+      <button class="key" id="sonCik" type="button">Ana sayfa</button>
+      <button class="key primary buyuk" id="tekrar" type="button">Tekrar oyna</button>
+    </div>
+  </div>
+</section>
+
+<!-- KATIL (veli cihazı) -->
+<section id="katil" class="ekran">
+  <div class="panel katil-kutu">
+    <h2>Aile yarışmasına katıl</h2>
+    <p class="muted" id="katilDurum">Açık oda aranıyor…</p>
+    <div class="oda-bulundu" id="odaBulundu" hidden>
+      <p><b id="odaKim">Gülce</b> seni bekliyor</p>
+      <div class="kod kucuk" id="bulunanKod"></div>
+    </div>
+    <label class="alan">Adın <input id="veliAd" maxlength="12" autocomplete="off" value="Baba"></label>
+    <label class="alan">Oda kodu <input id="kodGir" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off" placeholder="4 rakam"></label>
+    <p class="hata" id="katilHata" role="alert"></p>
+    <button class="key primary buyuk" id="katilBtn" type="button">Katıl</button>
+  </div>
+</section>
+
+<!-- BEKLE (veli cihazı) -->
+<section id="bekle" class="ekran">
+  <div class="panel bekle-kutu">
+    <div class="avatar dev" id="bekleAvatar"></div>
+    <p class="sira-baslik" id="bekleBaslik">Katıldın!</p>
+    <p class="muted" id="bekleAlt">Gülce başlatınca soru burada görünecek.</p>
+    <div class="bekleyen"><span class="nokta"></span> <span>Bağlı</span></div>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
