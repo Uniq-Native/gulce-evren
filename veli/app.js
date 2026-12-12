@@ -10,7 +10,7 @@
    Nova ile Dersler: "gulce.dersler" (dersler/logic.js); ders raporları (tur "ders") Nova kartında "Ders" etiketiyle.
    Rover Görevleri: "gulce.rover" (rover/logic.js özet): çözülen görev, yıldız, kademe ilerlemesi.
    Aile yarışması: "gulce.yarisma" (yarisma/logic.js özet): son oyunlar. Veli cihazında "Aile yarışmasına katıl" düğmesi
-   yarisma/?katil=1'i açar (Gülce tablette "Babamı davet et" ile oda açınca). ?sahte=1 ile deneme kanalı. */
+   yarisma/?katil=1'i açar (Gülce tablette "Ailemi davet et" ile oda açınca). ?sahte=1 ile deneme kanalı. */
 (function () {
   "use strict";
   var G = window.Gulce, B = window.GulceBulut, N = window.GulceNova, SL = window.SesLogic, GR = window.GulceGrafik;
@@ -693,7 +693,7 @@
     box.textContent = "";
     var o = YR.ozet(d, "Gülce");
     box.appendChild(ministat([[String(o.oyun), "toplam · oyun"], [String(o.cocukKazandi), "Gülce · kazandı"], [String(o.berabere), "berabere"]]));
-    if (!o.son.length) { box.appendChild(el("p", "empty", "Henüz oyun yok. Gülce tabletinde Aile Yarışması'nı açınca aynı tablette ya da \"Babamı davet et\" ile buradan oynanır.")); return; }
+    if (!o.son.length) { box.appendChild(el("p", "empty", "Henüz oyun yok. Gülce tabletinde Aile Yarışması'nı açınca aynı tablette ya da \"Ailemi davet et\" ile buradan \"Oyuna katıl\"la oynanır.")); return; }
     var KAT = { karisik: "Karışık" }; YR.KATEGORILER.forEach(function (k) { KAT[k.id] = k.kisa; });
     var ul = el("ul", "liste");
     o.son.forEach(function (x) {

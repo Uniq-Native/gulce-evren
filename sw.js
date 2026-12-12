@@ -14,7 +14,7 @@
    Dünya Kâşifi (dunya/): kabuk ve ülke listesi kurulumda iner; harita (dunya/content/harita.json) içerik kuralıyla açılınca,
    bayraklar (dunya/bayrak/) ilk görüldüklerinde önbelleğe girer. Veli kartı dunya/logic.js'i yükler.
    Aile Yarışması (yarisma/): aynı tablet oyunu internetsiz çalışır; iki cihaz odası Firestore REST'e gider (başka köken, önbelleğe girmez). */
-var VERSION = "gulce-v42";
+var VERSION = "gulce-v43";
 var SHELL = [
   "./", "index.html", "modules.json", "content/bilgi.json", "shared/bilgi.js", "manifest.webmanifest", "shared/gulce.js", "shared/mic.js", "shared/ui.css", "shared/bulut.js", "shared/bulut-ayar.js", "shared/guncelle.js", "shared/nova.js",
   "icons/icon-192.png", "icons/icon-512.png",

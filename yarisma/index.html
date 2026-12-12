@@ -46,7 +46,7 @@
   </div>
   <div class="kur-alt">
     <button class="key primary buyuk" id="basla" type="button">Aynı tablette başla</button>
-    <button class="key davet" id="davetBtn" type="button" hidden>Babamı davet et <small>kendi telefonundan katılsın</small></button>
+    <button class="key davet" id="davetBtn" type="button" hidden>Ailemi davet et <small>annem ya da babam telefonundan katılsın</small></button>
   </div>
   <p class="son-oyun muted" id="sonOyun"></p>
 </section>
@@ -55,10 +55,10 @@
 <section id="davet" class="ekran">
   <div class="panel davet-kutu">
     <p class="muted" id="davetUst">Oda açılıyor…</p>
-    <div class="kod" id="odaKod" aria-live="polite">····</div>
+    <div class="kod" id="odaKod" aria-live="polite" hidden>····</div>
     <ol class="adimlar" id="davetAdim">
-      <li>Babanın telefonunda <b>Gülce Hub → Veli ekranı</b>'nı aç.</li>
-      <li><b>Aile yarışmasına katıl</b>'a dokun; bu kodu görecek.</li>
+      <li>Annen ya da baban telefonunda <b>Gülce Hub → Veli ekranı</b>'nı açsın.</li>
+      <li><b>Oyuna katıl</b>'a dokunsun; kod gerekmez.</li>
     </ol>
     <div class="bekleyen" id="davetDurum"><span class="nokta"></span> <span id="davetYazi">Bekleniyor…</span></div>
     <div class="davet-alt">
@@ -128,10 +128,12 @@
       <p><b id="odaKim">Gülce</b> seni bekliyor</p>
       <div class="kod kucuk" id="bulunanKod"></div>
     </div>
-    <label class="alan">Adın <input id="veliAd" maxlength="12" autocomplete="off" value="Baba"></label>
-    <label class="alan">Oda kodu <input id="kodGir" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off" placeholder="4 rakam"></label>
+    <div class="kim-sec" id="kimSec" role="radiogroup" aria-label="Kim oynuyor?">
+      <button class="key kimbtn" type="button" data-ad="Baba" role="radio">Baba</button>
+      <button class="key kimbtn" type="button" data-ad="Anne" role="radio">Anne</button>
+    </div>
     <p class="hata" id="katilHata" role="alert"></p>
-    <button class="key primary buyuk" id="katilBtn" type="button">Katıl</button>
+    <button class="key primary buyuk" id="katilBtn" type="button" disabled>Oyuna katıl</button>
   </div>
 </section>
 
