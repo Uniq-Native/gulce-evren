@@ -9,6 +9,7 @@
    veli hesabı değiştirebilir), sohbet, sesli okuma ve ders raporları "gulce.nova" kaydından (shared/nova.js).
    Nova ile Dersler: "gulce.dersler" (dersler/logic.js); ders raporları (tur "ders") Nova kartında "Ders" etiketiyle.
    Rover Görevleri: "gulce.rover" (rover/logic.js özet): çözülen görev, yıldız, kademe ilerlemesi.
+   Piyano Stüdyosu: "gulce.piyano" (piyano/logic.js özet): bu haftanın pratik dakikası, öğrenilen notalar, çalışılan şarkılar.
    Aile yarışması: "gulce.yarisma" (yarisma/logic.js özet): son oyunlar. Veli cihazında "Aile yarışmasına katıl" düğmesi
    yarisma/?katil=1'i açar (Gülce tablette "Ailemi davet et" ile oda açınca). ?sahte=1 ile deneme kanalı.
    Şekil Atölyesi: "gulce.sekil" (sekil/logic.js özet): tangram, pentomino, simetri çözülen sayısı, ipucu, küp açınımı doğruları.
@@ -24,12 +25,12 @@
   /* grafik.js'in döndürdüğü SVG metni (içindeki bütün metinler kaçışlı) */
   function grafik(svg, cls) { var d = el("div", cls); d.innerHTML = svg; return d; }
 
-  var KEYS = ["gulce.stats", "gulce.bolme", "gulce.en", "gulce.kelime", "gulce.ses", "gulce.bilsem", "gulce.okuma", "gulce.konusma", "gulce.dersler", "gulce.rover", "gulce.dunya", "gulce.sekil"];
-  var NAMES = { "gulce.stats": "Çarpım Makinesi", "gulce.bolme": "Bölme Atölyesi", "gulce.en": "Novakid çalışması", "gulce.kelime": "Kelime Kâşifi", "gulce.ses": "Ses ve kelime oyunları", "gulce.bilsem": "BİLSEM denemesi", "gulce.okuma": "Okuma köşesi", "gulce.konusma": "Captain Nova Konuşma Atölyesi", "gulce.dersler": "Nova ile Dersler", "gulce.rover": "Rover Görevleri", "gulce.dunya": "Dünya Kâşifi", "gulce.sekil": "Şekil Atölyesi" };
+  var KEYS = ["gulce.stats", "gulce.bolme", "gulce.en", "gulce.kelime", "gulce.ses", "gulce.bilsem", "gulce.okuma", "gulce.konusma", "gulce.dersler", "gulce.rover", "gulce.dunya", "gulce.sekil", "gulce.piyano"];
+  var NAMES = { "gulce.stats": "Çarpım Makinesi", "gulce.bolme": "Bölme Atölyesi", "gulce.en": "Novakid çalışması", "gulce.kelime": "Kelime Kâşifi", "gulce.ses": "Ses ve kelime oyunları", "gulce.bilsem": "BİLSEM denemesi", "gulce.okuma": "Okuma köşesi", "gulce.konusma": "Captain Nova Konuşma Atölyesi", "gulce.dersler": "Nova ile Dersler", "gulce.rover": "Rover Görevleri", "gulce.dunya": "Dünya Kâşifi", "gulce.sekil": "Şekil Atölyesi", "gulce.piyano": "Piyano Stüdyosu" };
   /* Modül görselleri (modules.json image, sw.js SHELL'de); görseli olmayanda simge */
-  var GORSEL = { "gulce.stats": "carpim.webp", "gulce.bolme": "bolme.webp", "gulce.en": "ingilizce.webp", "gulce.ses": "ses.svg", "gulce.okuma": "okuma.webp", "gulce.dersler": "dersler.svg", "gulce.rover": "rover.svg", "gulce.dunya": "dunya.svg", "gulce.sekil": "sekil.svg" };
+  var GORSEL = { "gulce.stats": "carpim.webp", "gulce.bolme": "bolme.webp", "gulce.en": "ingilizce.webp", "gulce.ses": "ses.svg", "gulce.okuma": "okuma.webp", "gulce.dersler": "dersler.svg", "gulce.rover": "rover.svg", "gulce.dunya": "dunya.svg", "gulce.sekil": "sekil.svg", "gulce.piyano": "piyano.svg" };
   var GLIF = { "gulce.kelime": "Aa", "gulce.bilsem": "◈", "gulce.konusma": "N" };
-  var BIRIM = { "gulce.okuma": "hikâye", "gulce.konusma": "sohbet", "gulce.dersler": "ders", "gulce.rover": "görev", "gulce.sekil": "bulmaca" };
+  var BIRIM = { "gulce.okuma": "hikâye", "gulce.konusma": "sohbet", "gulce.dersler": "ders", "gulce.rover": "görev", "gulce.sekil": "bulmaca", "gulce.piyano": "çalışma" };
   var GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
   var AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 
@@ -43,6 +44,7 @@
       if (key === "gulce.rover") return { key: key, date: s.date, time: s.time || "", total: 0, correct: 0, secs: Number(s.secs) || 0, title: roverAdi(s.level) };
       if (key === "gulce.sekil") return { key: key, date: s.date, time: s.time || "", total: Number(s.toplam) || 0, correct: Number(s.dogru) || 0, secs: Number(s.secs) || 0,
         title: ({ tangram: "Tangram", pentomino: "Pentomino", simetri: "Simetri", kup: "Küp açınımı" })[s.tur] || "" };
+      if (key === "gulce.piyano") return { key: key, date: s.date, time: s.time || "", total: Number(s.soru) || 0, correct: Number(s.dogru) || 0, secs: Number(s.secs) || 0, title: PIYANO_TUR[s.tur] || "" };
       if (key === "gulce.dersler") return { key: key, date: s.date, time: s.time || "", total: Number(s.soru) || 0, correct: Number(s.dogru) || 0, secs: Number(s.secs) || 0, title: dersAdi(s.ders) };
       return { key: key, date: s.date, time: s.time || "", total: Number(key === "gulce.stats" ? s.asked : s.total) || 0, correct: Number(s.correct) || 0, secs: Number(s.secs) || 0, title: s.title || "" };
     });
@@ -675,6 +677,25 @@
     }).catch(function () { box.appendChild(el("p", "empty", "Ülke listesi yüklenemedi.")); });
   }
 
+  /* Piyano Stüdyosu: "gulce.piyano" (piyano/logic.js). Bu hafta pratik dakikası, öğrenilen notalar, çalışılan şarkılar. */
+  var PIYANO_TUR = { serbest: "Serbest çalma", nota: "Nota okuma", kulak: "Kulak eğitimi", ritim: "Ritim", metronom: "Metronom", sarki: "Şarkı" };
+  function renderPiyano(d) {
+    var box = $("piyano"), PL = window.PiyanoLogic; if (!box || !PL) return;
+    box.textContent = "";
+    getJSON("../piyano/content/sarkilar.json").catch(function () { return { sarkilar: [] }; }).then(function (j) {
+      var o = PL.ozet(d, G.today(), j.sarkilar), ogr = o.ogrenilen.sol.length + o.ogrenilen.fa.length;
+      box.appendChild(ministat([[String(o.haftaDk), "dk · bu hafta"], [String(o.haftaGun), "gün · bu hafta"], [String(ogr), "öğrenilen · nota"]]));
+      var turlar = o.turlar.map(function (t) { return t.ad + " " + (t.dk < 1 ? "<1" : t.dk) + " dk"; });
+      if (turlar.length) bolum(box, "Bu hafta neye çalıştı", cipler(turlar, "mavi"));
+      var adlar = function (l) { return l.map(PL.notaIdAdi).join(" "); };
+      var nl = [];
+      if (o.ogrenilen.sol.length) nl.push("Sol anahtarı: " + adlar(o.ogrenilen.sol));
+      if (o.ogrenilen.fa.length) nl.push("Fa anahtarı: " + adlar(o.ogrenilen.fa));
+      bolum(box, "Öğrenilen notalar", cipler(nl.length ? nl : ["Henüz yok (bir nota 3 kez ilk denemede bilinince)"], nl.length ? "ok" : "mavi"));
+      bolum(box, "Çalışılan şarkılar", cipler(o.sarkilar.length ? o.sarkilar.slice(0, 8).map(function (x) { return x.ad + " · en iyi %" + x.best + (x.date ? " · " + tarih(x.date) : ""); }) : ["Henüz şarkı çalışılmadı"], o.sarkilar.length ? "ok" : "mavi"));
+    });
+  }
+
   /* Kelime Kâşifi seviye ilerlemesi (CEFR-J): A1, A2, B1 için öğrenilen / toplam (ilerleme halkası) */
   function renderSeviye(data) {
     var H = window.GulceHafta, sec = $("seviyeKart");
@@ -750,6 +771,7 @@
     renderSes(data["gulce.ses"]);
     renderHikaye(data["gulce.hikaye"]);
     renderDunya(data["gulce.dunya"]);
+    renderPiyano(data["gulce.piyano"]);
     renderKonusma(data["gulce.konusma"], data["gulce.nova"]);
     renderDersler(data["gulce.dersler"]);
     renderRover(data["gulce.rover"]);

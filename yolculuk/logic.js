@@ -72,6 +72,7 @@
     if (anahtar === "gulce.dersler") return !!s.tamam;
     if (anahtar === "gulce.konusma") return (Number(s.secs) || 0) >= 60;
     if (anahtar === "gulce.hikaye") return s.tur === "bitti" || (Number(s.secs) || 0) >= 60;
+    if (anahtar === "gulce.piyano") return (Number(s.dk) || 0) >= 2 || !!s.tamam;   // piyano/logic.js yakitSayilir ile aynı
     return true;
   }
 
