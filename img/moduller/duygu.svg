@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="gok" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#151C46"/>
+      <stop offset="1" stop-color="#2A2064"/>
+    </linearGradient>
+    <radialGradient id="isik" cx=".5" cy=".5" r=".55">
+      <stop offset="0" stop-color="#FF9AD5" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#FF9AD5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="kadran" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2C3670"/>
+      <stop offset="1" stop-color="#1A2150"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#gok)"/>
+  <rect width="512" height="512" fill="url(#isik)"/>
+  <g fill="#FFFFFF">
+    <circle cx="52" cy="60" r="3"/><circle cx="132" cy="30" r="2"/><circle cx="452" cy="52" r="2.5"/><circle cx="476" cy="160" r="2"/>
+    <circle cx="36" cy="420" r="2.5"/><circle cx="90" cy="480" r="2"/><circle cx="468" cy="452" r="3"/><circle cx="400" cy="486" r="2"/>
+  </g>
+  <!-- pusula kadranı -->
+  <circle cx="256" cy="256" r="196" fill="#FFD166"/>
+  <circle cx="256" cy="256" r="180" fill="url(#kadran)"/>
+  <circle cx="256" cy="256" r="132" fill="none" stroke="#3E4A8C" stroke-width="4" stroke-dasharray="6 14"/>
+  <!-- dört yönde dört yüz: mutlu (üst), şaşkın (sağ), üzgün (alt), sakin (sol) -->
+  <g stroke="#0A0F24" stroke-width="5" stroke-linecap="round" fill="none">
+    <circle cx="256" cy="118" r="34" fill="#FFD166"/>
+    <circle cx="244" cy="110" r="4" fill="#0A0F24" stroke="none"/><circle cx="268" cy="110" r="4" fill="#0A0F24" stroke="none"/>
+    <path d="M240 126 Q256 142 272 126"/>
+    <circle cx="394" cy="256" r="34" fill="#6FC8FF"/>
+    <circle cx="382" cy="246" r="4" fill="#0A0F24" stroke="none"/><circle cx="406" cy="246" r="4" fill="#0A0F24" stroke="none"/>
+    <circle cx="394" cy="268" r="7"/>
+    <circle cx="256" cy="394" r="34" fill="#9B8CFF"/>
+    <circle cx="244" cy="386" r="4" fill="#0A0F24" stroke="none"/><circle cx="268" cy="386" r="4" fill="#0A0F24" stroke="none"/>
+    <path d="M241 409 Q256 396 271 409"/>
+    <circle cx="118" cy="256" r="34" fill="#5EE6C8"/>
+    <path d="M100 250 Q107 256 114 250"/><path d="M122 250 Q129 256 136 250"/>
+    <path d="M108 268 L128 268"/>
+  </g>
+  <!-- ibre: kalbe bağlı, mutlu yüze doğru -->
+  <polygon points="256,160 280,256 256,250 232,256" fill="#FF8A6B" stroke="#0A0F24" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="256,352 280,256 256,262 232,256" fill="#EEF1FF" stroke="#0A0F24" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M256 284 C226 262 226 236 244 234 C252 233 256 240 256 244 C256 240 260 233 268 234 C286 236 286 262 256 284 Z"
+        fill="#FF9AD5" stroke="#0A0F24" stroke-width="4" stroke-linejoin="round"/>
+</svg>

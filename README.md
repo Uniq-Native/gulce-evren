@@ -22,6 +22,7 @@ Tablette Chrome'da açıp menüden **"Ana ekrana ekle" / "Uygulamayı yükle"** 
 | `sekil/` | BİLSEM hazırlık → Şekil Atölyesi: tangram (39 gölge), pentomino (21 kutu), simetri (24 ızgara) ve küp açınımı; sürükle, döndür, çevir. |
 | `rover/` | Kodlama → Rover Görevleri: Blockly ile blokla kodlama, Mars aracı ızgara haritada yürür (25 görev: sıralama, döngü, koşul, iç içe, fonksiyon). |
 | `dunya/` | Dünya ve bilim → Dünya Kâşifi: harita (dokunmatik yakınlaştırma), kıtalar, okyanuslar, ülkeler, bayraklar, başkentler, İngilizce ülke adları; bilinen ülkeler pasaporta damga olur. |
+| `duygu/` | Ben ve duygularım → Duygu Pusulası: 20 duygu kelimesi (Türkçe + İngilizce, ARASAAC resimleri), "Ne hissederdin?" durum kartları, yüz-kelime eşleştirme, duygu termometresi, nefes molası. Günlük duygu seçimi yalnız tablette kalır. |
 | `yarisma/` | Aile → Aile Yarışması: 2-4 kişi sırayla süreli sorular (aynı tablet) ya da Gülce tablette, veli kendi telefonundan (iki cihaz). Herkese kendi seviyesinde soru. |
 | `yolculuk/` | Uzay Yolculuğu: bütün modüllerin ortak ilerleme ve ödül döngüsü (kutucuk değil; ana sayfada selamın altındaki gemi şeridinden açılır). |
 | `shared/` | Ortak parçalar: `gulce.js` (isim, kayıt, gün serisi), `mic.js` (sesli giriş), `ui.css` (renkler, düğmeler). |
@@ -57,7 +58,7 @@ https://uniq-native.github.io/gulce-evren/?ad=Mira
 - `color`: `lime`, `sky`, `amber`, `coral`.
 - `image`: kutucuk görseli, `img/moduller/<id>.png`, **512×512 PNG**, kenarlara kadar dolu kare (köşeler sayfada yuvarlatılır, yazı yok). Yoksa ya da yüklenemezse `glyph` gösterilir.
 4. `sw.js` içindeki `SHELL` listesine modülün dosyalarını ekle ve `VERSION` değerini artır (yoksa tabletteki eski önbellek kalır).
-5. Ana sayfadaki yerini `modules.json` kökündeki `homeOrder` dizisinde belirle: kartlar konuya göre gruplanmadan bu sırayla tek liste olarak dizilir (yeni modül için id'yi istenen yere yaz). Şu anki sıra: Captain Nova Konuşma Atölyesi, Nova ile Dersler, Kelime Kâşifi, Okuma köşesi, BİLSEM Deneme Uçuşu, Aile Yarışması, Şekil Atölyesi, Rover Görevleri, Dünya Kâşifi, Ses ve kelime oyunları, Novakid çalışması, Çarpım Makinesi, Bölme Atölyesi, Hikâye atölyesi, sonra yakında kartları. Her modül dizide tam bir kez bulunur; "yakında" kartları en sonda durur. Konu (ders) bilgisi kartta ve veli ekranında aynen kalır.
+5. Ana sayfadaki yerini `modules.json` kökündeki `homeOrder` dizisinde belirle: kartlar konuya göre gruplanmadan bu sırayla tek liste olarak dizilir (yeni modül için id'yi istenen yere yaz). Şu anki sıra: Captain Nova Konuşma Atölyesi, Nova ile Dersler, Kelime Kâşifi, Okuma köşesi, BİLSEM Deneme Uçuşu, Aile Yarışması, Şekil Atölyesi, Rover Görevleri, Dünya Kâşifi, Duygu Pusulası, Ses ve kelime oyunları, Novakid çalışması, Çarpım Makinesi, Bölme Atölyesi, Hikâye atölyesi, sonra yakında kartları. Her modül dizide tam bir kez bulunur; "yakında" kartları en sonda durur. Konu (ders) bilgisi kartta ve veli ekranında aynen kalır.
 6. `node scripts/validate-modules.mjs` çalıştır (`homeOrder` dahil).
 
 ## Ortak sesli giriş (`shared/mic.js`)
@@ -403,6 +404,24 @@ Uzamsal düşünme için elle oynanan bulmacalar (BİLSEM'in şekil soruları i�
 - **Ses**: yalnız Web Audio ile kısa "tık" ve kutlama; ses dosyası yok.
 - **Veli ekranı** "Şekil Atölyesi" kartı: üç oyunda çözülen sayısı, ipucusuz çözülen, kullanılan ipucu, küp açınımı doğruları; modül kartı ve haftalık özet de sayar.
 - Test: `node scripts/test-sekil.mjs` (her tangram gölgesinin örnek çözümü çizime tam oturur, üst üste binme yok, örtme denetimi ve mıknatıs; her pentomino çözümü geçerli; her simetri resmi eksene göre simetrik ve fark denetimi; 35 altılı / 11 küp açınımı; kayıt, yakıt, veli kartı, modules.json, sw.js, sayfa bağlantıları).
+
+## Duygu Pusulası (`duygu/`)
+
+Sosyal-duygusal öğrenme için sakin, kısa bir modül: puan, süre baskısı, kutlama patlaması yok. Günlük değildir (`daily: false`); biten her etkinlik bir oturumdur ve Uzay Yolculuğu'na günde 1 yakıt verir (nefes molası en az 30 sn sürdüyse). Kendi kodumuz, internetsiz çalışır.
+
+- **Duygular** (`duygu/content/duygular.json`): 20 duygu, Türkçe ad + İngilizce kelime (happy, sad, angry, scared, surprised, excited, bored, proud, embarrassed, jealous, worried, calm, lonely, thankful, disappointed, tired, curious, disgusted, relieved, loved). İngilizcesi dokununca cihazın sesiyle (speechSynthesis, en-GB) okunur. `grup` alanı eşleştirmede yakın duyguların (mutlu-heyecanlı gibi) aynı soruda yanlış şık olmasını önler.
+- **Görseller** (`img/duygu/<id>.webp`, 256 px beyaz zemin): ARASAAC piktogramları (Sergio Palao, Gobierno de Aragón, CC BY-NC-SA 4.0; künye sayfanın "Duygu kelimeleri" ekranında). Her biri gözle seçildi ve doğrulandı: yüz ifadesi duyguya gerçekten uymalı, mümkünse aynı çizim dizisinden (sarı saçlı kız). Emin olunmayan duygu görselsizdir (`gorsel: null`, `gorselNot`'ta neden): şu an *hayal kırıklığı* (uygun piktogram yok) ve *rahatlamış* (aday sıcak/yorgun gibi de okunuyor). Görselsiz duygu eşleştirmeye girmez, başka yerlerde baş harfiyle görünür. Kurulum: `python3 scripts/duygu-gorsel.py kur` (yalnız standart kitaplık + `cwebp`), denetim `… denetle`.
+- **Bugün nasıl hissediyorsun?** (menünün üstü, isteğe bağlı tek dokunuş): seçince kısa, yargısız bir cümle (zor duygularda "İstersen bir nefes molası ver ya da güvendiğin bir büyüğe anlat") ve son 7 günün küçük şeridi. Değiştirilebilir, silinebilir.
+- **Ne hissederdin?** 3 kısa durum kartı (16 durumdan). 1-3 duygu seçilir ya da "Emin değilim"; doğru/yanlış yok, "Hepsi olabilir" ve başkalarının hissedebilecekleri gösterilir. Sonra "Ne yapabilirsin?" için 3 sağlıklı seçenek. Dışlanma ve alay durumlarında (`buyuge: true`) "güvendiğin bir büyüğe anlat" kutusu çıkar.
+- **Yüz ve kelime**: 6 soruluk eşleştirme (burada doğru cevap var): resme bak, kelimeyi seç; İngilizce kelimeyi dinle, yüzü seç. Yanlışta doğru cevap nazikçe gösterilir.
+- **Duygu termometresi**: 3 durum + duygu; gücü 1 (biraz) ile 5 (çok güçlü) arasında göster. Not yargısızdır; 4-5'te bitişte nefes molası önerilir. Seçilen güç kaydedilmez.
+- **Nefes molası**: kutu nefesi (4 al, 4 tut, 4 ver, 4 bekle) ya da balon nefesi (4 şişir, 6 söndür), 1/2/3 dakika (en yakın tam döngü). Şekil nefesle büyüyüp küçülür, ortada geri sayım. İsteğe bağlı yumuşak ses (varsayılan kapalı): Web Audio ile nefes alırken yükselen, verirken alçalan kısık ton; ses dosyası yok. Hareket azaltma tercihinde şekil büyüyüp küçülmez, yalnız yazı, sayaç ve yavaş renk değişimi kalır. Sayfa arka plana geçince ara verir.
+- **Mahremiyet** (bilerek iki ayrı kayıt):
+  - `gulce.duygu` (`Gulce.store`, bulut eşitlemesi kapsar): **yalnız sayılar**, `{ v, sessions: [{date, time, tur, secs, dogru?, toplam?}] }`, `tur` = `durum` | `eslestir` | `termometre` | `nefes`. Hangi duygunun seçildiği, termometre değeri ya da hangi durumun açıldığı yazılmaz; `GulceDuygu.oku()` bilinmeyen her alanı atar.
+  - Günlük duygu seçimi: `localStorage["duygupusulasi.gunluk" + Gulce.NS]` = `{ "YYYY-MM-DD": duyguId }`, en çok son 7 gün. Anahtar `gulce.` ile başlamaz; `shared/bulut.js` yalnız `/^gulce\.[A-Za-z0-9]+$/` anahtarlarını eşitlediği için buluta gitmez. Oturum sayılmaz, yakıt vermez.
+  - Veli ekranı "Duygu Pusulası" kartı yalnız bu haftanın nefes molası sayısını, nefes süresini ve etkinlik sayısını gösterir; günlük seçimi okumaz.
+- **Dil**: metinler korkutucu değil; teşhis, tedavi ya da terapi iddiası yok (test denetler).
+- Test: `node scripts/test-duygu.mjs` (içerik ve görseller, künye, güvenli dil, eşleştirme şıkları, termometre, nefes zamanlaması, kaydın yalnız sayı tutması, günlük anahtarın `bulut.js` eşitleme süzgecinden ve planından geçmediği, yakıt, veli kartı, modules.json, sw.js, sayfa).
 
 ## Uzay Yolculuğu (`yolculuk/`)
 

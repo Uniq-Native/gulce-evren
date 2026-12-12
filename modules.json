@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "homeOrder": ["konusma", "dersler", "kelime", "okuma", "bilsem", "yarisma", "sekil", "rover", "dunya", "ses", "ingilizce", "carpim", "bolme", "hikaye"],
+  "homeOrder": ["konusma", "dersler", "kelime", "okuma", "bilsem", "yarisma", "sekil", "rover", "dunya", "duygu", "ses", "ingilizce", "carpim", "bolme", "hikaye"],
   "subjects": [
     {
       "id": "matematik",
@@ -167,6 +167,23 @@
           "image": "img/moduller/dunya.svg",
           "progressKey": "gulce.dunya",
           "daily": true
+        }
+      ]
+    },
+    {
+      "id": "duygular",
+      "title": "Ben ve duygularım",
+      "modules": [
+        {
+          "id": "duygu",
+          "href": "duygu/",
+          "title": "Duygu Pusulası",
+          "text": "Duyguları tanı, adını Türkçe ve İngilizce söyle; ne yapabileceğini düşün, nefes molası ver.",
+          "glyph": "🧭",
+          "color": "amber",
+          "image": "img/moduller/duygu.svg",
+          "progressKey": "gulce.duygu",
+          "daily": false
         }
       ]
     },

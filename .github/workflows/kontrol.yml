@@ -35,3 +35,4 @@ jobs:
       - run: node scripts/test-dunya.mjs
       - run: node scripts/test-yarisma.mjs
       - run: node scripts/test-sekil.mjs
+      - run: node scripts/test-duygu.mjs

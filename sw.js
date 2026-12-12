@@ -16,8 +16,10 @@
    Aile Yarışması (yarisma/): aynı tablet oyunu internetsiz çalışır; iki cihaz odası Firestore REST'e gider (başka köken, önbelleğe girmez).
    Nova ile Dersler "Deneyle": PhET simülasyonları (dersler/phet/, her biri 1-5 MB) SHELL'de değil; yalnız katalog
    (dersler/content/deneyler.json) kabukta. Bir sim ilk açılınca önbelleğe girer, sonra internetsiz açılır.
-   Şekil Atölyesi (sekil/): bütün dosyaları ve bulmaca içerikleri kurulumda iner, internetsiz oynanır; veli kartı sekil/logic.js'i yükler. */
-var VERSION = "gulce-v45";
+   Şekil Atölyesi (sekil/): bütün dosyaları ve bulmaca içerikleri kurulumda iner, internetsiz oynanır; veli kartı sekil/logic.js'i yükler.
+   Duygu Pusulası (duygu/): kabuk, içerik ve ARASAAC duygu resimleri (img/duygu/) kurulumda iner; nefes sesi Web Audio ile üretilir.
+   Veli kartı duygu/logic.js'i yükler (yalnız haftalık sayılar). */
+var VERSION = "gulce-v46";
 var SHELL = [
   "./", "index.html", "modules.json", "content/bilgi.json", "shared/bilgi.js", "manifest.webmanifest", "shared/gulce.js", "shared/mic.js", "shared/ui.css", "shared/bulut.js", "shared/bulut-ayar.js", "shared/guncelle.js", "shared/nova.js",
   "icons/icon-192.png", "icons/icon-512.png",
@@ -41,7 +43,9 @@ var SHELL = [
   "dunya/", "dunya/index.html", "dunya/app.js", "dunya/logic.js", "dunya/harita.js", "dunya/style.css", "dunya/content/ulkeler.json",
   "yarisma/", "yarisma/index.html", "yarisma/app.js", "yarisma/logic.js", "yarisma/kanal.js", "yarisma/style.css",
   "sekil/", "sekil/index.html", "sekil/app.js", "sekil/logic.js", "sekil/tangram.js", "sekil/pentomino.js", "sekil/simetri.js", "sekil/kup.js", "sekil/style.css",
-  "sekil/content/tangram.json", "sekil/content/pentomino.json", "sekil/content/simetri.json"
+  "sekil/content/tangram.json", "sekil/content/pentomino.json", "sekil/content/simetri.json",
+  "duygu/", "duygu/index.html", "duygu/app.js", "duygu/logic.js", "duygu/style.css", "duygu/content/duygular.json", "img/moduller/duygu.svg",
+  "img/duygu/endiseli.webp", "img/duygu/gururlu.webp", "img/duygu/heyecanli.webp", "img/duygu/igrenmis.webp", "img/duygu/kiskanc.webp", "img/duygu/kizgin.webp", "img/duygu/korkmus.webp", "img/duygu/merakli.webp", "img/duygu/minnettar.webp", "img/duygu/mutlu.webp", "img/duygu/sakin.webp", "img/duygu/saskin.webp", "img/duygu/sevilmis.webp", "img/duygu/sikilmis.webp", "img/duygu/utanmis.webp", "img/duygu/uzgun.webp", "img/duygu/yalniz.webp", "img/duygu/yorgun.webp"
 ];
 
 self.addEventListener("install", function (e) {
