@@ -13,8 +13,10 @@
    Rover Görevleri (rover/): Blockly kütüphanesi ve medyası rover/lib/blockly altında, kurulumda iner (CDN yok, çevrimdışı çalışır).
    Dünya Kâşifi (dunya/): kabuk ve ülke listesi kurulumda iner; harita (dunya/content/harita.json) içerik kuralıyla açılınca,
    bayraklar (dunya/bayrak/) ilk görüldüklerinde önbelleğe girer. Veli kartı dunya/logic.js'i yükler.
-   Aile Yarışması (yarisma/): aynı tablet oyunu internetsiz çalışır; iki cihaz odası Firestore REST'e gider (başka köken, önbelleğe girmez). */
-var VERSION = "gulce-v43";
+   Aile Yarışması (yarisma/): aynı tablet oyunu internetsiz çalışır; iki cihaz odası Firestore REST'e gider (başka köken, önbelleğe girmez).
+   Nova ile Dersler "Deneyle": PhET simülasyonları (dersler/phet/, her biri 1-5 MB) SHELL'de değil; yalnız katalog
+   (dersler/content/deneyler.json) kabukta. Bir sim ilk açılınca önbelleğe girer, sonra internetsiz açılır. */
+var VERSION = "gulce-v44";
 var SHELL = [
   "./", "index.html", "modules.json", "content/bilgi.json", "shared/bilgi.js", "manifest.webmanifest", "shared/gulce.js", "shared/mic.js", "shared/ui.css", "shared/bulut.js", "shared/bulut-ayar.js", "shared/guncelle.js", "shared/nova.js",
   "icons/icon-192.png", "icons/icon-512.png",
@@ -28,7 +30,7 @@ var SHELL = [
   "bilsem/", "bilsem/index.html", "bilsem/app.js", "bilsem/logic.js", "bilsem/style.css",
   "okuma/", "okuma/index.html", "okuma/app.js", "okuma/hizala.js", "okuma/style.css", "okuma/content/hikayeler.json",
   "konusma/", "konusma/index.html", "konusma/app.js", "konusma/canli.js", "konusma/talimat.js", "konusma/oturum.js", "konusma/ses-worklet.js", "konusma/style.css",
-  "dersler/", "dersler/index.html", "dersler/app.js", "dersler/logic.js", "dersler/style.css", "dersler/content/dersler.json",
+  "dersler/", "dersler/index.html", "dersler/app.js", "dersler/logic.js", "dersler/style.css", "dersler/content/dersler.json", "dersler/content/deneyler.json",
   "rover/", "rover/index.html", "rover/app.js", "rover/logic.js", "rover/bloklar.js", "rover/style.css", "rover/content/seviyeler.json",
   "rover/lib/blockly/blockly_compressed.js", "rover/lib/blockly/msg/tr.js",
   "rover/lib/blockly/media/1x1.gif", "rover/lib/blockly/media/delete-icon.svg", "rover/lib/blockly/media/dropdown-arrow.svg", "rover/lib/blockly/media/foldout-icon.svg", "rover/lib/blockly/media/handclosed.cur", "rover/lib/blockly/media/handdelete.cur", "rover/lib/blockly/media/handopen.cur", "rover/lib/blockly/media/pilcrow.png", "rover/lib/blockly/media/quote0.png", "rover/lib/blockly/media/quote1.png", "rover/lib/blockly/media/resize-handle.svg", "rover/lib/blockly/media/sprites.svg",
@@ -65,6 +67,17 @@ self.addEventListener("fetch", function (e) {
      (Nova internetsiz gelmez). Kayıtlı sesler artık yok. */
   /* Hikâye atölyesinin resim bankası (hikaye/resim/, küçükleri resim/k/) da aynı yolla: kurulumda inmez, açılan resim önbelleğe girer. */
   /* Dünya Kâşifi bayrakları da: yalnız görülen bayrak iner ve önbellekte kalır. */
+  /* Dersler'in PhET simülasyonları (dersler/phet/ altındaki html dosyaları) da: iframe "?yotta=false" ile açar, önbellek anahtarı sorgusuz yol. */
+  if (/\/dersler\/phet\/[a-z-]+_en\.html$/.test(path)) {
+    var anahtar = new URL(req.url); anahtar.search = "";
+    e.respondWith(caches.match(anahtar.href).then(function (hit) {
+      return hit || fetch(anahtar.href).then(function (res) {
+        if (res.status === 200) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(anahtar.href, copy); }); }
+        return res;
+      });
+    }));
+    return;
+  }
   if (/\/okuma\/content\/.+\.webp$/.test(path) || /\/hikaye\/resim\/.+\.webp$/.test(path) || /\/dunya\/bayrak\/[a-z]+\.svg$/.test(path)) {
     e.respondWith(caches.match(req.url).then(function (hit) {
       return hit || fetch(req.url).then(function (res) {

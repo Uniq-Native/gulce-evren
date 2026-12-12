@@ -49,6 +49,7 @@
   <div class="dtop">
     <button class="key small" id="geriBtn" type="button">‹ Dersler</button>
     <div class="dbaslik"><span id="dEmo" aria-hidden="true"></span> <b id="dBaslik" lang="en"></b> <small id="dTr"></small></div>
+    <button class="key small deneyle" id="deneyleBtn" type="button" hidden>🧪 Deneyle</button>
     <span class="nova-kalan" id="novaKalan" title="Bugün kalan Nova süresi" hidden></span>
     <button class="key small" id="bitirBtn" type="button" hidden>Bitir</button>
   </div>
@@ -72,6 +73,16 @@
   </div>
   <p class="nova-not small" id="novaNot" role="status" aria-live="polite" hidden></p>
 </section>
+
+<!-- DENEY: PhET simülasyonu tam ekran (dersler/phet/, yerelden; künye CC BY 4.0 gereği hemen altında) -->
+<div class="deney" id="deney" role="dialog" aria-modal="true" aria-labelledby="deneyBaslik" hidden>
+  <div class="deney-ust">
+    <button class="key primary deney-geri" id="deneyGeri" type="button">‹ Derse dön</button>
+    <b id="deneyBaslik" lang="en"></b>
+  </div>
+  <iframe id="deneyCerceve" title="PhET simülasyonu" sandbox="allow-scripts allow-same-origin" allow="fullscreen" referrerpolicy="no-referrer"></iframe>
+  <p class="deney-kunye" id="deneyKunye"></p>
+</div>
 
 <!-- KUTLAMA -->
 <div class="party" id="party" hidden>
