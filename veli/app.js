@@ -11,7 +11,9 @@
    Rover Görevleri: "gulce.rover" (rover/logic.js özet): çözülen görev, yıldız, kademe ilerlemesi.
    Aile yarışması: "gulce.yarisma" (yarisma/logic.js özet): son oyunlar. Veli cihazında "Aile yarışmasına katıl" düğmesi
    yarisma/?katil=1'i açar (Gülce tablette "Ailemi davet et" ile oda açınca). ?sahte=1 ile deneme kanalı.
-   Şekil Atölyesi: "gulce.sekil" (sekil/logic.js özet): tangram, pentomino, simetri çözülen sayısı, ipucu, küp açınımı doğruları. */
+   Şekil Atölyesi: "gulce.sekil" (sekil/logic.js özet): tangram, pentomino, simetri çözülen sayısı, ipucu, küp açınımı doğruları.
+   Duygu Pusulası: "gulce.duygu" (duygu/logic.js haftalik): bu hafta kaç nefes molası ve kaç etkinlik. Duygu içeriği gösterilmez
+   (kayıtta da yoktur); çocuğun günlük duygu seçimi tabletteki yerel anahtarda kalır, burada okunmaz. */
 (function () {
   "use strict";
   var G = window.Gulce, B = window.GulceBulut, N = window.GulceNova, SL = window.SesLogic, GR = window.GulceGrafik;
@@ -33,7 +35,7 @@
 
   function localData() {
     var out = {};
-    KEYS.concat(["gulce.nova", "gulce.yolculuk", "gulce.hikaye", "gulce.yarisma"]).forEach(function (k) { try { var v = localStorage.getItem(k); if (v) out[k] = JSON.parse(v); } catch (e) {} });
+    KEYS.concat(["gulce.nova", "gulce.yolculuk", "gulce.hikaye", "gulce.yarisma", "gulce.duygu"]).forEach(function (k) { try { var v = localStorage.getItem(k); if (v) out[k] = JSON.parse(v); } catch (e) {} });
     return out;
   }
   function sessionsOf(key, d) {
@@ -463,6 +465,15 @@
     });
   }
 
+  /* Duygu Pusulası: "gulce.duygu" (duygu/logic.js). Yalnız bu haftanın sayıları; hangi duygu seçildiği yoktur. */
+  function renderDuygu(d) {
+    var DY = window.GulceDuygu, box = $("duygu"); if (!DY || !box) return;
+    box.textContent = "";
+    var h = DY.haftalik(d, G.today());
+    box.appendChild(ministat([[String(h.nefes), "nefes molası"], [mins(h.nefesSn), "nefes süresi"], [String(h.etkinlik), "etkinlik"]]));
+    if (!h.toplam) box.appendChild(el("p", "empty", "Henüz Duygu Pusulası etkinliği yapılmadı."));
+  }
+
   /* Günlük süre sınırı (Worker). Ayarı yalnız veli hesabı değiştirebilir; Gülce hesabında yalnız okunur. */
   function istek(yol, govde) {
     return B.idToken().then(function (id) {
@@ -744,6 +755,7 @@
     renderRover(data["gulce.rover"]);
     renderYarisma(data["gulce.yarisma"]);
     renderSekil(data["gulce.sekil"]);
+    renderDuygu(data["gulce.duygu"]);
     var all = [];
     KEYS.forEach(function (k) { all = all.concat(sessionsOf(k, data[k])); });
     renderModuller(all);

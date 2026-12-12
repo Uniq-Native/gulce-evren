@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0A0F24">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<title>Duygu Pusulası</title>
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/bulut-ayar.js"></script>
+<script src="../shared/bulut.js"></script>
+<script src="../shared/gulce.js"></script>
+<script src="logic.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="home" id="homeLink" href="../" aria-label="Ana sayfaya dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 3.8l9 7.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 10.2V20h4.9v-5.6h3V20h4.9v-9.8L12 5.2z" fill="currentColor"/></svg><span>Ana sayfa</span></a>
+  <h1 id="title">Duygu Pusulası</h1>
+  <span class="badge" id="todayBadge">Bugün yapılmadı</span>
+</header>
+
+<!-- MENÜ -->
+<section id="menu" class="screen fit on">
+  <div class="gunluk panel" id="gunluk">
+    <div class="g-bas">
+      <b id="gunlukSoru">Bugün nasıl hissediyorsun?</b>
+      <small class="muted">İstersen seç. Seçimin yalnız bu tablette kalır, kimseye gönderilmez.</small>
+    </div>
+    <div class="g-sec" id="gunlukSec" role="group" aria-label="Bugünkü duygun"></div>
+    <div class="g-cevap" id="gunlukCevap" hidden>
+      <img id="gunlukResim" alt="">
+      <div class="g-yazi"><b id="gunlukAd"></b><span id="gunlukNot"></span></div>
+      <div class="g-hafta" id="gunlukHafta" aria-label="Bu tabletteki son 7 gün"></div>
+      <button class="key small" id="gunlukDegis" type="button">Değiştir</button>
+    </div>
+  </div>
+  <div class="kartlar" id="kartlar"></div>
+  <p class="alt-not"><span aria-hidden="true">💛</span> Bir şey seni çok üzerse ya da korkutursa güvendiğin bir büyüğe anlat: annene, babana, öğretmenine.</p>
+</section>
+
+<!-- ETKİNLİK (durum, eşleştirme, termometre ortak çerçevesi) -->
+<section id="etkinlik" class="screen fit" aria-label="Etkinlik">
+  <div class="otop">
+    <button class="key small" id="etkinlikGeri" type="button">‹ Pusula</button>
+    <b class="obaslik" id="eBaslik"></b>
+    <div class="adim" id="eAdim" aria-hidden="true"></div>
+    <span class="chip" id="eSayac"></span>
+  </div>
+  <div class="alan panel" id="alan"></div>
+</section>
+
+<!-- NEFES MOLASI -->
+<section id="nefes" class="screen fit" aria-label="Nefes molası">
+  <div class="otop">
+    <button class="key small" id="nefesGeri" type="button">‹ Pusula</button>
+    <b class="obaslik">Nefes molası</b>
+    <span class="chip" id="nKalan"></span>
+  </div>
+  <div class="n-kur panel" id="nKur">
+    <div class="n-satir">
+      <span class="n-et">Nefes</span>
+      <div class="n-secim" id="nDesen" role="radiogroup" aria-label="Nefes türü"></div>
+    </div>
+    <div class="n-satir">
+      <span class="n-et">Süre</span>
+      <div class="n-secim" id="nSure" role="radiogroup" aria-label="Süre"></div>
+    </div>
+    <div class="n-satir">
+      <span class="n-et">Ses</span>
+      <div class="n-secim"><button class="n-btn" id="nSes" type="button" role="switch" aria-checked="false">Yumuşak ses: kapalı</button></div>
+    </div>
+    <button class="key primary n-basla" id="nBasla" type="button">Başla</button>
+  </div>
+  <div class="n-oyna panel" id="nOyna" hidden>
+    <div class="n-sahne" id="nSahne">
+      <div class="n-sekil" id="nSekil"><span class="n-sayi" id="nSayi"></span></div>
+    </div>
+    <div class="n-yan">
+      <div class="n-adim" id="nAdim" role="status" aria-live="polite"></div>
+      <div class="n-ipucu muted" id="nIpucu"></div>
+      <div class="n-dugmeler">
+        <button class="key small" id="nDur" type="button">Ara ver</button>
+        <button class="key small" id="nBitir" type="button">Bitir</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DUYGU KELİMELERİ -->
+<section id="kelimeler" class="screen fit" aria-label="Duygu kelimeleri">
+  <div class="otop">
+    <button class="key small" id="kelimeGeri" type="button">‹ Pusula</button>
+    <b class="obaslik">Duygu kelimeleri</b>
+    <span class="muted small k-ipucu">Dokun, İngilizcesini dinle</span>
+  </div>
+  <div class="kay"><div class="k-izgara" id="kIzgara"></div></div>
+  <p class="credit">Görseller: piktogramlar Sergio Palao, <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a> (Gobierno de Aragón), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>; 256 px beyaz zemine yerleştirildi.</p>
+</section>
+
+<!-- BİTİŞ -->
+<div class="bitis" id="bitis" hidden>
+  <div class="panel bitiskart" role="dialog" aria-labelledby="bitisBaslik">
+    <img class="bitis-resim" id="bitisResim" alt="" src="../img/moduller/duygu.svg">
+    <div class="big" id="bitisBaslik"></div>
+    <div class="muted" id="bitisAlt"></div>
+    <div class="bitis-dugmeler">
+      <button class="key" id="bitisNefes" type="button" hidden>Nefes molası</button>
+      <button class="key primary" id="bitisMenu" type="button">Pusulaya dön</button>
+    </div>
+  </div>
+</div>
+
+<!-- GÜNLÜK: BÜTÜN DUYGULAR -->
+<div class="bitis" id="hepsi" hidden>
+  <div class="panel hepsikart" role="dialog" aria-labelledby="hepsiBaslik">
+    <div class="hepsi-ust"><b id="hepsiBaslik">Bugün nasıl hissediyorsun?</b><button class="key small" id="hepsiKapat" type="button">Kapat</button></div>
+    <div class="hepsi-izgara" id="hepsiIzgara"></div>
+    <button class="key small hepsi-sil" id="gunlukSil" type="button" hidden>Bugünkü seçimi sil</button>
+  </div>
+</div>
+
+<div class="loading" id="loading">Yükleniyor…</div>
+<script src="app.js"></script>
+</body>
+</html>
