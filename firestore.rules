@@ -1,6 +1,9 @@
 rules_version = '2';
 // Gülce Hub: kayıt hub/gulce/kayit altında. Gülce hesabı (shared/bulut-ayar.js email) okur ve yazar,
 // veli hesabı (veliEmail) yalnız okur. Projede başka biri hesap açsa da hiçbir şey okuyamaz, yazamaz.
+// Aile Yarışması (yarisma/): oda hub/gulce/oda/{kod} (yalnız Gülce hesabı yazar, yukarıdaki genel kural);
+// veli hesabı yalnız hub/gulce/oda/{kod}/katilim/veli belgesini yazabilir (katılım ve cevaplar), o da oda varken,
+// 4 haneli kodda, yalnız json/guncel/silinme alanlarıyla ve 4 KB'tan küçük. Silme Gülce hesabında kalır.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /hub/gulce/{document=**} {
@@ -8,6 +11,15 @@ service cloud.firestore {
         && request.auth.token.email in ["gulce.evren@example.com", "gulce.veli@example.com"];
       allow write: if request.auth != null
         && request.auth.token.email == "gulce.evren@example.com";
+    }
+    match /hub/gulce/oda/{oda}/katilim/veli {
+      allow create, update: if request.auth != null
+        && request.auth.token.email == "gulce.veli@example.com"
+        && oda.matches('^[0-9]{4}$')
+        && exists(/databases/$(database)/documents/hub/gulce/oda/$(oda))
+        && request.resource.data.keys().hasOnly(['json', 'guncel', 'silinme'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 4000;
     }
   }
 }

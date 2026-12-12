@@ -21,6 +21,7 @@ Tablette Chrome'da açıp menüden **"Ana ekrana ekle" / "Uygulamayı yükle"** 
 | `bilsem/` | BİLSEM hazırlık → Deneme Uçuşu: tablet sınavına benzer süreli deneme (40 ya da 18 soru) ve 9 soru türünde çalışma. Sorular her açılışta `bilsem/logic.js` tarafından yeniden üretilir. MEB soru sayısını, süresini ve içeriğini yayımlamadığı için sayı ve süreler tahmindir. |
 | `rover/` | Kodlama → Rover Görevleri: Blockly ile blokla kodlama, Mars aracı ızgara haritada yürür (25 görev: sıralama, döngü, koşul, iç içe, fonksiyon). |
 | `dunya/` | Dünya ve bilim → Dünya Kâşifi: harita (dokunmatik yakınlaştırma), kıtalar, okyanuslar, ülkeler, bayraklar, başkentler, İngilizce ülke adları; bilinen ülkeler pasaporta damga olur. |
+| `yarisma/` | Aile → Aile Yarışması: 2-4 kişi sırayla süreli sorular (aynı tablet) ya da Gülce tablette, veli kendi telefonundan (iki cihaz). Herkese kendi seviyesinde soru. |
 | `yolculuk/` | Uzay Yolculuğu: bütün modüllerin ortak ilerleme ve ödül döngüsü (kutucuk değil; ana sayfada selamın altındaki gemi şeridinden açılır). |
 | `shared/` | Ortak parçalar: `gulce.js` (isim, kayıt, gün serisi), `mic.js` (sesli giriş), `ui.css` (renkler, düğmeler). |
 
@@ -55,7 +56,7 @@ https://uniq-native.github.io/gulce-evren/?ad=Mira
 - `color`: `lime`, `sky`, `amber`, `coral`.
 - `image`: kutucuk görseli, `img/moduller/<id>.png`, **512×512 PNG**, kenarlara kadar dolu kare (köşeler sayfada yuvarlatılır, yazı yok). Yoksa ya da yüklenemezse `glyph` gösterilir.
 4. `sw.js` içindeki `SHELL` listesine modülün dosyalarını ekle ve `VERSION` değerini artır (yoksa tabletteki eski önbellek kalır).
-5. Ana sayfadaki yerini `modules.json` kökündeki `homeOrder` dizisinde belirle: kartlar konuya göre gruplanmadan bu sırayla tek liste olarak dizilir (yeni modül için id'yi istenen yere yaz). Şu anki sıra: Captain Nova Konuşma Atölyesi, Nova ile Dersler, Kelime Kâşifi, Okuma köşesi, BİLSEM Deneme Uçuşu, Rover Görevleri, Dünya Kâşifi, Ses ve kelime oyunları, Novakid çalışması, Çarpım Makinesi, Bölme Atölyesi, Hikâye atölyesi, sonra yakında kartları. Her modül dizide tam bir kez bulunur; "yakında" kartları en sonda durur. Konu (ders) bilgisi kartta ve veli ekranında aynen kalır.
+5. Ana sayfadaki yerini `modules.json` kökündeki `homeOrder` dizisinde belirle: kartlar konuya göre gruplanmadan bu sırayla tek liste olarak dizilir (yeni modül için id'yi istenen yere yaz). Şu anki sıra: Captain Nova Konuşma Atölyesi, Nova ile Dersler, Kelime Kâşifi, Okuma köşesi, BİLSEM Deneme Uçuşu, Aile Yarışması, Rover Görevleri, Dünya Kâşifi, Ses ve kelime oyunları, Novakid çalışması, Çarpım Makinesi, Bölme Atölyesi, Hikâye atölyesi, sonra yakında kartları. Her modül dizide tam bir kez bulunur; "yakında" kartları en sonda durur. Konu (ders) bilgisi kartta ve veli ekranında aynen kalır.
 6. `node scripts/validate-modules.mjs` çalıştır (`homeOrder` dahil).
 
 ## Ortak sesli giriş (`shared/mic.js`)
@@ -357,6 +358,20 @@ Blokla kodlama: Gülce blokları sürükleyip birleştirir, Mars aracı (rover) 
 - **Ekran**: 1280×800 yatay tablette solda harita ve düğmeler, sağda bloklar; dikeyde ve telefonda harita üstte, bloklar altta. Oyun ekranı kaydırmadan sığar.
 - **Veli ekranı** "Rover Görevleri" kartı: çözülen görev ve yıldız halkası, kademe başına ilerleme, sıradaki görev, Nova'dan ipucu alınan görev sayısı; modül kartı ve haftalık özet de sayar.
 - Test: `node scripts/test-rover.mjs` (şema; her seviyenin örnek çözümü yorumlayıcıda üsse varır ve blok sayısı `enAz`'a eşittir; döngü seviyelerinde düz sıra sınıra sığmaz; yorumlayıcının hata durumları ve koşulları; yıldız; kayıt; Nova talimatı; modules.json, sw.js, sayfa bağlantıları). Seviye eklerken örnek çözümünü de bu dosyadaki `COZUM` listesine yaz.
+
+## Aile Yarışması (`yarisma/`)
+
+Gülce ile ailesinin bilgi yarışması. Kategoriler: çarpma ve bölme, İngilizce kelime, genel kültür, uzay, bayraklar ve dünya, karışık (karışıkta her turda herkese aynı konu, sırayla). Oyuncu başına 3, 5 ya da 8 soru.
+
+- **Adalet**: her oyuncunun seviyesi var (Çocuk / Yetişkin). Çocuk: çarpım tablosu (2-10), A1 kelime (onaylı resmi varsa resme bak, İngilizcesini seç), genel kültürde 3 uzak seçenek, gezegen resimleri; 30 saniye. Yetişkin: iki basamaklı çarpma, üç basamaklı bölme, B1 kelime (Türkçesinden İngilizcesi), 4 yakın seçenek, uydu/bulutsu resimleri ve uzay sayıları; 20 saniye. Hız puanı yok: doğru cevap 10 puan.
+- **İçerik uydurulmaz**: bilgi soruları `content/bilgi.json` (Günün bilgisi) ve `yolculuk/content/duraklar.json` cümlelerindeki bir sayının boşluğa çevrilmesiyle kurulur; doğru cevap cümlenin kendisidir, cevaptan sonra cümle tam gösterilir. İşlem/liste cümleleri, tarihteki gün, araç numarası (Apollo 11) ve cümlede iki kez geçen sayı atlanır. Kelimeler `kelime/content/kelimeler.json`'dan (CEFR-J seviyesiyle). Bayraklar ve dünya: Dünya Kâşifi'nin `dunya/content/ulkeler.json` listesi ve `dunya/bayrak/` bayrakları; çocuğa 1. kademe (Türkiye, komşular, büyük ülkeler) bayrak → ülke, yetişkine 2-3. kademe bayrak → ülke ya da ülke → başkent (başkenti tek olmayan ülkeler başkent sorusu olmaz).
+- **Aynı tablet**: her soruda "Sıra Baba'da!" ekranı (tableti uzat), süreli soru, puan tablosu; sonunda kupa, konfeti, sıralama. Sesler Web Audio ile üretilir (ses dosyası yok).
+- **İki cihaz**: Gülce hesabıyla girişli tablette "Babamı davet et" 4 haneli kodlu oda açar. Veli kendi cihazında (veli hesabıyla girişli) Veli ekranı → "Aile yarışmasına katıl"; açık oda kendiliğinden bulunur, kod ekranda doğrulanır. Her turda ikisi aynı anda kendi seviyesindeki soruyu cevaplar; tur ikisi de cevaplayınca ya da süre bitince kapanır, sonuç iki ekranda görünür. Turu tablet ilerletir.
+  - Kanal: Firestore REST (Firebase SDK yok, `onSnapshot` yok), saniyede bir yoklama. Oda `hub/gulce/oda/{kod}` (yalnız tablet yazar), velinin katılımı ve cevapları `hub/gulce/oda/{kod}/katilim/veli` (veli cihazının buluta yazdığı tek belge; `shared/bulut.js` `odaYolu` başka yolu reddeder). Oyun bitince (20 sn sonra) ya da tablet bir sonraki odayı açarken 2 saatten eski / biten odalar silinir. Belgelerdeki `silinme` zaman damgası, istenirse Firebase konsolunda TTL ilkesiyle kendiliğinden silme için.
+  - **Kural**: velinin katılım belgesini yazabilmesi için `firestore.rules`'taki `hub/gulce/oda/{oda}/katilim/veli` kuralının yayınlanması gerekir (`firebase deploy --only firestore:rules`, kurucu onayıyla). Yayınlanana kadar aynı tablet oyunu çalışır; veli katılmaya çalışınca "bulut kuralı henüz yayınlanmadı" uyarısı görür.
+  - Deneme: `yarisma/?sahte=1` (tablet) ve `veli/?sahte=1` → "Aile yarışmasına katıl" aynı tarayıcıda iki sekmede, buluta gitmeden (localStorage üstünde sahte kanal).
+- Kayıt `gulce.yarisma` (yalnız oyunu yöneten cihazda): `{ sessions: [{date, time, oyuncular: [ad], kazanan (ad ya da "berabere"), kategori, mod: "tablet" | "iki-cihaz", puan}], oyuncular: [{ad, seviye}] }`. Adlar yalnız ilk ad/hitap (en çok 12 harf). Oyun günü Uzay Yolculuğu'na 1 yakıt verir; `daily: false` (aile oyunu günlük görev sayılmaz). Veli ekranında "Aile yarışması" kartı son 5 oyunu gösterir.
+- Testler: `node scripts/test-yarisma.mjs` (her kategori ve seviyede soru üretimi, puanlama, oda durum makinesi ve sahte kanalla tablet + veli uçtan uca).
 
 ## Uzay Yolculuğu (`yolculuk/`)
 

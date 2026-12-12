@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "homeOrder": ["konusma", "dersler", "kelime", "okuma", "bilsem", "rover", "dunya", "ses", "ingilizce", "carpim", "bolme", "hikaye"],
+  "homeOrder": ["konusma", "dersler", "kelime", "okuma", "bilsem", "yarisma", "rover", "dunya", "ses", "ingilizce", "carpim", "bolme", "hikaye"],
   "subjects": [
     {
       "id": "matematik",
@@ -43,6 +43,23 @@
           "color": "coral",
           "image": null,
           "progressKey": "gulce.bilsem",
+          "daily": false
+        }
+      ]
+    },
+    {
+      "id": "aile",
+      "title": "Aile",
+      "modules": [
+        {
+          "id": "yarisma",
+          "href": "yarisma/",
+          "title": "Aile Yarışması",
+          "text": "Babayla, anneyle bilgi yarışması: herkese kendi seviyesinde soru. Aynı tablette ya da babanın telefonundan.",
+          "glyph": "🏆",
+          "color": "amber",
+          "image": "img/moduller/yarisma.svg",
+          "progressKey": "gulce.yarisma",
           "daily": false
         }
       ]

@@ -8,7 +8,9 @@
    Captain Nova Konuşma Atölyesi: günlük süre sınırı ve "Bugün +15 dk" konusma-worker'da (GET /durum, POST /ayar; ayarı yalnız
    veli hesabı değiştirebilir), sohbet, sesli okuma ve ders raporları "gulce.nova" kaydından (shared/nova.js).
    Nova ile Dersler: "gulce.dersler" (dersler/logic.js); ders raporları (tur "ders") Nova kartında "Ders" etiketiyle.
-   Rover Görevleri: "gulce.rover" (rover/logic.js özet): çözülen görev, yıldız, kademe ilerlemesi. */
+   Rover Görevleri: "gulce.rover" (rover/logic.js özet): çözülen görev, yıldız, kademe ilerlemesi.
+   Aile yarışması: "gulce.yarisma" (yarisma/logic.js özet): son oyunlar. Veli cihazında "Aile yarışmasına katıl" düğmesi
+   yarisma/?katil=1'i açar (Gülce tablette "Babamı davet et" ile oda açınca). ?sahte=1 ile deneme kanalı. */
 (function () {
   "use strict";
   var G = window.Gulce, B = window.GulceBulut, N = window.GulceNova, SL = window.SesLogic, GR = window.GulceGrafik;
@@ -30,7 +32,7 @@
 
   function localData() {
     var out = {};
-    KEYS.concat(["gulce.nova", "gulce.yolculuk", "gulce.hikaye"]).forEach(function (k) { try { var v = localStorage.getItem(k); if (v) out[k] = JSON.parse(v); } catch (e) {} });
+    KEYS.concat(["gulce.nova", "gulce.yolculuk", "gulce.hikaye", "gulce.yarisma"]).forEach(function (k) { try { var v = localStorage.getItem(k); if (v) out[k] = JSON.parse(v); } catch (e) {} });
     return out;
   }
   function sessionsOf(key, d) {
@@ -684,6 +686,25 @@
     $("yolOzet").textContent = k.ulasilan + "/" + Y.DURAKLAR.length + " durak · toplam " + r.toplam + " yakıt · seri " + r.seri.simdi + " gün";
   }
 
+  /* Aile yarışması: son 5 oyun (oyuncular yalnız ad), kim kazandı, konu */
+  function renderYarisma(d) {
+    var YR = window.GulceYarisma, box = $("yarisma");
+    if (!YR || !box) return;
+    box.textContent = "";
+    var o = YR.ozet(d, "Gülce");
+    box.appendChild(ministat([[String(o.oyun), "toplam · oyun"], [String(o.cocukKazandi), "Gülce · kazandı"], [String(o.berabere), "berabere"]]));
+    if (!o.son.length) { box.appendChild(el("p", "empty", "Henüz oyun yok. Gülce tabletinde Aile Yarışması'nı açınca aynı tablette ya da \"Babamı davet et\" ile buradan oynanır.")); return; }
+    var KAT = { karisik: "Karışık" }; YR.KATEGORILER.forEach(function (k) { KAT[k.id] = k.kisa; });
+    var ul = el("ul", "liste");
+    o.son.forEach(function (x) {
+      var li = el("li");
+      li.appendChild(el("span", null, (x.kazanan === "berabere" ? "Berabere" : "🏆 " + x.kazanan) + " · " + (x.oyuncular || []).join(", ")));
+      li.appendChild(el("em", null, (KAT[x.kategori] || "") + (x.mod === "iki-cihaz" ? " · iki cihaz" : "") + " · " + tarih(x.date, x.time)));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  }
+
   function render(data) {
     renderYolculuk(data);
     renderHafta(data);
@@ -695,6 +716,7 @@
     renderKonusma(data["gulce.konusma"], data["gulce.nova"]);
     renderDersler(data["gulce.dersler"]);
     renderRover(data["gulce.rover"]);
+    renderYarisma(data["gulce.yarisma"]);
     var all = [];
     KEYS.forEach(function (k) { all = all.concat(sessionsOf(k, data[k])); });
     renderModuller(all);
@@ -753,6 +775,11 @@
     });
     $("deneme").hidden = false;
     ozet();
+  }
+  /* Aile yarışmasına katıl: veli hesabıyla girişli cihazda (ya da ?sahte=1 deneme kanalında) */
+  var sahteYr = /[?&]sahte=1(&|$)/.test(location.search);
+  if (sahteYr || (B && B.enabled && B.session() && B.profile() === "veli")) {
+    var yk = $("yarismaKatil"); yk.hidden = false; if (sahteYr) yk.href += "&sahte=1";
   }
   sureYukle();
   /* Bu cihazdaki uygulama sürümü (servis çalışanının önbellek adı, ör. gulce-v24): tablette eski sürüm kaldı mı görmek için */
