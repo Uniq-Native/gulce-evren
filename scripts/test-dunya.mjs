@@ -27,7 +27,7 @@ for (const u of veri.ulkeler) {
   ok(!ids.has(u.id), w + ": id tekrar"); ids.add(u.id);
   ok(/^[A-Z]{3}$/.test(u.a3) && !a3s.has(u.a3), w + ": a3 üç büyük harf, tekrarsız"); a3s.add(u.a3);
   ok(typeof u.tr === "string" && u.tr.trim() === u.tr && u.tr.length >= 2, w + ": Türkçe ad");
-  ok(typeof u.en === "string" && /^[A-Za-z][A-Za-z .'-]+$/.test(u.en), w + ": İngilizce ad (Latin harfleri)");
+  ok(typeof u.en === "string" && /^[A-Za-zÜü][A-Za-zÜü .'-]+$/.test(u.en), w + ": İngilizce ad (Latin harfleri)");
   ok(Array.isArray(u.kita) && u.kita.every((k) => KITA.has(k)), w + ": kıta kodları");
   ok([0, 1, 2, 3].includes(u.kademe), w + ": kademe 0-3");
   ok(hrt.yollar[u.id], w + ": haritada yolu var");
