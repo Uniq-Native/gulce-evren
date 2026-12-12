@@ -178,5 +178,56 @@ const readme = read("README.md");
 ok(/corestandards\.org/.test(readme) && /nextgenscience\.org/.test(readme) && /Nova ile Dersler/.test(readme), "README: kaynaklar (Common Core, NGSS)");
 ok(read(".github/workflows/kontrol.yml").includes("node scripts/test-dersler.mjs"), "CI'da test-dersler");
 
+/* ---------------- Deneyle: PhET simülasyonları (dersler/content/deneyler.json, dersler/phet/) ---------------- */
+const dny = JSON.parse(read("dersler/content/deneyler.json"));
+ok(dny.schema === 1 && Array.isArray(dny.sims) && dny.sims.length >= 6 && dny.sims.length <= 12, "deneyler.json: 6-12 sim");
+ok(dny.attribution === "Simulation by PhET Interactive Simulations, University of Colorado Boulder, licensed under CC BY 4.0 (https://phet.colorado.edu)", "PhET'in istediği künye metni aynen");
+ok(dny.license && dny.license.name === "CC BY 4.0" && dny.license.url === "https://creativecommons.org/licenses/by/4.0/" && /phet\.colorado\.edu\/en\/licensing\/html/.test(dny.license.terms), "lisans CC BY 4.0 ve PhET lisans sayfası");
+ok(typeof dny.changesTr === "string" && /izleme/.test(dny.changesTr) && typeof dny.changes === "string", "değişiklikler künyede (CC BY 4.0)");
+const simIds = new Set(), simDersleri = new Set();
+let simBayt = 0;
+const shellListesi = /var SHELL = \[([\s\S]*?)\];/.exec(sw)[1];
+for (const x of dny.sims) {
+  const w = "sim " + x.id;
+  ok(/^[a-z]+(-[a-z]+)*$/.test(x.id || "") && !simIds.has(x.id), w + ": id tekil"); simIds.add(x.id);
+  ok(x.license === "CC BY 4.0", w + ": lisans CC BY 4.0 (NC/ND yok)");
+  ok(/^\d{4}-\d\d-\d\d$/.test(x.published || "") && x.published < "2026-03-29", w + ": yayın 29 Mart 2026'dan önce (CC BY 4.0 olan tarihsel sürüm): " + x.published);
+  ok(/^\d+\.\d+\.\d+$/.test(x.version || ""), w + ": sürüm");
+  ok(x.file === "phet/" + x.id + "_en.html", w + ": dosya phet/<id>_en.html");
+  ok(x.sourceUrl === "https://phet.colorado.edu/sims/html/" + x.id + "/" + x.version + "/" + x.id + "_en.html", w + ": kaynak sürümlü PhET adresi");
+  ok(/^[0-9a-f]{64}$/.test(x.sha256Original || ""), w + ": orijinal dosyanın SHA-256'sı");
+  ok(typeof x.title === "string" && x.title && typeof x.titleTr === "string" && x.titleTr, w + ": adlar");
+  ok(typeof x.nova === "string" && x.nova.length > 20 && x.nova.length <= 200 && !/[<>]/.test(x.nova), w + ": Nova notu kısa");
+  ok(Array.isArray(x.lessons) && x.lessons.length >= 1 && x.lessons.every((id) => ids.has(id) && !simDersleri.has(id)), w + ": dersler var, her derse tek sim");
+  (x.lessons || []).forEach((id) => simDersleri.add(id));
+  const f = join(root, "dersler", x.file || "-");
+  if (!existsSync(f)) { ok(false, w + ": dosya yok " + x.file); continue; }
+  const h = readFileSync(f, "utf8");
+  simBayt += Buffer.byteLength(h);
+  ok(Buffer.byteLength(h) === x.bytes, w + ": bytes alanı dosyayla aynı");
+  ok(h.includes("phet.chipper.version = '" + x.version + "'") && h.includes("phet.chipper.buildTimestamp = '" + x.published + " "), w + ": dosyadaki sürüm ve derleme tarihi katalogla aynı");
+  ok(!/yotta\/immediate\.gif|googletagmanager\.com|google-analytics\.com\/analytics|cloudflareinsights/.test(h), w + ": izleme betiği yok");
+  const csp = /<meta http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(h);
+  ok(csp && /default-src 'none'/.test(csp[1]) && /connect-src 'self' data: blob:;/.test(csp[1]) && /img-src 'self' data: blob:;/.test(csp[1]) && !/https?:/.test(csp[1]) && h.indexOf(csp[0]) < 1024, w + ": dış isteği engelleyen CSP başta");
+  ok(/<meta charset="utf-8"\s*\/?>/.test(h.slice(0, 1024)), w + ": charset ilk 1024 baytta");
+  ok(!/^<<<<<<<|^=======$|^>>>>>>>/m.test(h), w + ": derleme artığı yok");
+  ok(!shellListesi.includes(x.id + "_en.html"), w + ": SHELL'de değil (açılınca önbelleğe girer)");
+}
+ok(["fractions", "states-of-matter", "forces", "magnets", "multiplication"].every((id) => simDersleri.has(id)), "temel dersler simle eşli");
+ok(simBayt < 30 * 1048576, "simler toplamı 30 MB'tan küçük: " + (simBayt / 1048576).toFixed(1) + " MB");
+{
+  const { readdirSync } = req("node:fs");
+  const fazla = readdirSync(join(root, "dersler/phet")).filter((f) => !dny.sims.some((x) => x.file === "phet/" + f));
+  ok(fazla.length === 0, "dersler/phet'te katalogda olmayan dosya yok: " + fazla.join(", "));
+}
+ok(sw.includes('"dersler/content/deneyler.json"'), "sw.js SHELL: deneyler.json");
+ok(/\\\/dersler\\\/phet\\\/\[a-z-\]\+_en\\\.html\$\/\.test\(path\)/.test(sw) && /anahtar\.search = ""/.test(sw), "sw.js: simler ilk açılışta önbelleğe (sorgusuz anahtar)");
+ok(/id="deneyleBtn"/.test(html) && /id="deney" [^>]*hidden/.test(html) && /id="deneyGeri"/.test(html) && /id="deneyKunye"/.test(html), "sayfada Deneyle düğmesi, tam ekran katman, geri düğmesi, künye");
+ok(/<iframe id="deneyCerceve"[^>]*sandbox="allow-scripts allow-same-origin"/.test(html) && !/allow-popups|allow-top-navigation/.test(html), "iframe açılır pencere ve üst gezinme izni yok");
+ok(/fetch\("content\/deneyler\.json"/.test(app) && /sim\.file \+ "\?yotta=false"/.test(app) && /deneyler\.attribution/.test(app), "sim yerelden, künyeyle açılır");
+ok(/history\.pushState\("deney"/.test(app) && /if \(acikSim\) \{ deneyKapat\(\); return; \}/.test(app) && /"about:blank"/.test(app), "geri tuşu simi kapatır, ders açık kalır; kapanınca sim durur");
+ok(/if \(novaAktif\(\)\) K\.bilgi\("Note: "/.test(app), "Nova açıksa sim notu sessiz bağlam olarak gider");
+ok(/PhET/.test(readme) && readme.includes(dny.attribution) && /phet-indir\.py/.test(readme), "README: PhET künyesi, lisans ve betik");
+
 if (fails) { console.error(fails + " / " + checks + " kontrol başarısız"); process.exit(1); }
-console.log("Nova ile Dersler: " + mat.length + " matematik + " + fen.length + " fen dersi; " + checks + " kontrol geçti");
+console.log("Nova ile Dersler: " + mat.length + " matematik + " + fen.length + " fen dersi, " + dny.sims.length + " PhET simi (" + (simBayt / 1048576).toFixed(1) + " MB); " + checks + " kontrol geçti");

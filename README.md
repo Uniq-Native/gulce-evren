@@ -227,7 +227,24 @@ Captain Nova (Gemini Live; Captain Nova Konuşma Atölyesi'nin oturum motoru `ko
 - **Kelime Kâşifi**: her dersin terimleri `kelimeler.json`'da ders başına bir statik grup (`source: "nova-ders"`, `ders: <id>`, başlık "Math words: …" / "Science words: …"). Gruplar `node scripts/dersler-kelime.mjs` ile üretilir (CI'da `--check`); bankada zaten olan kelime (ör. *leaf*, *square*, *weather*) gruba ikinci kez girmez. Grup yalnız ders bitince açılır (`GulceDersler.kelimeKilidi`, `gulce.dersler`'den); veli ekranındaki CEFR sayımı da kilitli kelimeleri saymaz. Görsel: öteki kelimeler gibi onaylı sembol setlerinden, gözle seçilir (`kelime/content/gorsel-secim.json`): işlem ve karşılaştırma işaretleri, saatler, kesirler, şekiller, bitki/hayvan/beden terimleri resimli; soyut terimler (product, factor, gravity, attract…) ve aynı derste başka terimle karışacak olanlar görselsizdir, Kelime Kâşifi'nde yazılı/sesli sorularda çıkar. Emoji ve `flux` alanı yoktur.
 - **Nova gelemezse** (girişsiz, süre dolmuş, izin yok, internet yok) ders ekranı yine açılır: terimlere dokununca tarayıcı okur, örnekler "Cevabı göster / Sonraki örnek" ile kendi kendine çalışılır; ders bitmiş sayılmaz.
 - **Veli ekranı** "Nova ile Dersler": biten ders sayısı, konu başına ilerleme çubuğu, biten dersler (yıldız), son derslerin raporu (veli özeti, anladıkları, zorlandıkları, doğru/soru). Haftalık özet (`veli/hafta.js`) dersleri de sayar.
-- Test: `node scripts/test-dersler.mjs` (şema, en az 10+10 ders, terim alanları, Kelime Kâşifi grupları, araç işleme ve çift tetikleme, kayıt, sayfa düzeni). Gerçek deneme elle: `GEMINI_API_KEY=… node scripts/gercek-deneme-nova.mjs ders`.
+- **Deneyle (PhET simülasyonları)**: dersle eşleşen bir simülasyon varsa ders ekranında "🧪 Deneyle" düğmesi çıkar. Sim tam ekran açılır (`iframe`, `sandbox="allow-scripts allow-same-origin"`: açılır pencere ve dış bağlantı açılmaz), üstte büyük "‹ Derse dön" düğmesi, tabletin geri tuşu da kapatır. Nova dersi sürüyorsa sim açılınca ve kapanınca Nova'ya sessiz bağlam notu gider (`K.bilgi`), Nova Gülce'ye ne gördüğünü sorabilir.
+  | Simülasyon | Sürüm (yayın) | Ders | Boyut |
+  |---|---|---|---|
+  | Make a Ten | 1.0.32 (2025-09-03) | `addition` | 3.1 MB |
+  | Number Compare | 1.0.11 (2026-03-10) | `comparing-numbers` | 2.4 MB |
+  | Arithmetic | 1.2.7 (2026-03-27) | `multiplication`, `division` | 2.9 MB |
+  | Fractions: Intro | 1.0.31 (2025-12-15) | `fractions` | 2.4 MB |
+  | Area Builder | 1.1.36 (2026-03-16) | `shapes` | 1.2 MB |
+  | States of Matter: Basics | 1.2.21 (2026-02-10) | `states-of-matter` | 1.8 MB |
+  | Forces and Motion: Basics | 2.6.2 (2026-02-24) | `forces` | 4.6 MB |
+  | Faraday's Electromagnetic Lab | 1.0.5 (2026-02-09) | `magnets` | 2.7 MB |
+
+  Toplam ~21 MB. Dosyalar `dersler/phet/<sim>_en.html`, katalog `dersler/content/deneyler.json` (sim, sürüm, yayın tarihi, dersler, Nova notu, kaynak, orijinal dosyanın SHA-256'sı). Simler `sw.js` SHELL'inde **yok**: bir sim ilk açılınca önbelleğe girer, sonra internetsiz açılır.
+  - **Lisans**: PhET'in 29 Mart 2026'dan **önce** yayımlanan HTML simülasyonları **CC BY 4.0** ([phet.colorado.edu/en/licensing/html](https://phet.colorado.edu/en/licensing/html), 12 Aralık 2026'da okundu). Sitedeki güncel sürümler 2026 sonbaharında yeniden derlenmiş ve bu metnin dışında kalıyor (yeni lisans: kurucu kararı bekliyor), bu yüzden her simin 29 Mart 2026 öncesi derlenmiş sürümü adıyla indirilir; betik dosyadaki `phet.chipper.buildTimestamp`'i denetler.
+  - **Künye** (lisansın istediği metin, simin hemen altında): "Simulation by PhET Interactive Simulations, University of Colorado Boulder, licensed under CC BY 4.0 (https://phet.colorado.edu)". PhET logosu simin içinde görünür kalır.
+  - **Değişiklikler** (künyede yazar): izleme betikleri (PhET sayım pikseli, Google Tag Manager, Google Analytics ve PhET sunucusunun eklediği Cloudflare Web Analytics) çıkarıldı; `<head>`'e dış kökene her isteği engelleyen bir Content-Security-Policy eklendi (güncelleme denetimi dahil); iframe ayrıca `?yotta=false` ile açar. area-builder dosyasının başındaki PhET derleme artığı `<<<<<<< HEAD` satırı silindi.
+  - Yeniden indirme / sim ekleme: `python3 scripts/phet-indir.py` (listesi betiğin başında; 29 Mart 2026 sonrası sürümde durur). Sonra `sw.js` `VERSION` artırılır.
+- Test: `node scripts/test-dersler.mjs` (şema, en az 10+10 ders, terim alanları, Kelime Kâşifi grupları, araç işleme ve çift tetikleme, kayıt, sayfa düzeni, PhET katalogu: dosyalar, sürüm ve yayın tarihi, izleme betiği ve CSP, künye, `sw.js` kuralı). Gerçek deneme elle: `GEMINI_API_KEY=… node scripts/gercek-deneme-nova.mjs ders`.
 
 ### Kaynaklar
 

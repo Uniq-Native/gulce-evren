@@ -11,7 +11,11 @@
      sonuç gulce.nova'ya (veli raporu), doğru/soru gulce.dersler'e. Döküm saklanmaz.
    - Nova gelemezse (girişsiz, süre dolmuş, izin yok, internet yok) ders ekranı yine açılır: terimler (dokununca okunur)
      ve örnekler kendi kendine çalışılır; kısa not nedenini söyler. Ders yalnız Nova ile bitmiş sayılır.
-   - Kayıt Gulce.store "gulce.dersler" (logic.js başındaki biçim). Biten dersin terimleri Kelime Kâşifi'nde açılır. */
+   - Kayıt Gulce.store "gulce.dersler" (logic.js başındaki biçim). Biten dersin terimleri Kelime Kâşifi'nde açılır.
+   - Deneyle: content/deneyler.json'daki PhET simülasyonu (dersler/phet/, scripts/phet-indir.py) dersle eşleşiyorsa ders
+     ekranında "Deneyle" düğmesi çıkar; sim tam ekran iframe'de yerelden açılır (dış istek yok, ilk açılışta önbelleğe
+     girer), "‹ Derse dön" ya da geri tuşu kapatır. Künye (CC BY 4.0) sim'in hemen altında. Nova açıksa sim açılıp
+     kapanınca ona sessiz bağlam notu gider (K.bilgi). */
 (function () {
   "use strict";
   var G = window.Gulce, B = window.GulceBulut, T = window.GulceTalimat, C = window.GulceCanli, N = window.GulceNova, D = window.GulceDersler;
@@ -24,7 +28,7 @@
 
   if (G.KID !== G.DEFAULT_KID) $("homeLink").href = G.withKid("../");
 
-  var lessons = [], ders = null, durum = null;
+  var lessons = [], ders = null, durum = null, deneyler = null, simDers = {};
   var KONU_AD = { math: "Math", science: "Science" };
 
   function badge() {
@@ -96,6 +100,7 @@
     $("dTr").textContent = d.baslikTr;
     $("party").hidden = true;
     cizTerimler(); cizHedefler();
+    $("deneyleBtn").hidden = !simDers[d.id];
     soz(d.baslikTr + " dersi başlıyor…");
     $("ornekNav").hidden = true;
     novaNot("");
@@ -284,7 +289,33 @@
     $("party").hidden = false;
   }
 
+  /* ---------------- Deneyle: PhET simülasyonu ---------------- */
+  var acikSim = null;
+  function deneyAc() {
+    var sim = ders && simDers[ders.id];
+    if (!sim) return;
+    acikSim = sim;
+    $("deneyBaslik").textContent = sim.title;
+    $("deneyKunye").textContent = deneyler.attribution + ". " + deneyler.changesTr;
+    $("deneyCerceve").src = sim.file + "?yotta=false";
+    $("deney").hidden = false;
+    if (history.state !== "deney") history.pushState("deney", "");
+    $("deneyGeri").focus();
+    if (novaAktif()) K.bilgi("Note: " + G.KID + " opened a PhET simulation for this lesson. " + sim.nova +
+      " She is exploring it now. When she talks, ask one short, simple question about what she sees, then go on with the lesson.");
+  }
+  function deneyKapat() {
+    if (!acikSim) return;
+    acikSim = null;
+    $("deney").hidden = true;
+    $("deneyCerceve").src = "about:blank";
+    if (novaAktif()) K.bilgi("Note: " + G.KID + " closed the simulation and is back in the lesson.");
+  }
+  $("deneyleBtn").addEventListener("click", deneyAc);
+  $("deneyGeri").addEventListener("click", function () { if (history.state === "deney") history.back(); else deneyKapat(); });
+
   function dersKapat() {
+    deneyKapat();
     if (novaAktif()) K.bitir("dugme");
     ders = null; $("party").hidden = true;
     try { speechSynthesis.cancel(); } catch (e) {}
@@ -293,7 +324,7 @@
   $("geriBtn").addEventListener("click", function () { if (history.state === "ders") history.back(); else dersKapat(); });
   $("listeBtn").addEventListener("click", function () { if (history.state === "ders") history.back(); else dersKapat(); });
   $("bitirBtn").addEventListener("click", function () { if (K) K.bitir("dugme"); });
-  addEventListener("popstate", function () { if (ders) dersKapat(); });
+  addEventListener("popstate", function () { if (acikSim) { deneyKapat(); return; } if (ders) dersKapat(); });
 
   function burst() {
     var b = $("burst"); b.textContent = "";
@@ -333,6 +364,12 @@
       lessons = (b.lessons || []).filter(function (d) { return d && d.id && (d.konu === "math" || d.konu === "science"); });
       $("loading").hidden = true;
       renderSecim();
+      return fetch("content/deneyler.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (x) {
+        if (!x || !Array.isArray(x.sims)) return;
+        deneyler = x;
+        x.sims.forEach(function (sim) { (sim.lessons || []).forEach(function (id) { simDers[id] = sim; }); });
+        if (ders) $("deneyleBtn").hidden = !simDers[ders.id];
+      }, function () {});
     })
     .catch(function () { $("loading").textContent = "Dersler yüklenemedi. İnternete bağlanıp yeniden dene."; });
 
@@ -341,7 +378,7 @@
   window.GulceDerslerDeneme = {
     ac: function (id) { var d = lessons.filter(function (x) { return x.id === id; })[0]; if (d) dersAc(d); return !!d; },
     arac: function (ad, args) { return aracCagrisi({ ad: ad, args: args || {} }, { ders: ders }); },
-    soz: soz, kutla: function () { kutla(ders, { hedef: 3, hedefSayisi: 3 }); }
+    soz: soz, kutla: function () { kutla(ders, { hedef: 3, hedefSayisi: 3 }); }, deney: deneyAc
   };
   G.registerSW("../sw.js");
 })();

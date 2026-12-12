@@ -1,0 +1,151 @@
+{
+ "schema": 1,
+ "about": "PhET simulations for Nova ile Dersler (\"Deneyle\" button). Historical PhET HTML simulations published before 2026-03-29, licensed CC BY 4.0. Served from this site; nothing is loaded from phet.colorado.edu.",
+ "attribution": "Simulation by PhET Interactive Simulations, University of Colorado Boulder, licensed under CC BY 4.0 (https://phet.colorado.edu)",
+ "license": {
+  "name": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/",
+  "terms": "https://phet.colorado.edu/en/licensing/html"
+ },
+ "changes": "Tracking scripts (PhET ping, Google Tag Manager, Google Analytics, Cloudflare Web Analytics) removed; a Content-Security-Policy blocks all requests to other sites (update check included). The simulation, the PhET logo and the menus are unchanged.",
+ "changesTr": "Değişiklik: izleme betikleri (PhET sayımı, Google Tag Manager, Google Analytics, Cloudflare) çıkarıldı; dış sitelere istek (güncelleme denetimi dahil) engellendi. Simülasyon ve PhET logosu değişmedi.",
+ "sims": [
+  {
+   "id": "make-a-ten",
+   "title": "Make a Ten",
+   "titleTr": "On'u tamamla",
+   "version": "1.0.32",
+   "published": "2025-09-03",
+   "file": "phet/make-a-ten_en.html",
+   "bytes": 3245708,
+   "lessons": [
+    "addition"
+   ],
+   "nova": "Make a Ten: she drags number cards together to make ten and adds bigger numbers.",
+   "sourceUrl": "https://phet.colorado.edu/sims/html/make-a-ten/1.0.32/make-a-ten_en.html",
+   "simPage": "https://phet.colorado.edu/en/simulations/make-a-ten",
+   "sha256Original": "9f573acff0cfef110d0c7c1c1d7e033d82d219e6ae80644dff758e0a5645a8e4",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "number-compare",
+   "title": "Number Compare",
+   "titleTr": "Sayıları karşılaştır",
+   "version": "1.0.11",
+   "published": "2026-03-10",
+   "file": "phet/number-compare_en.html",
+   "bytes": 2503471,
+   "lessons": [
+    "comparing-numbers"
+   ],
+   "nova": "Number Compare: she compares two groups of objects and two numbers (greater than, less than, equal to).",
+   "sourceUrl": "https://phet.colorado.edu/sims/html/number-compare/1.0.11/number-compare_en.html",
+   "simPage": "https://phet.colorado.edu/en/simulations/number-compare",
+   "sha256Original": "d2cef8b940067e57056fdf7f01f58e93b2fe52e5f37600c11a6f608b499f6bb5",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "arithmetic",
+   "title": "Arithmetic",
+   "titleTr": "Aritmetik",
+   "version": "1.2.7",
+   "published": "2026-03-27",
+   "file": "phet/arithmetic_en.html",
+   "bytes": 3032469,
+   "lessons": [
+    "multiplication",
+    "division"
+   ],
+   "nova": "Arithmetic: a multiplication table game with Multiply, Factor and Divide screens.",
+   "sourceUrl": "https://phet.colorado.edu/sims/html/arithmetic/1.2.7/arithmetic_en.html",
+   "simPage": "https://phet.colorado.edu/en/simulations/arithmetic",
+   "sha256Original": "495c523ddada6a7180e299aa2432f0a48effa16ccbdff15425b61f1a9e4514c1",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "fractions-intro",
+   "title": "Fractions: Intro",
+   "titleTr": "Kesirlere giriş",
+   "version": "1.0.31",
+   "published": "2025-12-15",
+   "file": "phet/fractions-intro_en.html",
+   "bytes": 2518890,
+   "lessons": [
+    "fractions"
+   ],
+   "nova": "Fractions: Intro: she builds fractions with pies and bars and changes the numerator and the denominator.",
+   "sourceUrl": "https://phet.colorado.edu/sims/html/fractions-intro/1.0.31/fractions-intro_en.html",
+   "simPage": "https://phet.colorado.edu/en/simulations/fractions-intro",
+   "sha256Original": "8e1a1fc459ddbf3c83c0e502bd43577567eb539c35ac0e4ae5f10890e94799b5",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "area-builder",
+   "title": "Area Builder",
+   "titleTr": "Alan kurucu",
+   "version": "1.1.36",
+   "published": "2026-03-16",
+   "file": "phet/area-builder_en.html",
+   "bytes": 1255597,
+   "lessons": [
+    "shapes"
+   ],
+   "nova": "Area Builder: she builds rectangles and other shapes from unit squares and counts sides and squares.",
+   "sourceUrl": "https://phet.colorado.edu/sims/html/area-builder/1.1.36/area-builder_en.html",
+   "simPage": "https://phet.colorado.edu/en/simulations/area-builder",
+   "sha256Original": "9b640ff4db32250bdb626eb63d369598c777811af3de8a468bed4c29685ca24b",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "states-of-matter-basics",
+   "title": "States of Matter: Basics",
+   "titleTr": "Maddenin halleri",
+   "version": "1.2.21",
+   "published": "2026-02-10",
+   "file": "phet/states-of-matter-basics_en.html",
+   "bytes": 1906535,
+   "lessons": [
+    "states-of-matter"
+   ],
+   "nova": "States of Matter: Basics: she heats and cools water, oxygen and other matter and watches solid, liquid and gas.",
+   "sourceUrl": "https://phet.colorado.edu/sims/html/states-of-matter-basics/1.2.21/states-of-matter-basics_en.html",
+   "simPage": "https://phet.colorado.edu/en/simulations/states-of-matter-basics",
+   "sha256Original": "653e2d93822416308673671d24cfbda81ca8a569755c05066050ab647508ec42",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "forces-and-motion-basics",
+   "title": "Forces and Motion: Basics",
+   "titleTr": "Kuvvet ve hareket",
+   "version": "2.6.2",
+   "published": "2026-02-24",
+   "file": "phet/forces-and-motion-basics_en.html",
+   "bytes": 4843333,
+   "lessons": [
+    "forces"
+   ],
+   "nova": "Forces and Motion: Basics: tug of war, pushing a box, friction and speed.",
+   "sourceUrl": "https://phet.colorado.edu/sims/html/forces-and-motion-basics/2.6.2/forces-and-motion-basics_en.html",
+   "simPage": "https://phet.colorado.edu/en/simulations/forces-and-motion-basics",
+   "sha256Original": "129065bf18a004a15cab1849cbe650d80a865de463b656e3c401b67a7a345621",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "faradays-electromagnetic-lab",
+   "title": "Faraday's Electromagnetic Lab",
+   "titleTr": "Mıknatıs laboratuvarı",
+   "version": "1.0.5",
+   "published": "2026-02-09",
+   "file": "phet/faradays-electromagnetic-lab_en.html",
+   "bytes": 2855639,
+   "lessons": [
+    "magnets"
+   ],
+   "nova": "Faraday's Electromagnetic Lab: she moves a bar magnet and a compass and sees the magnetic field and the north and south poles.",
+   "sourceUrl": "https://phet.colorado.edu/sims/html/faradays-electromagnetic-lab/1.0.5/faradays-electromagnetic-lab_en.html",
+   "simPage": "https://phet.colorado.edu/en/simulations/faradays-electromagnetic-lab",
+   "sha256Original": "2597d9fff21c6bbce77401ed0c7382e3d578d3cf394c6e04e73c98b1626211e1",
+   "license": "CC BY 4.0"
+  }
+ ]
+}
