@@ -1,6 +1,6 @@
 /* Aile Yarışması (arayüz). Mantık yarisma/logic.js, iki cihaz kanalı yarisma/kanal.js.
    - Aynı tablet: 2-4 oyuncu sırayla; her soruda "Sıra X'te" ekranı (tableti uzat), süreli soru, puan tablosu.
-   - İki cihaz (tablet): "Babamı davet et" 4 haneli kodlu oda açar (Gülce hesabıyla girişli tablette ya da ?sahte=1).
+   - İki cihaz (tablet): "Ailemi davet et" oda açar (kod gösterilmez) (Gülce hesabıyla girişli tablette ya da ?sahte=1).
      Veli kendi cihazında Veli ekranı → "Aile yarışmasına katıl" (bu sayfa ?katil=1). Her turda ikisi aynı anda kendi
      seviyesindeki soruyu cevaplar; tur ikisi de cevaplayınca ya da süre bitince kapanır, sonuç iki ekranda görünür.
    - Kayıt yalnız oyunu yöneten cihazda: Gulce.store "gulce.yarisma" (veli cihazında .veli ekiyle ayrılır, buluta gitmez).
@@ -258,7 +258,7 @@
     }
     function kurulum() {
       goster("kurulum"); oyuncuCiz(); cipCiz(); sonOyunYaz();
-      /* Babamı davet et: bulut oturumu Gülce profilindeyse (veli cihazında değil) ya da deneme kanalında */
+      /* Ailemi davet et: bulut oturumu Gülce profilindeyse (veli cihazında değil) ya da deneme kanalında */
       $("davetBtn").hidden = !(kanal && (SAHTE || B.profile() === "gulce"));
     }
     function temizOyuncular() {
@@ -312,7 +312,7 @@
         $("davetBasla").disabled = true; $("davetDurum").classList.remove("tamam"); $("davetYazi").textContent = "Bekleniyor…";
         ev.ac({ tablet: tab, veli: vel, kategori: ayar.kategori, turSayisi: ayar.turSayisi, acik: acikKat.map(function (k) { return k.id; }) }).then(function (oda) {
           $("odaKod").textContent = oda.kod;
-          $("davetUst").textContent = "Oda kodu";
+          $("davetUst").textContent = "Oyun açıldı";
           $("davetYazi").textContent = oda.oyuncular[1].ad + " bekleniyor…";
           yoklama = setInterval(lobiAdim, 1500);
         }).catch(function () {
@@ -396,8 +396,18 @@
   function veliBaslat() {
     $("homeLink").href = ekle("../veli/"); $("homeYazi").textContent = "Veli ekranı";
     goster("katil");
-    var adKutu = $("veliAd");
-    try { adKutu.value = localStorage.getItem("yarisma.veliAd") || "Baba"; } catch (e) {}
+    /* Kod yok: veli ekranından tek dokunuşla en yeni açık odaya katılır; kim oynuyor (Baba/Anne) bir dokunuşla, hatırlanır */
+    var secilenAd = "Baba";
+    try { secilenAd = localStorage.getItem("yarisma.veliAd") === "Anne" ? "Anne" : "Baba"; } catch (e) {}
+    function kimCiz() {
+      Array.prototype.forEach.call(document.querySelectorAll("#kimSec .kimbtn"), function (b) {
+        var on = b.getAttribute("data-ad") === secilenAd; b.classList.toggle("secili", on); b.setAttribute("aria-checked", on ? "true" : "false");
+      });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("#kimSec .kimbtn"), function (b) {
+      b.onclick = function () { secilenAd = b.getAttribute("data-ad"); kimCiz(); };
+    });
+    kimCiz();
     if (!kanal) {
       $("katilDurum").textContent = "Katılmak için bu cihazda veli hesabıyla giriş yapılmış olmalı (Gülce Hub şifre ekranı).";
       $("katilBtn").disabled = true;
@@ -410,17 +420,17 @@
         bulunan = l[0] || null;
         $("odaBulundu").hidden = !bulunan;
         if (bulunan) {
-          $("odaKim").textContent = bulunan.oyuncular[0].ad; $("bulunanKod").textContent = bulunan.kod;
-          if (!$("kodGir").value) $("kodGir").value = bulunan.kod;
-          $("katilDurum").textContent = l.length > 1 ? "Birden çok oda açık; tablettekiyle aynı kodu seç." : "Oda bulundu.";
-        } else $("katilDurum").textContent = "Açık oda yok. Gülce tabletinde Aile Yarışması → \"Babamı davet et\"e dokunsun; bu ekran kendiliğinden bulur.";
+          $("odaKim").textContent = bulunan.oyuncular[0].ad; $("bulunanKod").textContent = "";
+          $("katilDurum").textContent = "Oyun hazır.";
+        } else $("katilDurum").textContent = "Açık oyun yok. Gülce tabletinde Aile Yarışması → \"Ailemi davet et\"e dokunsun; bu ekran kendiliğinden bulur.";
+        $("katilBtn").disabled = !bulunan;
       }).catch(function () { $("katilDurum").textContent = "Buluta ulaşılamadı; internet bağlantısını kontrol et."; });
     }
     odaAra(); ara = setInterval(odaAra, 2500);
     $("katilBtn").onclick = function () {
       ctx(); hata("");
-      var kod = $("kodGir").value.replace(/\D/g, ""), ad = L.adTemizle(adKutu.value) || "Baba";
-      if (!/^\d{4}$/.test(kod)) { hata("Oda kodu 4 rakam olmalı."); return; }
+      if (!bulunan) { hata("Açık oyun yok."); return; }
+      var kod = bulunan.kod, ad = secilenAd;
       try { localStorage.setItem("yarisma.veliAd", ad); } catch (e) {}
       $("katilBtn").disabled = true;
       m.katil(kod, ad).then(function (gor) {
@@ -432,7 +442,7 @@
         setInterval(veliAdim, 1000);
       }).catch(function (e) {
         $("katilBtn").disabled = false;
-        if (e && e.message === "ODA_YOK") hata("Bu kodla açık oda yok.");
+        if (e && e.message === "ODA_YOK") hata("Oyun kapanmış; Gülce yeniden davet etsin.");
         else if (e && (e.status === 403 || /403/.test(e.message))) hata("Katılma izni yok: bulut kuralı henüz yayınlanmadı (firestore.rules, kurucu onayı bekliyor).");
         else hata("Bağlanamadı; internet bağlantısını kontrol et.");
       });

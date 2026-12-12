@@ -148,3 +148,7 @@ h2.ara { margin-top: clamp(10px, 2vh, 20px); }
   .soru-metin.uzun { font-size: clamp(17px, 2.5vh, 22px); }
   .secenek { min-height: clamp(46px, 6.6vh, 64px); font-size: clamp(17px, 2.4vh, 22px); }
 }
+/* Veli katılımı: kim oynuyor (Baba / Anne), tek dokunuş */
+.kim-sec { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kimbtn { height: 56px; font-size: 20px; font-weight: 800; }
+.kimbtn.secili { background: var(--star, #FFD25A); color: #2A1E00; }
