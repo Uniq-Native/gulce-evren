@@ -7,7 +7,7 @@
     { "no": 3, "ad": "Dünya turu", "alt": "Asya, Afrika, Amerika ve Okyanusya" }
   ],
   "ulkeler": [
-    { "id": "tr", "a3": "TUR", "tr": "Türkiye", "en": "Turkey", "enNot": "Resmî İngilizce adı artık Türkiye.", "baskent": "Ankara", "kita": ["as", "eu"], "kademe": 1, "bilgi": "Ankara 1923'ten beri başkenttir. İstanbul hem Avrupa'da hem Asya'dadır." },
+    { "id": "tr", "a3": "TUR", "tr": "Türkiye", "en": "Türkiye", "baskent": "Ankara", "kita": ["as", "eu"], "kademe": 1, "bilgi": "Ankara 1923'ten beri başkenttir. İstanbul hem Avrupa'da hem Asya'dadır." },
     { "id": "gr", "a3": "GRC", "tr": "Yunanistan", "en": "Greece", "baskent": "Atina", "kita": ["eu"], "kademe": 1, "bilgi": "Antik Olimpiyat Oyunları burada, Olimpia'da başladı." },
     { "id": "bg", "a3": "BGR", "tr": "Bulgaristan", "en": "Bulgaria", "baskent": "Sofya", "kita": ["eu"], "kademe": 1, "bilgi": "Gül yağıyla ünlüdür; Gül Vadisi buradadır." },
     { "id": "ge", "a3": "GEO", "tr": "Gürcistan", "en": "Georgia", "baskent": "Tiflis", "kita": ["as", "eu"], "kademe": 1, "bilgi": "Kafkas Dağları'nın eteklerindedir; Karadeniz'e kıyısı vardır." },
