@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#3A2F8C"/>
+      <stop offset=".55" stop-color="#16135A"/>
+      <stop offset="1" stop-color="#070B1C"/>
+    </radialGradient>
+    <linearGradient id="beyaz" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E9E6DC"/>
+      <stop offset=".15" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E3E0D6"/>
+    </linearGradient>
+    <linearGradient id="govde" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5A3A26"/>
+      <stop offset="1" stop-color="#2A1B12"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <g fill="#fff">
+    <circle cx="26" cy="30" r="1.6"/><circle cx="220" cy="24" r="1.3"/><circle cx="236" cy="96" r="1.4"/>
+    <circle cx="16" cy="120" r="1.2"/><circle cx="120" cy="18" r="1"/><circle cx="182" cy="56" r="1.1"/>
+  </g>
+  <!-- notalar yıldız gibi uçuşuyor -->
+  <g fill="#FFD166">
+    <ellipse cx="70" cy="86" rx="11" ry="8" transform="rotate(-20 70 86)"/>
+    <path d="M79.5 83V44c6 6 16 8 16 22" fill="none" stroke="#FFD166" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="150" cy="70" rx="9" ry="6.5" transform="rotate(-20 150 70)"/>
+    <ellipse cx="186" cy="62" rx="9" ry="6.5" transform="rotate(-20 186 62)"/>
+    <path d="M157.8 68V36L193.8 28V60" fill="none" stroke="#FFD166" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M157.8 36L193.8 28" stroke="#FFD166" stroke-width="9"/>
+  </g>
+  <circle cx="118" cy="52" r="3" fill="#5EE6C8"/><circle cx="210" cy="104" r="2.6" fill="#9B8CFF"/>
+  <!-- klavye -->
+  <rect x="22" y="128" width="212" height="104" rx="14" fill="url(#govde)"/>
+  <rect x="32" y="140" width="192" height="82" rx="6" fill="#05070F"/>
+  <g fill="url(#beyaz)" stroke="#9E9A8E" stroke-width="1.2">
+    <rect x="33" y="141" width="27" height="80" rx="3"/><rect x="60.4" y="141" width="27" height="80" rx="3"/>
+    <rect x="87.8" y="141" width="27" height="80" rx="3"/><rect x="115.2" y="141" width="27" height="80" rx="3"/>
+    <rect x="142.6" y="141" width="27" height="80" rx="3"/><rect x="170" y="141" width="27" height="80" rx="3"/>
+    <rect x="197.4" y="141" width="26" height="80" rx="3"/>
+  </g>
+  <rect x="115.2" y="141" width="27" height="80" rx="3" fill="#A8E86A" opacity=".9"/>
+  <g fill="#1B1B22">
+    <rect x="50" y="141" width="17" height="48" rx="3"/><rect x="79" y="141" width="17" height="48" rx="3"/>
+    <rect x="133" y="141" width="17" height="48" rx="3"/><rect x="161" y="141" width="17" height="48" rx="3"/>
+    <rect x="189" y="141" width="17" height="48" rx="3"/>
+  </g>
+</svg>

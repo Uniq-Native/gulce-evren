@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0A0F24">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<title>Gülce'nin Piyano Stüdyosu</title>
+<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/bulut-ayar.js"></script>
+<script src="../shared/bulut.js"></script>
+<script src="../shared/gulce.js"></script>
+<script src="logic.js"></script>
+<script src="ses.js"></script>
+<script src="klavye.js"></script>
+<script src="porte.js"></script>
+<script src="mikrofon.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="home" id="homeLink" href="../" aria-label="Ana sayfaya dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 3.8l9 7.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 10.2V20h4.9v-5.6h3V20h4.9v-9.8L12 5.2z" fill="currentColor"/></svg><span>Ana sayfa</span></a>
+  <button class="key small geri" id="geriBtn" type="button" hidden>‹ Stüdyo</button>
+  <h1 id="title">Gülce'nin Piyano Stüdyosu</h1>
+  <button class="mic-anahtar" id="micBtn" type="button" aria-pressed="false" title="Gerçek piyanonu mikrofonla dinler">
+    <span class="mic-isik" aria-hidden="true"></span><span id="micYazi">Gerçek piyano: kapalı</span>
+  </button>
+  <span class="badge" id="todayBadge">Bugün yapılmadı</span>
+</header>
+<div class="mic-not" id="micNot" hidden></div>
+
+<!-- STÜDYO (ana ekran) -->
+<section id="home" class="screen fit on">
+  <div class="stu">
+    <div class="kartlar" id="kartlar"></div>
+    <div class="yan">
+      <div class="panel ozet-kart">
+        <div class="et">Bu hafta</div>
+        <div class="ozet-sayi"><b id="hDk">0</b><span>dakika pratik</span></div>
+        <div class="ozet-alt" id="hAlt"></div>
+      </div>
+      <div class="panel gercek-kart">
+        <div class="et">Gerçek piyanonla</div>
+        <p>Tableti piyanonun üstüne koy, sağ üstteki <b>Gerçek piyano</b> düğmesini aç. Şarkılarda, nota okumada ve melodi tekrarında uygulama seni dinler, doğru notayı anlar.</p>
+        <p class="kucuk">Ses kaydedilmez, hiçbir yere gönderilmez. Tek tek notalar algılanır (akor değil).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERBEST ÇALMA -->
+<section id="serbest" class="screen fit">
+  <div class="ust-serit">
+    <div class="duyulan panel">
+      <div class="duy-yazi"><small id="dKaynak">Bir tuşa bas</small><b id="dAd">–</b><i id="dHarf"></i></div>
+      <div class="duy-porte" id="dPorte"></div>
+    </div>
+    <div class="ayarlar">
+      <button class="key small" id="oktavAlt" type="button" aria-label="Bir oktav aşağı">‹ Oktav</button>
+      <button class="key small" id="oktavUst" type="button" aria-label="Bir oktav yukarı">Oktav ›</button>
+      <button class="key small anah" id="isimBtn" type="button" aria-pressed="true">Nota adları</button>
+      <button class="key small anah" id="harfBtn" type="button" aria-pressed="false">C D E</button>
+    </div>
+  </div>
+  <div class="klavye-kap" id="kSerbest"></div>
+</section>
+
+<!-- NOTA OKUMA: kademe seçimi -->
+<section id="notaSec" class="screen fit">
+  <div class="baslik-satir"><div class="big">Nota okuma</div><div class="muted">Portedeki notayı gör, klavyede o tuşa bas. Bildiğin notalar daha seyrek, zorlandıkların daha sık gelir.</div></div>
+  <div class="kademe-izgara kay" id="notaKademeler"></div>
+</section>
+
+<!-- NOTA OKUMA: oyun -->
+<section id="nota" class="screen fit">
+  <div class="progress"><i id="nProg"></i></div>
+  <div class="qhead">
+    <span class="chip" id="nKademe"></span>
+    <span class="muted" id="nSayi"></span>
+    <button class="key small anah" id="nIpucuBtn" type="button" aria-pressed="false">Tuş adları</button>
+  </div>
+  <div class="nota-orta">
+    <div class="panel porte-kart" id="nPorte"></div>
+    <div class="nota-geri" id="nGeri" aria-live="polite"></div>
+  </div>
+  <div class="klavye-kap" id="kNota"></div>
+</section>
+
+<!-- KULAK EĞİTİMİ: menü -->
+<section id="kulak" class="screen fit">
+  <div class="baslik-satir"><div class="big">Kulak eğitimi</div><div class="muted">Dinle, karşılaştır, tekrar et.</div></div>
+  <div class="secim-izgara" id="kulakMenu"></div>
+</section>
+
+<!-- KULAK: yükseklik ve aralık soruları -->
+<section id="kSoru" class="screen fit">
+  <div class="progress"><i id="kProg"></i></div>
+  <div class="qhead"><span class="chip" id="kOyun"></span><span class="muted" id="kSayi"></span></div>
+  <div class="panel qcard kulak-kart">
+    <div class="prompt" id="kMetin"></div>
+    <button class="key dinle" id="kDinle" type="button">🔊 Tekrar dinle</button>
+    <div class="secenekler" id="kSecenek"></div>
+    <div class="kulak-geri" id="kGeri" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- KULAK: melodi tekrarı (Simon) -->
+<section id="simon" class="screen fit">
+  <div class="qhead">
+    <span class="chip">Melodiyi tekrar et</span>
+    <span class="muted" id="sDurum"></span>
+    <button class="key small" id="sDinle" type="button">🔊 Dinle</button>
+  </div>
+  <div class="panel simon-kart">
+    <div class="simon-sira" id="sSira"></div>
+    <div class="prompt" id="sMetin"></div>
+  </div>
+  <div class="klavye-kap" id="kSimon"></div>
+</section>
+
+<!-- RİTİM: menü -->
+<section id="ritim" class="screen fit">
+  <div class="baslik-satir"><div class="big">Ritim</div><div class="muted">Gerçek piyanonda çalışırken metronomu aç; ritim kalıplarını dokunarak tekrar et.</div></div>
+  <div class="secim-izgara" id="ritimMenu"></div>
+</section>
+
+<!-- METRONOM -->
+<section id="metronom" class="screen fit">
+  <div class="metro">
+    <div class="panel metro-sol">
+      <div class="vuruslar" id="mVuruslar"></div>
+      <div class="bpm"><b id="mBpm">80</b><span>vuruş / dakika</span><i id="mTempo">Andante</i></div>
+      <div class="bpm-dugme">
+        <button class="key" type="button" data-d="-5">−5</button>
+        <button class="key" type="button" data-d="-1">−1</button>
+        <button class="key" type="button" data-d="1">+1</button>
+        <button class="key" type="button" data-d="5">+5</button>
+      </div>
+      <input type="range" id="mKaydir" min="40" max="208" step="1" value="80" aria-label="Tempo">
+    </div>
+    <div class="metro-sag">
+      <button class="key primary basla" id="mBasla" type="button">▶ Başlat</button>
+      <div class="panel metro-ayar">
+        <div class="et">Ölçü</div>
+        <div class="secici" id="mOlcu"><button type="button" data-o="2">2/4</button><button type="button" data-o="3">3/4</button><button type="button" data-o="4">4/4</button></div>
+        <label class="satir-kutu"><input type="checkbox" id="mAra"> Sekizlik tıkı (ara vuruş)</label>
+        <label class="satir-kutu"><input type="checkbox" id="mVurgu" checked> Ölçü başı vurgulu</label>
+        <button class="key tap" id="mTap" type="button">Dokunarak tempo bul</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RİTİM OYUNU -->
+<section id="ritimOyun" class="screen fit">
+  <div class="progress"><i id="rProg"></i></div>
+  <div class="qhead">
+    <span class="chip" id="rKademe"></span>
+    <span class="muted" id="rSayi"></span>
+    <label class="r-bpm">Tempo <input type="range" id="rBpm" min="50" max="110" step="5" value="70"> <b id="rBpmYazi">70</b></label>
+  </div>
+  <div class="ritim-orta">
+    <div class="panel ritim-kalip"><div id="rKalip"></div><div class="r-adlar" id="rAdlar"></div></div>
+    <div class="r-dugmeler">
+      <button class="key" id="rDinle" type="button">🔊 Dinle</button>
+      <button class="key primary" id="rSira" type="button">Sıra sende</button>
+    </div>
+  </div>
+  <button class="ped" id="rPed" type="button"><span id="rSay">Önce dinle, sonra "Sıra sende"ye dokun</span></button>
+</section>
+
+<!-- ŞARKILAR: liste -->
+<section id="sarkilar" class="screen fit">
+  <div class="baslik-satir"><div class="big">Şarkılar</div><div class="muted">Hepsi telifi bitmiş (kamu malı) ezgiler; notaları biz yazdık.</div></div>
+  <div class="sarki-izgara kay" id="sarkiListe"></div>
+</section>
+
+<!-- ŞARKI ÇALMA -->
+<section id="sarki" class="screen fit">
+  <div class="sarki-ust">
+    <b class="sarki-ad" id="sgAd"></b>
+    <div class="secici" id="sgEl" role="group" aria-label="El"><button type="button" data-v="sag">Sağ el</button><button type="button" data-v="sol">Sol el</button><button type="button" data-v="iki">İki el</button></div>
+    <div class="secici" id="sgHiz" role="group" aria-label="Hız"><button type="button" data-v="0.6">Yavaş</button><button type="button" data-v="1">Normal</button></div>
+    <div class="secici" id="sgMod" role="group" aria-label="Kip"><button type="button" data-v="bekle">Beni bekle</button><button type="button" data-v="akis">Akış</button></div>
+    <button class="key small" id="sgDinle" type="button">🔊 Dinle</button>
+    <button class="key small primary" id="sgBasla" type="button">▶ Çal</button>
+  </div>
+  <div class="dusus" id="sgDusus"><canvas id="sgCanvas"></canvas><div class="sg-durum" id="sgDurum"></div></div>
+  <div class="klavye-kap" id="kSarki"></div>
+</section>
+
+<!-- SONUÇ -->
+<section id="sonuc" class="screen fit">
+  <div class="panel donecard esnek">
+    <div class="huge" id="soIkon">🎹</div>
+    <div class="big" id="soBaslik">Tamam!</div>
+    <div class="muted" id="soAlt"></div>
+    <div class="so-ayrinti kay" id="soAyrinti"></div>
+    <div class="dugmeler">
+      <button class="key" id="soTekrar" type="button">Bir daha</button>
+      <button class="key primary" id="soDon" type="button">Stüdyoya dön</button>
+    </div>
+  </div>
+</section>
+
+<div class="loading" id="loading">Yükleniyor…</div>
+<p class="credit">Piyano sesi: <a href="https://sfzinstruments.github.io/pianos/salamander/" target="_blank" rel="noopener">Salamander Grand Piano</a>, Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> (kısaltıldı). Ezgiler kamu malı, düzenlemeler Gülce Hub'ın.</p>
+<script src="app.js"></script>
+</body>
+</html>

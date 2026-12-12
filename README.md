@@ -23,6 +23,7 @@ Tablette Chrome'da açıp menüden **"Ana ekrana ekle" / "Uygulamayı yükle"** 
 | `rover/` | Kodlama → Rover Görevleri: Blockly ile blokla kodlama, Mars aracı ızgara haritada yürür (25 görev: sıralama, döngü, koşul, iç içe, fonksiyon). |
 | `dunya/` | Dünya ve bilim → Dünya Kâşifi: harita (dokunmatik yakınlaştırma), kıtalar, okyanuslar, ülkeler, bayraklar, başkentler, İngilizce ülke adları; bilinen ülkeler pasaporta damga olur. |
 | `duygu/` | Ben ve duygularım → Duygu Pusulası: 20 duygu kelimesi (Türkçe + İngilizce, ARASAAC resimleri), "Ne hissederdin?" durum kartları, yüz-kelime eşleştirme, duygu termometresi, nefes molası. Günlük duygu seçimi yalnız tablette kalır. |
+| `piyano/` | Müzik → Piyano Stüdyosu: ekran klavyesi, nota okuma (sol ve fa anahtarı), kulak eğitimi, ritim ve metronom, düşen notalarla kamu malı şarkılar; isteğe bağlı mikrofonla gerçek piyanoyu dinler (ses kaydedilmez). |
 | `yarisma/` | Aile → Aile Yarışması: 2-4 kişi sırayla süreli sorular (aynı tablet) ya da Gülce tablette, veli kendi telefonundan (iki cihaz). Herkese kendi seviyesinde soru. |
 | `yolculuk/` | Uzay Yolculuğu: bütün modüllerin ortak ilerleme ve ödül döngüsü (kutucuk değil; ana sayfada selamın altındaki gemi şeridinden açılır). |
 | `shared/` | Ortak parçalar: `gulce.js` (isim, kayıt, gün serisi), `mic.js` (sesli giriş), `ui.css` (renkler, düğmeler). |
@@ -58,7 +59,7 @@ https://uniq-native.github.io/gulce-evren/?ad=Mira
 - `color`: `lime`, `sky`, `amber`, `coral`.
 - `image`: kutucuk görseli, `img/moduller/<id>.png`, **512×512 PNG**, kenarlara kadar dolu kare (köşeler sayfada yuvarlatılır, yazı yok). Yoksa ya da yüklenemezse `glyph` gösterilir.
 4. `sw.js` içindeki `SHELL` listesine modülün dosyalarını ekle ve `VERSION` değerini artır (yoksa tabletteki eski önbellek kalır).
-5. Ana sayfadaki yerini `modules.json` kökündeki `homeOrder` dizisinde belirle: kartlar konuya göre gruplanmadan bu sırayla tek liste olarak dizilir (yeni modül için id'yi istenen yere yaz). Şu anki sıra: Captain Nova Konuşma Atölyesi, Nova ile Dersler, Kelime Kâşifi, Okuma köşesi, BİLSEM Deneme Uçuşu, Aile Yarışması, Şekil Atölyesi, Rover Görevleri, Dünya Kâşifi, Duygu Pusulası, Ses ve kelime oyunları, Novakid çalışması, Çarpım Makinesi, Bölme Atölyesi, Hikâye atölyesi, sonra yakında kartları. Her modül dizide tam bir kez bulunur; "yakında" kartları en sonda durur. Konu (ders) bilgisi kartta ve veli ekranında aynen kalır.
+5. Ana sayfadaki yerini `modules.json` kökündeki `homeOrder` dizisinde belirle: kartlar konuya göre gruplanmadan bu sırayla tek liste olarak dizilir (yeni modül için id'yi istenen yere yaz). Şu anki sıra: Captain Nova Konuşma Atölyesi, Nova ile Dersler, Kelime Kâşifi, Okuma köşesi, BİLSEM Deneme Uçuşu, Aile Yarışması, Şekil Atölyesi, Rover Görevleri, Dünya Kâşifi, Duygu Pusulası, Piyano Stüdyosu, Ses ve kelime oyunları, Novakid çalışması, Çarpım Makinesi, Bölme Atölyesi, Hikâye atölyesi, sonra yakında kartları. Her modül dizide tam bir kez bulunur; "yakında" kartları en sonda durur. Konu (ders) bilgisi kartta ve veli ekranında aynen kalır.
 6. `node scripts/validate-modules.mjs` çalıştır (`homeOrder` dahil).
 
 ## Ortak sesli giriş (`shared/mic.js`)
@@ -480,3 +481,18 @@ Kısa turlar (8 soru): **kıtalar ve okyanuslar** (haritada bul), **ülkeyi bul*
 - Harita: Natural Earth 1:10m, Türkiye bakış açısı (kamu malı), `node scripts/dunya-veri.mjs harita` ile sadeleştirilmiş `dunya/content/harita.json` (~125 KB). Bayraklar: flag-icons (MIT, lisans `dunya/bayrak/LICENSE-flag-icons.txt`), yalnız kullanılanlar, `node scripts/dunya-veri.mjs bayrak`. KKTC bayrağını betik çizer. Ham veri depoya girmez.
 - Kayıt: `gulce.dunya` = `{ countries: {iso: {box, right, wrong, last, damga}}, kitalar: {...}, sessions: [{date, oyun, kademe, total, correct, secs}] }`. Biten her tur Uzay Yolculuğu'na günde 1 yakıt verir; veli ekranında damga sayısı ve kıta dağılımı görünür.
 - Test: `node scripts/test-dunya.mjs`.
+
+## Piyano Stüdyosu (`piyano/`)
+
+Gerçek piyano dersine yardımcı çalışma alanı. Nota adları Türkçe (Do Re Mi Fa Sol La Si); C D E harfleri isteğe bağlı ve küçük. Günlük görevdir (`daily: true`): en az 2 dakikalık çalışma ya da biten bir tur Uzay Yolculuğu'na yakıt verir.
+
+- **Serbest çal**: 3 oktavlık çok parmaklı klavye (kaydırarak glissando), oktav kaydırma; basılan nota büyük yazılır ve portede gösterilir.
+- **Nota okuma**: 8 kademe (sol anahtarı Do–Sol, bir oktav, bütün porte, ek çizgiler; fa anahtarı Do–Sol, bir oktav, ek çizgiler; karışık). 12 soruluk tur, ekran tuşuyla ya da gerçek piyanoyla cevap. Yanlışta doğru tuş parlar ve ona basılır. Leitner kutuları (0–5): doğru +1, yanlış 1'e; kutu 3 ve üstü "öğrenildi". Süre ve doğruluk tutulur.
+- **Kulak eğitimi**: hangisi daha tiz (aralık seviyeyle daralır), aralık tanıma (2'li, 3'lü, 4'lü, 5'li, 6'lı, oktav; bilinen şarkılardan ipucu), melodi tekrarı (Simon, 3'ten 8 notaya, 3 hak).
+- **Ritim ve metronom**: büyük metronom (40–208, dokunarak tempo bul, 2/4 3/4 4/4, sekizlik tık, vurgu, ekran açık kalır). Ritim oyununda kalıp dinlenir, bir ölçü sayıştan sonra dokunarak tekrarlanır (dörtlük, sekizlik, ikilik, sus).
+- **Şarkılar** `piyano/content/sarkilar.json`: 12 kamu malı ezgi (her birinde `kaynak` gerekçesi), notaları biz yazdık. Düşen notalar (ad ve parmak numarası), sağ el / sol el / iki el, yavaş / normal, "Beni bekle" ya da "Akış", "Dinle" gösterimi. Tek el çalışılırken öbür el kısık eşlik eder. Puan: ilk denemede doğru nota yüzdesi.
+- **Gerçek piyano (mikrofon)**: `piyano/mikrofon.js` + `PiyanoLogic.yin` (kendi YIN perde algılamamız, harici servis yok). Ses yalnız bellekte çözümlenir; kaydedilmez, hiçbir yere gönderilmez. Tek tek notalar (akor ve iki el değil); oktav farkı hoş görülür. İzin yoksa ekran klavyesiyle devam edilir. Uygulama ses çalarken mikrofon kısa süre susturulur.
+- **Ses**: Salamander Grand Piano (Alexander Holm, **CC BY 3.0**), 21 örnek (C2–C7, küçük üçlü aralıklarla), 3,5 sn'ye kısaltılmış ogg, toplam ~600 KB; lisans `piyano/ses/LISANS.txt`, atıf sayfanın altında. Örnekler çalışma anı önbelleğine girer; yüklenemezse Web Audio sentezi çalar.
+- **Kayıt** `gulce.piyano`: `notaOkuma` (nota başına `box`, `right`, `wrong`, `last`), `sarkilar` (şarkı başına `best`, `date`), `sessions` (`date`, `time`, `dk`, `secs`, `tur`, `soru`, `dogru`, `tamam`, `sarki`, `mic`; son 300), `kulak`, `ritim`, `ayar`.
+- **Veli ekranı** "Piyano Stüdyosu" kartı: bu haftaki pratik dakikası ve gün sayısı, öğrenilen notalar (anahtara göre), bölüm başına dakika, çalışılan şarkılar ve en iyi puanları.
+- Test: `node scripts/test-piyano.mjs` (nota/frekans tablosu; sentetik sinüs ve piyano benzeri sinyallerde perde algılama, gürültüde kararlılık, ezgi izleme; şarkı verisi; ritim; Leitner; kayıt; modules.json, sw.js, veli kartı).

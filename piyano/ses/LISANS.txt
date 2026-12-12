@@ -1,0 +1,12 @@
+Piyano Stüdyosu ses örnekleri
+
+Kaynak: Salamander Grand Piano V3 (Yamaha C5), yazarı Alexander Holm.
+Lisans: Creative Commons Attribution 3.0 (CC BY 3.0)
+        https://creativecommons.org/licenses/by/3.0/
+Lisans kaynağı: örnek setinin README dosyası ("Licence: CC-by http://creativecommons.org/licenses/by/3.0/
+Author: Alexander Holm"), https://github.com/Tonejs/audio/tree/master/salamander
+ve https://sfzinstruments.github.io/pianos/salamander/ (CC-BY-3.0).
+
+Değişiklikler (Gülce Hub): Do2–Do7 arası her küçük üçlüden bir örnek (21 dosya) alındı, 3,5 saniyeye kısaltıldı,
+son 1,2 saniyede sesi kısılarak bitirildi, Ogg Vorbis olarak düşük kalitede yeniden kodlandı (ffmpeg).
+Dosya adları: C4 = Do4, Ds4 = Re diyez 4, Fs4 = Fa diyez 4.

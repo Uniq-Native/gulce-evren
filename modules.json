@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "homeOrder": ["konusma", "dersler", "kelime", "okuma", "bilsem", "yarisma", "sekil", "rover", "dunya", "duygu", "ses", "ingilizce", "carpim", "bolme", "hikaye"],
+  "homeOrder": ["konusma", "dersler", "kelime", "okuma", "bilsem", "yarisma", "sekil", "rover", "dunya", "duygu", "piyano", "ses", "ingilizce", "carpim", "bolme", "hikaye"],
   "subjects": [
     {
       "id": "matematik",
@@ -184,6 +184,23 @@
           "image": "img/moduller/duygu.svg",
           "progressKey": "gulce.duygu",
           "daily": false
+        }
+      ]
+    },
+    {
+      "id": "muzik",
+      "title": "Müzik",
+      "modules": [
+        {
+          "id": "piyano",
+          "href": "piyano/",
+          "title": "Piyano Stüdyosu",
+          "text": "Piyano pratiği: nota okuma, kulak eğitimi, metronom ve ritim, şarkılar; gerçek piyanonu mikrofonla dinler.",
+          "glyph": "🎹",
+          "color": "coral",
+          "image": "img/moduller/piyano.svg",
+          "progressKey": "gulce.piyano",
+          "daily": true
         }
       ]
     },

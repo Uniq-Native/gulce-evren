@@ -18,12 +18,14 @@
    (dersler/content/deneyler.json) kabukta. Bir sim ilk açılınca önbelleğe girer, sonra internetsiz açılır.
    Şekil Atölyesi (sekil/): bütün dosyaları ve bulmaca içerikleri kurulumda iner, internetsiz oynanır; veli kartı sekil/logic.js'i yükler.
    Duygu Pusulası (duygu/): kabuk, içerik ve ARASAAC duygu resimleri (img/duygu/) kurulumda iner; nefes sesi Web Audio ile üretilir.
-   Veli kartı duygu/logic.js'i yükler (yalnız haftalık sayılar). */
-var VERSION = "gulce-v46";
+   Veli kartı duygu/logic.js'i yükler (yalnız haftalık sayılar).
+   Piyano Stüdyosu (piyano/): kabuk ve şarkı listesi kurulumda iner; piyano örnekleri (piyano/ses/, ogg, Salamander CC BY 3.0)
+   SHELL'de değil, ilk çalınışta önbelleğe girer. İnmemiş örnek yerine ses sentezlenir. Mikrofon sesi hiçbir isteğe girmez. */
+var VERSION = "gulce-v47";
 var SHELL = [
   "./", "index.html", "modules.json", "content/bilgi.json", "shared/bilgi.js", "manifest.webmanifest", "shared/gulce.js", "shared/mic.js", "shared/ui.css", "shared/bulut.js", "shared/bulut-ayar.js", "shared/guncelle.js", "shared/nova.js",
   "icons/icon-192.png", "icons/icon-512.png",
-  "img/moduller/carpim.webp", "img/moduller/bolme.webp", "img/moduller/ingilizce.webp", "img/moduller/okuma.webp", "img/moduller/hikaye.webp", "img/moduller/ses.svg", "img/moduller/dersler.svg", "img/moduller/rover.svg", "img/moduller/dunya.svg", "img/moduller/yarisma.svg", "img/moduller/sekil.svg",
+  "img/moduller/carpim.webp", "img/moduller/bolme.webp", "img/moduller/ingilizce.webp", "img/moduller/okuma.webp", "img/moduller/hikaye.webp", "img/moduller/ses.svg", "img/moduller/dersler.svg", "img/moduller/rover.svg", "img/moduller/dunya.svg", "img/moduller/yarisma.svg", "img/moduller/sekil.svg", "img/moduller/piyano.svg",
   "carpim/", "carpim/index.html",
   "ingilizce/", "ingilizce/index.html", "ingilizce/app.js", "ingilizce/style.css", "ingilizce/content/index.json",
   "bolme/", "bolme/index.html", "bolme/app.js", "bolme/logic.js", "bolme/style.css",
@@ -45,7 +47,8 @@ var SHELL = [
   "sekil/", "sekil/index.html", "sekil/app.js", "sekil/logic.js", "sekil/tangram.js", "sekil/pentomino.js", "sekil/simetri.js", "sekil/kup.js", "sekil/style.css",
   "sekil/content/tangram.json", "sekil/content/pentomino.json", "sekil/content/simetri.json",
   "duygu/", "duygu/index.html", "duygu/app.js", "duygu/logic.js", "duygu/style.css", "duygu/content/duygular.json", "img/moduller/duygu.svg",
-  "img/duygu/endiseli.webp", "img/duygu/gururlu.webp", "img/duygu/heyecanli.webp", "img/duygu/igrenmis.webp", "img/duygu/kiskanc.webp", "img/duygu/kizgin.webp", "img/duygu/korkmus.webp", "img/duygu/merakli.webp", "img/duygu/minnettar.webp", "img/duygu/mutlu.webp", "img/duygu/sakin.webp", "img/duygu/saskin.webp", "img/duygu/sevilmis.webp", "img/duygu/sikilmis.webp", "img/duygu/utanmis.webp", "img/duygu/uzgun.webp", "img/duygu/yalniz.webp", "img/duygu/yorgun.webp"
+  "img/duygu/endiseli.webp", "img/duygu/gururlu.webp", "img/duygu/heyecanli.webp", "img/duygu/igrenmis.webp", "img/duygu/kiskanc.webp", "img/duygu/kizgin.webp", "img/duygu/korkmus.webp", "img/duygu/merakli.webp", "img/duygu/minnettar.webp", "img/duygu/mutlu.webp", "img/duygu/sakin.webp", "img/duygu/saskin.webp", "img/duygu/sevilmis.webp", "img/duygu/sikilmis.webp", "img/duygu/utanmis.webp", "img/duygu/uzgun.webp", "img/duygu/yalniz.webp", "img/duygu/yorgun.webp",
+  "piyano/", "piyano/index.html", "piyano/app.js", "piyano/logic.js", "piyano/ses.js", "piyano/klavye.js", "piyano/porte.js", "piyano/mikrofon.js", "piyano/style.css", "piyano/content/sarkilar.json"
 ];
 
 self.addEventListener("install", function (e) {
@@ -74,6 +77,7 @@ self.addEventListener("fetch", function (e) {
      (Nova internetsiz gelmez). Kayıtlı sesler artık yok. */
   /* Hikâye atölyesinin resim bankası (hikaye/resim/, küçükleri resim/k/) da aynı yolla: kurulumda inmez, açılan resim önbelleğe girer. */
   /* Dünya Kâşifi bayrakları da: yalnız görülen bayrak iner ve önbellekte kalır. */
+  /* Piyano Stüdyosu örnekleri (piyano/ses/*.ogg) da: çalınan örnek iner ve önbellekte kalır. */
   /* Dersler'in PhET simülasyonları (dersler/phet/ altındaki html dosyaları) da: iframe "?yotta=false" ile açar, önbellek anahtarı sorgusuz yol. */
   if (/\/dersler\/phet\/[a-z-]+_en\.html$/.test(path)) {
     var anahtar = new URL(req.url); anahtar.search = "";
@@ -85,7 +89,7 @@ self.addEventListener("fetch", function (e) {
     }));
     return;
   }
-  if (/\/okuma\/content\/.+\.webp$/.test(path) || /\/hikaye\/resim\/.+\.webp$/.test(path) || /\/dunya\/bayrak\/[a-z]+\.svg$/.test(path)) {
+  if (/\/okuma\/content\/.+\.webp$/.test(path) || /\/hikaye\/resim\/.+\.webp$/.test(path) || /\/dunya\/bayrak\/[a-z]+\.svg$/.test(path) || /\/piyano\/ses\/[A-Gs0-9]+\.ogg$/.test(path)) {
     e.respondWith(caches.match(req.url).then(function (hit) {
       return hit || fetch(req.url).then(function (res) {
         if (res.status === 200) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(req.url, copy); }); }
