@@ -10,6 +10,8 @@
    Okuma köşesinde hikâye açılınca başlayan Nova ile sesli okuma aynı konusma/ dosyalarını (canli.js, talimat.js, oturum.js, ses-worklet.js) kullanır.
    Nova ile Dersler (dersler/) aynı oturum motorunu kullanır; Kelime Kâşifi ve veli ekranı dersler/logic.js'i de yükler.
    Hikâye atölyesi (hikaye/) de aynı oturum motorunu kullanır; resim bankası SHELL'de değil, açılınca önbelleğe girer.
+   Hikâye atölyesinde "Nova çizsin" resimleri Worker'ın /resim ucundan (POST, başka köken) gelir; IndexedDB'de ve Firestore'daki
+   resim belgelerinde durur, servis çalışanı önbelleğine girmez. Veli ekranı biten kitapları aynı belgelerden okur.
    Ana sayfanın "Günün bilgisi" kutusu content/bilgi.json ve shared/bilgi.js ile çalışır (eski content/uzay.json artık okunmuyor).
    Uzay Yolculuğu (yolculuk/): ana sayfa şeridi ve veli kartı yolculuk/logic.js'i yükler; durak görselleri img/yolculuk/ kurulumda iner.
    Rover Görevleri (rover/): Blockly kütüphanesi ve medyası rover/lib/blockly altında, kurulumda iner (CDN yok, çevrimdışı çalışır).
@@ -23,7 +25,7 @@
    Veli kartı duygu/logic.js'i yükler (yalnız haftalık sayılar).
    Piyano Stüdyosu (piyano/): kabuk ve şarkı listesi kurulumda iner; piyano örnekleri (piyano/ses/, ogg, Salamander CC BY 3.0)
    SHELL'de değil, ilk çalınışta önbelleğe girer. İnmemiş örnek yerine ses sentezlenir. Mikrofon sesi hiçbir isteğe girmez. */
-var VERSION = "gulce-v49";
+var VERSION = "gulce-v50";
 var SHELL = [
   "./", "index.html", "modules.json", "content/bilgi.json", "shared/bilgi.js", "manifest.webmanifest", "shared/gulce.js", "shared/mic.js", "shared/ui.css", "shared/bulut.js", "shared/bulut-ayar.js", "shared/guncelle.js", "shared/nova.js",
   "icons/icon-192.png", "icons/icon-512.png",

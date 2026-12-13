@@ -1,10 +1,16 @@
 /* Hikâye atölyesi: saf mantık (ağ ve DOM yok). Atölye sayfası, veli ekranı ve testler (scripts/test-hikaye.mjs) kullanır.
    Kayıt Gulce.store "gulce.hikaye" (bulut eşitlemesi kapsar; yalnız metin, banka resim kimliği ve küçük kapak):
      { kitaplar: [{ id, baslik, dil: "tr"|"en", olustu, guncel (ms), bitti, bitisTarih ("YYYY-MM-DD"),
-                    sayfalar: [{ metin, kim: "nova"|"ben", resim: null | {tur: "banka", id: "0006-03"} | {tur: "cizim", anahtar} }],
+                    sayfalar: [{ metin, kim: "nova"|"ben", resim: null | {tur: "banka", id: "0006-03"} | {tur: "cizim", anahtar, ai?, eski?} }],
                     kapak: null | "data:image/jpeg;base64,..." (yalnız kapak çizimi, en çok KAPAK_UST karakter) }],   en yeni başta
        sessions: [{ date, time, kitap, baslik, sayfa, secs, nova, tur: "bitti"|"nova" }],                     son OTURUM_UST
-       acik: kitap kimliği (yarım kalan, açık kitap) | null }
+       acik: kitap kimliği (yarım kalan, açık kitap) | null,
+       silinen: [{ id, zaman (ms) }] }   silinen kitapların işareti (tombstone), son SILINEN_UST: başka cihazdaki eski kopya
+                                         eşitlemede kitabı geri getirmesin (birleştirme shared/bulut.js hikayeBirlestir)
+   Yapay zekâ resmi (Nova çizer, konusma-worker POST /resim) çizim gibi saklanır: {tur: "cizim", anahtar, ai: true}; sayfanın
+   yazısı sonradan değişirse eski: true olur ("yeniden çiz" önerisi; kendiliğinden yeniden çizilmez).
+   Çizimler ve AI resimleri bulutta ayrı belgelerde de durur (hub/gulce/hikayeResim/<kitap>_<sayfa>-<zaman>, bulut.js
+   hikayeResim): veli ekranı biten kitapları resimleriyle okur, başka cihaz eksik resmi oradan indirir.
    Çizimlerin kendisi cihazda kalır (IndexedDB, hikaye/depo.js; anahtar "<kitap>/<sayfa>-<zaman>"); buluta gitmez.
    Kapak çiziminin küçük kopyası (en çok 192x144 JPEG, KAPAK_UST) rafta ve veli ekranında görünsün diye kayıtta durur.
    Kayıt bulut belgesinin sınırını aşmasın: bulutSigdir en eski kitapların kapak kopyasını, sonra eski oturumları atar.
@@ -20,7 +26,7 @@
 
   var KEY = "gulce.hikaye";
   var SAYFA_EN_AZ = 4, SAYFA_EN_COK = 6, METIN_UST = 240, BASLIK_UST = 60;
-  var KITAP_UST = 40, OTURUM_UST = 200, KAPAK_UST = 14000, BULUT_UST = 400000;
+  var KITAP_UST = 40, OTURUM_UST = 200, KAPAK_UST = 14000, BULUT_UST = 400000, SILINEN_UST = 200;
   var SAYFA_YAZ = "sayfa_yaz", BASLIK_YAZ = "baslik_yaz", BITTI = "hikaye_bitti";
   var DILLER = ["tr", "en"];
   var BANKA_ID = /^\d{4}-\d{2}$/;
@@ -46,10 +52,29 @@
     return t;
   }
 
+  /* Soyadı süzgeci: art arda büyük harfle başlayan kelimelerin (Ayşe Yılmaz) sonuncusu (soyadı) düşer; unvan ve masal
+     sözcükleri (Mavi Kedi, Ayşe Teyze, Captain Nova) soyadı sayılmaz. konusma-worker/src/mantik.js adSoyadSil ile aynı kural. */
+  var UNVAN = ["nova", "kaptan", "captain", "prenses", "prens", "kral", "kraliçe", "hanım", "bey", "teyze", "amca", "dede", "nine",
+    "abla", "abi", "ağabey", "kedi", "köpek", "ayı", "tavşan", "tilki", "kuş", "balık", "robot", "ejderha", "peri", "cadı", "dev", "cüce",
+    "yıldız", "ay", "güneş", "bulut", "princess", "prince", "king", "queen", "cat", "dog", "bear", "rabbit", "fox", "bird", "fish", "dragon", "fairy"];
+  var AD_SOYAD = /([A-ZÇĞİÖŞÜÂÎÛ][a-zçğıöşüâîû]+)((?:\s+[A-ZÇĞİÖŞÜÂÎÛ][a-zçğıöşüâîû]+)+)/g;
+  function soyadSil(t) {
+    return String(t == null ? "" : t).replace(AD_SOYAD, function (m, ilk, kalan) {
+      if (/^captain$/i.test(ilk)) return m;
+      /* soyadı dizinin son kelimesidir ("Komşusu Zeynep Demir" → "Komşusu Zeynep"); unvan/masal sözcüğüyse dokunulmaz */
+      var w = [ilk].concat(kalan.trim().split(/\s+/)), son = w[w.length - 1];
+      return UNVAN.indexOf(son.toLocaleLowerCase("tr-TR")) >= 0 ? m : w.slice(0, -1).join(" ");
+    });
+  }
+
   function resimOku(r) {
     r = obj(r);
     if (r.tur === "banka" && BANKA_ID.test(String(r.id || ""))) return { tur: "banka", id: String(r.id) };
-    if (r.tur === "cizim" && typeof r.anahtar === "string" && r.anahtar) return { tur: "cizim", anahtar: r.anahtar };
+    if (r.tur === "cizim" && typeof r.anahtar === "string" && r.anahtar) {
+      var c = { tur: "cizim", anahtar: r.anahtar };
+      if (r.ai === true) { c.ai = true; if (r.eski === true) c.eski = true; }
+      return c;
+    }
     return null;
   }
   function kitapOku(k) {
@@ -66,11 +91,18 @@
       kapak: kapak
     };
   }
+  function silinenOku(v) {
+    var gor = {};
+    return dizi(v).filter(function (x) { return x && x.id && !gor[x.id] && (gor[x.id] = 1); })
+      .map(function (x) { return { id: String(x.id), zaman: sayi(x.zaman) }; }).slice(-SILINEN_UST);
+  }
   function oku(v) {
     v = obj(v);
-    var kitaplar = dizi(v.kitaplar).map(kitapOku).filter(Boolean);
+    var silinen = silinenOku(v.silinen), sil = {};
+    silinen.forEach(function (x) { sil[x.id] = 1; });
+    var kitaplar = dizi(v.kitaplar).map(kitapOku).filter(function (k) { return k && !sil[k.id]; });
     var acik = kitaplar.some(function (k) { return k.id === v.acik && !k.bitti; }) ? v.acik : null;
-    return { kitaplar: kitaplar, sessions: dizi(v.sessions).filter(function (s) { return s && s.date; }).slice(-OTURUM_UST), acik: acik };
+    return { kitaplar: kitaplar, sessions: dizi(v.sessions).filter(function (s) { return s && s.date; }).slice(-OTURUM_UST), acik: acik, silinen: silinen };
   }
 
   function bul(kayit, id) { return kayit.kitaplar.filter(function (k) { return k.id === id; })[0] || null; }
@@ -97,7 +129,7 @@
 
   /* Sayfaya metin yazar. no: 1'den; boşluk bırakılmaz (no en çok sayfa sayısı + 1). Dönüş {ok, no, yeni, hata} */
   function sayfaYaz(kitap, no, metin, kim, simdi) {
-    var t = metinTemizle(metin);
+    var t = metinTemizle(soyadSil(metin));
     if (!t) return { ok: false, hata: "bos" };
     no = Math.floor(Number(no));
     if (!isFinite(no) || no < 1) no = kitap.sayfalar.length + 1;
@@ -108,6 +140,8 @@
     else {
       if (kitap.sayfalar[no - 1].metin === t) return { ok: false, no: no, hata: "ayni" };
       kitap.sayfalar[no - 1].metin = t; kitap.sayfalar[no - 1].kim = kim === "nova" ? "nova" : "ben";
+      var rs = kitap.sayfalar[no - 1].resim;
+      if (rs && rs.ai) rs.eski = true; /* yazı değişti: AI resmi "yeniden çiz" önerisiyle işaretlenir */
     }
     kitap.guncel = simdi || Date.now();
     return { ok: true, no: no, yeni: yeni };
@@ -117,6 +151,15 @@
     kitap.sayfalar.splice(no - 1, 1);
     kitap.guncel = Date.now();
     return true;
+  }
+  /* Sayfanın yerini değiştirir (yon -1 yukarı/öne, +1 aşağı/arkaya). Dönüş: yeni sayfa numarası ya da 0 */
+  function sayfaTasi(kitap, no, yon) {
+    var hedef = no + (yon < 0 ? -1 : 1);
+    if (no < 1 || no > kitap.sayfalar.length || hedef < 1 || hedef > kitap.sayfalar.length) return 0;
+    var s = kitap.sayfalar.splice(no - 1, 1)[0];
+    kitap.sayfalar.splice(hedef - 1, 0, s);
+    kitap.guncel = Date.now();
+    return hedef;
   }
   function resimKoy(kitap, no, resim) {
     var s = kitap.sayfalar[no - 1]; if (!s) return false;
@@ -220,10 +263,16 @@
     if (kayit.sessions.length > OTURUM_UST) kayit.sessions = kayit.sessions.slice(-OTURUM_UST);
     return o;
   }
-  function kitapSil(kayit, id) {
+  /* Kitabı siler ve silinme işareti bırakır (başka cihazdaki kopya eşitlemede geri gelmesin) */
+  function kitapSil(kayit, id, simdi) {
     var n = kayit.kitaplar.length;
     kayit.kitaplar = kayit.kitaplar.filter(function (k) { return k.id !== id; });
     if (kayit.acik === id) kayit.acik = null;
+    if (kayit.kitaplar.length < n && id) {
+      kayit.silinen = dizi(kayit.silinen).filter(function (x) { return x && x.id !== id; });
+      kayit.silinen.push({ id: id, zaman: simdi || Date.now() });
+      if (kayit.silinen.length > SILINEN_UST) kayit.silinen = kayit.silinen.slice(-SILINEN_UST);
+    }
     return kayit.kitaplar.length < n;
   }
 
@@ -264,6 +313,8 @@
     }
     return kitap.kapak ? { tur: "veri", deger: kitap.kapak } : null;
   }
+  /* Veli ekranındaki "Gülce'nin kitapları": yalnız biten (yayınlanan) kitaplar, silinme işaretliler hariç; taslak görünmez */
+  function veliKitaplari(kayitHam) { return raf(oku(kayitHam)); }
   /* Veli ekranı özeti */
   function ozet(kayitHam, bugun) {
     var k = oku(kayitHam), r = raf(k);
@@ -306,8 +357,52 @@
     return out;
   }
 
+  /* ---------------- yapay zekâ resimleri (Nova çizer) ---------------- */
+  function aiMi(s) { return !!(s && s.resim && s.resim.tur === "cizim" && s.resim.ai); }
+  /* Çizilecek sayfalar: resmi olmayan ve yazısı değişmiş (eski) AI resmi olan yazılı sayfalar, sırayla */
+  function aiSirasi(kitap) {
+    var out = [];
+    dizi(kitap && kitap.sayfalar).forEach(function (s, i) { if (s.metin && (!s.resim || (aiMi(s) && s.resim.eski))) out.push(i + 1); });
+    return out;
+  }
+  /* Tutarlılık için referans: kitabın ilk güncel AI resmi (kapak) ve sayfadan önceki en yakın AI resmi; en çok 2 anahtar */
+  function aiReferans(kitap, no) {
+    var ss = dizi(kitap && kitap.sayfalar), out = [];
+    for (var i = 0; i < ss.length; i++) if (i + 1 !== no && aiMi(ss[i]) && !ss[i].resim.eski) { out.push(ss[i].resim.anahtar); break; }
+    for (var j = Math.min(no, ss.length) - 2; j >= 0; j--) {
+      if (aiMi(ss[j]) && !ss[j].resim.eski) { if (out.indexOf(ss[j].resim.anahtar) < 0) out.push(ss[j].resim.anahtar); break; }
+    }
+    return out.slice(0, 2);
+  }
+  /* POST /resim gövdesi: yalnız kitabın metni, sayfa numarası ve referans görseller (serbest prompt alanı yok) */
+  function aiGovde(kitap, no, referanslar) {
+    return { kitap: { baslik: kitap.baslik || "", dil: kitap.dil, sayfalar: kitap.sayfalar.map(function (s) { return s.metin; }) }, no: no,
+      referans: dizi(referanslar).filter(function (r) { return typeof r === "string" && /^data:image\//.test(r); }).slice(0, 2) };
+  }
+  /* Worker yanıtından çocuğa nazik mesaj ("" = başarılı). durum: HTTP kodu (0: ağ yok) */
+  function aiHata(durum, j) {
+    j = obj(j);
+    if (durum === 200 && typeof j.resim === "string" && /^data:image\//.test(j.resim)) return "";
+    if (!durum) return "İnternet yok gibi. Bağlanınca yeniden dene; istersen kendin çiz ya da seç.";
+    if (durum === 401) return "Nova'nın çizmesi için ana sayfada şifreyle giriş yapılmalı.";
+    if (durum === 429 || j.hata === "resim-sinir") return "Bugünlük resim hakkın doldu. Yarın Nova yine çizer! İstersen kendin çiz ya da bir resim seç.";
+    if (durum === 422 || j.hata === "engel") return "Nova bu sayfayı çizemedi. Yazıyı biraz değiştirip yeniden dene ya da kendin çiz.";
+    if (durum === 404) return "Nova'nın resim çizmesi henüz hazır değil. Şimdilik kendin çiz ya da seç.";
+    return "Nova şu an çizemiyor. Biraz sonra yeniden dene ya da kendin çiz.";
+  }
+  function aiVar(kitap) { return dizi(kitap && kitap.sayfalar).some(aiMi); }
+  /* Kitabın künye notu: AI resmi varsa */
+  var AI_NOT = "Bu kitaptaki bazı resimler yapay zekâ (Google Gemini) ile üretildi.";
+  var AI_NOT_HEPSI = "Bu kitabın resimleri yapay zekâ (Google Gemini) ile üretildi.";
+  function aiNotu(kitap) {
+    var ss = dizi(kitap && kitap.sayfalar);
+    if (!ss.some(aiMi)) return "";
+    return ss.every(aiMi) ? AI_NOT_HEPSI : AI_NOT;
+  }
+
   return {
-    KEY: KEY, SAYFA_EN_AZ: SAYFA_EN_AZ, SAYFA_EN_COK: SAYFA_EN_COK, METIN_UST: METIN_UST, BASLIK_UST: BASLIK_UST,
+    KEY: KEY, SILINEN_UST: SILINEN_UST, soyadSil: soyadSil, sayfaTasi: sayfaTasi, aiMi: aiMi, aiSirasi: aiSirasi, aiReferans: aiReferans,
+    aiGovde: aiGovde, aiHata: aiHata, aiVar: aiVar, aiNotu: aiNotu, veliKitaplari: veliKitaplari, SAYFA_EN_AZ: SAYFA_EN_AZ, SAYFA_EN_COK: SAYFA_EN_COK, METIN_UST: METIN_UST, BASLIK_UST: BASLIK_UST,
     KITAP_UST: KITAP_UST, OTURUM_UST: OTURUM_UST, KAPAK_UST: KAPAK_UST, BULUT_UST: BULUT_UST, ARACLAR: [SAYFA_YAZ, BASLIK_YAZ, BITTI],
     metinTemizle: metinTemizle, oku: oku, bul: bul, yeniKitap: yeniKitap, sayfaYaz: sayfaYaz, sayfaSil: sayfaSil, resimKoy: resimKoy,
     baslikYaz: baslikYaz, kapakAyarla: kapakAyarla, yeniDurum: yeniDurum, aracIsle: aracIsle, hazirMi: hazirMi, kitapBitir: kitapBitir,

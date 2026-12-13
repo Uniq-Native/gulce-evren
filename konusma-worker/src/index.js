@@ -12,12 +12,20 @@
      POST /analiz  sohbet dökümü (en çok 40 KB) → Gemini metin modeli (ANALIZ_MODEL) → denetlenmiş JSON. Döküm saklanmaz.
                    tur:"okuma" (Okuma köşesinde sesli okuma) ise sayfa metinleri ve hizalama da alınır, çıktıya okuma eklenir.
                    tur:"ders" (Nova ile Dersler) ise ders başlığı, terimleri, hedefleri alınır, çıktıya ders eklenir.
+     POST /resim   Hikâye atölyesi sayfa resmi: {kitap:{baslik, dil, sayfalar:[metin]}, no, referans:[dataURL]} (en çok 700 KB).
+                   Prompt Worker'da kurulur (mantik.js resimIstegi; istemci serbest metin gönderemez). Önce kitabın karakter/üslup
+                   kartı (metin modeli, KV'de 2 gün), sonra resim modeli (RESIM_MODEL). Günlük sınır role göre (gulce 40, veli 12;
+                   KV resim:<rol>:<gün>). Yanıt {resim: dataURL, kalan, model}; sınır dolu 429 {hata:"resim-sinir"}; güvenlik
+                   reddi 422 {hata:"engel"}. Resim saklanmaz.
      GET  /saglik
    Yerel test kancası: YALNIZ `wrangler dev --var YEREL_TEST:1` ile ve istek adresi localhost/127.0.0.1 iken
-   "X-Test-Rol: gulce|veli" başlığı Firebase doğrulamasının yerine geçer. Canlıda adres workers.dev olduğu için
+   "X-Test-Rol: gulce|veli" başlığı Firebase doğrulamasının yerine geçer (CORS bu başlığa izin verir: yerel tarayıcı denemesi için;
+   kanca canlıda kapalı olduğu için başlık orada bir şey açmaz). Canlıda adres workers.dev olduğu için
    değişken tanımlansa bile açılmaz. Yayın: konusma-worker/ içinde `wrangler deploy` (README'de). */
 import { rolBul, gunAnahtari, ayarOku, kalanHesapla, tokenSuresi, sayacArtisi, ayarIstegi, dokumDogrula, ANALIZ_MODEL } from "./mantik.js";
 import { analizYap } from "./analiz.js";
+import { resimDogrula, resimKalan, kartAnahtari, RESIM_MODEL, KART_TTL } from "./mantik.js";
+import { kartYap, resimYap } from "./resim.js";
 
 const PROJE = "project-9d70f88b-8cf8-4430-aa4";
 const MODEL = "models/gemini-4-live";
@@ -29,7 +37,7 @@ function izinliOrigin(o) {
   return !!o && (ORIGINS.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o));
 }
 function cors(origin) {
-  const h = { "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Max-Age": "600", Vary: "Origin" };
+  const h = { "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Test-Rol", "Access-Control-Max-Age": "600", Vary: "Origin" };
   if (izinliOrigin(origin)) h["Access-Control-Allow-Origin"] = origin;
   return h;
 }
@@ -91,7 +99,8 @@ async function durumOku(kv, rol, gun) {
 async function tumDurum(kv, gun, ben) {
   const [g, v] = await Promise.all([durumOku(kv, "gulce", gun), durumOku(kv, "veli", gun)]);
   const yaz = (d) => ({ kullanilanSn: d.kullanilanSn, sinirSn: d.sinirSn, kalanSn: d.kalanSn });
-  return { gun, ben, gunlukDk: g.ayar.gunlukDk, ekDk: g.ekDk, gulce: yaz(g), veli: yaz(v) };
+  const [rg, rv] = await Promise.all([sayiOku(kv, "resim:gulce:" + gun), sayiOku(kv, "resim:veli:" + gun)]);
+  return { gun, ben, gunlukDk: g.ayar.gunlukDk, ekDk: g.ekDk, gulce: { ...yaz(g), resim: resimKalan("gulce", rg) }, veli: { ...yaz(v), resim: resimKalan("veli", rv) } };
 }
 
 /* ---------------- Gemini ---------------- */
@@ -122,7 +131,41 @@ async function govdeOku(req) {
   return { g, bayt: new TextEncoder().encode(ham).length };
 }
 
-const UCLAR = { "POST /token": 1, "POST /sayac": 1, "GET /durum": 1, "POST /ayar": 1, "POST /analiz": 1 };
+const UCLAR = { "POST /token": 1, "POST /sayac": 1, "GET /durum": 1, "POST /ayar": 1, "POST /analiz": 1, "POST /resim": 1 };
+
+/* POST /resim: doğrula → sınır → kart (KV'de yoksa üret) → resim. Sayaç resim modeline giden her çağrıda artar (engellense de). */
+async function resimUcu(req, env, kv, kim, gun, origin) {
+  const { g, bayt } = await govdeOku(req);
+  const d = resimDogrula(g, bayt);
+  if (d.hata) return json({ hata: d.hata }, d.durum, origin);
+  const sayK = "resim:" + kim.rol + ":" + gun;
+  const once = resimKalan(kim.rol, await sayiOku(kv, sayK));
+  if (!once.kalan) return json({ hata: "resim-sinir", kalan: 0, sinir: once.sinir }, 429, origin);
+  let kart = null;
+  const kartK = await kartAnahtari(d);
+  try { kart = JSON.parse((await kv.get(kartK)) || "null"); } catch (e) { kart = null; }
+  if (!kart || !Array.isArray(kart.sahneler)) {
+    try {
+      kart = await kartYap(env.GEMINI_API_KEY, d);
+      await kv.put(kartK, JSON.stringify(kart), { expirationTtl: KART_TTL });
+    } catch (e) {
+      console.log("kart hatası", String(e && e.message));
+      return json({ hata: "resim" }, 502, origin);
+    }
+  }
+  const kul = once.kullanilan + 1;
+  await kv.put(sayK, String(kul), { expirationTtl: GUN_TTL });
+  const kalan = Math.max(0, once.sinir - kul);
+  let y = null;
+  try { y = await resimYap(env.GEMINI_API_KEY, kart, d); } catch (e) {
+    console.log("resim hatası", String(e && e.message));
+    return json({ hata: "resim", kalan }, 502, origin);
+  }
+  if (y.engel) { console.log("resim engeli", y.engel); return json({ hata: "engel", kalan }, 422, origin); }
+  /* Büyük base64'ü JSON.stringify'a sokmadan (CPU) yanıt: base64'te kaçış gerektiren karakter yok */
+  return new Response('{"resim":"data:' + y.mimeType + ";base64," + y.data + '","kalan":' + kalan + ',"model":"' + RESIM_MODEL + '"}',
+    { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...cors(origin) } });
+}
 
 export default {
   async fetch(req, env) {
@@ -174,6 +217,8 @@ export default {
         return json({ hata: "gemini" }, 502, origin);
       }
     }
+
+    if (uc === "POST /resim") return resimUcu(req, env, kv, kim, gun, origin);
 
     /* POST /analiz */
     const { g, bayt } = await govdeOku(req);

@@ -20,6 +20,12 @@
      hub/gulce/oda/{4 hane} (oda, yalnız Gülce hesabı yazar) ve hub/gulce/oda/{4 hane}/katilim/veli (velinin katılımı ve
      cevapları; veli cihazının buluta yazdığı TEK belge). Başka yol reddedilir (odaYolu). Oyun bitince ya da 2 saat sonra
      tablet siler. Belgede {json, guncel, silinme}: silinme zaman damgasıdır (Firestore TTL ilkesi açılırsa kendiliğinden silinir).
+   - Hikâye atölyesi kaydı (gulce.hikaye) "yeni olan kazanır" yerine BİRLEŞTİRİLİR (hikayeBirlestir): kitaplar kimliğe göre
+     (daha yeni guncel kazanır), silinme işaretleri (silinen) birleşir ve işaretli kitap iki tarafta da düşer. Böylece bir
+     cihazda silinen kitap başka cihazın eski kopyasından geri dirilmez, iki cihazda yazılan kitaplar kaybolmaz.
+   - Hikâye resimleri (dar istisna): her çizim/AI resmi ayrı küçük belge hub/gulce/hikayeResim/<kitap>_<sayfa>-<zaman>
+     {veri (WebP/JPEG dataURL, en çok RESIM_BELGE_UST karakter), kitap, guncel}. Yalnız Gülce profili yazar ve siler; veli okur
+     (mevcut firestore.rules hub/gulce/** kuralı; kural değişikliği yok). Belge kimliği hikayeResimId ile denetlenir.
    Tarayıcıda window.GulceBulut, Node'da module.exports (scripts/test-bulut.mjs). */
 (function (root, factory) {
   var api = factory(root);
@@ -105,7 +111,73 @@
     try { return JSON.parse(doc.fields.json.stringValue); } catch (e) { return null; }
   }
 
-  var api = { syncable: syncable, derivePassword: derivePassword, plan: plan, toFields: toFields, fromDoc: fromDoc,
+  /* ---------------- hikâye kaydı birleştirme ---------------- */
+  var SILINEN_UST = 200, OTURUM_UST = 200;
+  function jsonOku(t) { try { var v = JSON.parse(t); return v && typeof v === "object" && !Array.isArray(v) ? v : null; } catch (e) { return null; } }
+  function diziOf(v) { return Array.isArray(v) ? v : []; }
+  /* yerel, uzak: ham JSON metni. Dönüş: birleşmiş JSON metni (biri bozuksa diğeri aynen) */
+  function hikayeBirlestir(yerelHam, uzakHam) {
+    var y = jsonOku(yerelHam), u = jsonOku(uzakHam);
+    if (!y) return uzakHam; if (!u) return yerelHam;
+    var sil = {};
+    diziOf(u.silinen).concat(diziOf(y.silinen)).forEach(function (x) {
+      if (x && x.id) sil[x.id] = Math.max(sil[x.id] || 0, Number(x.zaman) || 0);
+    });
+    var silinen = Object.keys(sil).map(function (id) { return { id: id, zaman: sil[id] }; })
+      .sort(function (a, b) { return a.zaman - b.zaman; }).slice(-SILINEN_UST);
+    var kitap = {};
+    diziOf(u.kitaplar).concat(diziOf(y.kitaplar)).forEach(function (k) {
+      if (!k || !k.id || sil[k.id] != null) return;
+      var o = kitap[k.id];
+      if (!o || (Number(k.guncel) || 0) > (Number(o.guncel) || 0)) kitap[k.id] = k;
+    });
+    var kitaplar = Object.keys(kitap).map(function (id) { return kitap[id]; })
+      .sort(function (a, b) { return (Number(b.olustu) || 0) - (Number(a.olustu) || 0); });
+    var gor = {}, sessions = [];
+    diziOf(u.sessions).concat(diziOf(y.sessions)).forEach(function (x) {
+      if (!x || !x.date) return;
+      var k = [x.date, x.time, x.kitap, x.tur, x.secs].join("|");
+      if (gor[k]) return; gor[k] = 1; sessions.push(x);
+    });
+    sessions.sort(function (a, b) { var ka = a.date + " " + (a.time || ""), kb = b.date + " " + (b.time || ""); return ka < kb ? -1 : ka > kb ? 1 : 0; });
+    var out = {};
+    Object.keys(u).forEach(function (k) { out[k] = u[k]; });
+    Object.keys(y).forEach(function (k) { out[k] = y[k]; });
+    out.kitaplar = kitaplar; out.sessions = sessions.slice(-OTURUM_UST); out.silinen = silinen;
+    out.acik = kitap[y.acik] && !kitap[y.acik].bitti ? y.acik : null;
+    return JSON.stringify(out);
+  }
+  var BIRLESTIR = { "gulce.hikaye": hikayeBirlestir };
+  /* plan sonrası: birleştirilen anahtarlar için ne yapılacak. Dönüş {k: {json, yerelDegisti, gonder}} */
+  function birlestirPlan(local, remote) {
+    var out = {};
+    Object.keys(BIRLESTIR).forEach(function (k) {
+      if (local[k] == null || !remote[k] || local[k] === remote[k].json) return;
+      var m = BIRLESTIR[k](local[k], remote[k].json);
+      out[k] = { json: m, yerelDegisti: m !== local[k], gonder: m !== remote[k].json };
+    });
+    return out;
+  }
+
+  /* ---------------- hikâye resim belgeleri ---------------- */
+  var RESIM_BELGE_UST = 150 * 1024;   /* dataURL karakteri (base64 ~150 KB): Firestore 1 MiB belge sınırının çok altında */
+  var RESIM_ANAHTAR_RE = /^([A-Za-z0-9]{2,40})\/(\d{1,2}-[a-z0-9]{1,12})$/;
+  function hikayeResimId(anahtar) {
+    var m = RESIM_ANAHTAR_RE.exec(String(anahtar || ""));
+    return m ? m[1] + "_" + m[2] : null;
+  }
+  function hikayeResimAlanlari(anahtar, veri, simdi) {
+    var id = hikayeResimId(anahtar);
+    if (!id || typeof veri !== "string" || veri.length > RESIM_BELGE_UST || !/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(veri)) return null;
+    return { veri: { stringValue: veri }, kitap: { stringValue: id.split("_")[0] }, guncel: { integerValue: String(simdi || Date.now()) } };
+  }
+  function hikayeResimOku(doc) {
+    var f = (doc && doc.fields) || {}, v = f.veri && f.veri.stringValue;
+    return typeof v === "string" && /^data:image\/(webp|jpeg|png);base64,/.test(v) && v.length <= RESIM_BELGE_UST ? v : null;
+  }
+
+  var api = { syncable: syncable, hikayeBirlestir: hikayeBirlestir, birlestirPlan: birlestirPlan, RESIM_BELGE_UST: RESIM_BELGE_UST,
+    hikayeResimId: hikayeResimId, hikayeResimAlanlari: hikayeResimAlanlari, hikayeResimOku: hikayeResimOku, derivePassword: derivePassword, plan: plan, toFields: toFields, fromDoc: fromDoc,
     odaYolu: odaYolu, odaAlanlari: odaAlanlari, odaOku: odaOku };
   if (typeof window === "undefined" || typeof document === "undefined") return api;
 
@@ -265,8 +337,20 @@
       var local = {}, meta = lget(K_META, {});
       for (var i = 0; i < LS.length; i++) { var k = LS.key(i); if (syncable(k)) local[k] = LS.getItem(k); }
       var p = plan(local, meta, remote);
+      /* birleştirilen anahtarlar (gulce.hikaye): yeni olan kazanır yerine birleşim */
+      var bp = birlestirPlan(local, remote), simdi = Date.now();
+      Object.keys(bp).forEach(function (k) {
+        var x = bp[k];
+        p.adopt = p.adopt.filter(function (a) { return a !== k; });
+        p.push = p.push.filter(function (a) { return a !== k; });
+        p.backup = p.backup.filter(function (a) { return a !== k; });
+        if (x.yerelDegisti) { try { LS.setItem(k, x.json); } catch (e) {} p.adopt.push(k); }
+        if (x.gonder) { meta[k] = simdi; p.push.push(k); } else meta[k] = remote[k].guncel;
+        delete remote[k];
+      });
       p.backup.forEach(function (k) { try { LS.setItem("gulce.yedek." + k.slice(6), local[k]); } catch (e) {} });
       p.adopt.forEach(function (k) {
+        if (!remote[k]) return; /* birleştirilen anahtar: yukarıda yazıldı */
         try { LS.setItem(k, remote[k].json); } catch (e) {}
         meta[k] = remote[k].guncel;
       });
@@ -438,6 +522,52 @@
     return token().then(function (s) { return s.idToken; });
   };
   api.lastSync = function () { return lget(K_SON, 0); };
+  /* Hikâye resim belgeleri (yukarıdaki dar istisna). Okuma: oturumlu iki profil; yazma/silme: yalnız Gülce profili (active). */
+  function resimIstek(yol, method, body) {
+    return token().then(function (s) {
+      var h = { Authorization: "Bearer " + s.idToken };
+      if (body) h["Content-Type"] = "application/json";
+      return fetch(docsBase() + "/hub/gulce/" + yol, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
+    });
+  }
+  api.hikayeResim = {
+    al: function (anahtar) {
+      var id = hikayeResimId(anahtar);
+      if (!enabled || !session() || !id) return Promise.resolve(null);
+      return resimIstek("hikayeResim/" + id, "GET").then(function (r) {
+        if (!r.ok) return null;
+        return r.json().then(hikayeResimOku);
+      }).catch(function () { return null; });
+    },
+    yukle: function (anahtar, veri) {
+      var f = hikayeResimAlanlari(anahtar, veri, Date.now());
+      if (!active() || !f) return Promise.resolve(false);
+      return resimIstek("hikayeResim/" + hikayeResimId(anahtar), "PATCH", { fields: f }).then(function (r) { return r.ok; }).catch(function () { return false; });
+    },
+    sil: function (anahtar) {
+      var id = hikayeResimId(anahtar);
+      if (!active() || !id) return Promise.resolve(false);
+      return resimIstek("hikayeResim/" + id, "DELETE").then(function (r) { return r.ok || r.status === 404; }).catch(function () { return false; });
+    },
+    /* Buluttaki resim anahtarları (yalnız kimlik ve kitap; veri inmez): [{anahtar, kitap}] */
+    liste: function () {
+      if (!enabled || !session()) return Promise.resolve(null);
+      var out = [];
+      function sayfa(tok) {
+        return resimIstek("hikayeResim?pageSize=300&mask.fieldPaths=kitap" + (tok ? "&pageToken=" + encodeURIComponent(tok) : ""), "GET").then(function (r) {
+          if (!r.ok) throw new Error("RESIM_LISTE_" + r.status);
+          return r.json();
+        }).then(function (j) {
+          (j.documents || []).forEach(function (d) {
+            var id = String(d.name || "").split("/").pop(), i = id.indexOf("_");
+            if (i > 0) out.push({ anahtar: id.slice(0, i) + "/" + id.slice(i + 1), kitap: id.slice(0, i) });
+          });
+          return j.nextPageToken ? sayfa(j.nextPageToken) : out;
+        });
+      }
+      return sayfa(null).catch(function () { return null; });
+    }
+  };
   /* Aile Yarışması odası (yukarıdaki dar istisna). Oturum gerekir; profil ne olursa olsun yalnız odaYolu'nun izin verdiği yol. */
   function odaIstek(yol, yazma, method, body) {
     if (!enabled) return Promise.reject(new Error("BULUT_KAPALI"));
