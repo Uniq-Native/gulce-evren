@@ -165,6 +165,35 @@ html, body { overflow-x: hidden; }
 @keyframes fly { 0% { transform: translate(-50%, -50%) scale(.4); opacity: 1; } 100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .partycard, .burst span, .nova-yuz, .metin-kutu.parla { animation: none; } }
 
+/* ---------- Nova çizsin (yapay zekâ resimleri), düzenleme, onay ---------- */
+.key.ai { background: linear-gradient(135deg, #B9AEFF, var(--nova)); color: #12093A; box-shadow: inset 0 1px 0 #E2DCFF, 0 4px 0 #4B3DB8; font-weight: 800; }
+.key.ai:active { box-shadow: inset 0 1px 0 #E2DCFF, 0 1px 0 #4B3DB8; }
+.ai-hepsi { flex: none; white-space: nowrap; min-height: 56px; font-size: clamp(17px, 2.2vw, 20px); }
+.eski-not { margin: 0; padding: 6px 10px; border-radius: 10px; font-size: 14px; font-weight: 700; text-align: center;
+  background: rgba(155,140,255,.18); border: 1px solid rgba(155,140,255,.55); }
+.sekme.eski::after { content: "✨"; position: absolute; right: 2px; bottom: 0; font-size: 14px; }
+.metin-dugme .tasi { min-width: 48px; }
+.kitap-sil { flex: none; white-space: nowrap; }
+.kitap-kutu { display: flex; flex-direction: column; gap: 6px; width: clamp(150px, 20vw, 230px); }
+.kitap-kutu .kitap { width: 100%; }
+.kitap-duzenle { min-height: 48px; padding: 8px 12px; font-size: 16px; }
+.kitap-kapak .rozet { position: absolute; right: 6px; top: 6px; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 800;
+  background: rgba(10,15,36,.82); color: #D9D2FF; }
+.ai-oku { margin-top: 8px; min-height: 60px; font-size: clamp(18px, 2.6vh, 22px); align-self: flex-start; }
+.ai-kutu, .onay-kutu { width: min(560px, 100%); padding: clamp(16px, 3vh, 26px) 22px; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.ai-baslik { font-size: clamp(20px, 3vh, 26px); }
+.ai-onizleme { width: min(360px, 80vw); aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; display: grid; place-items: center; background: rgba(255,255,255,.08);
+  border: 2px solid rgba(255,255,255,.6); }
+.ai-onizleme img { width: 100%; height: 100%; object-fit: cover; }
+.ai-firca { font-size: 56px; animation: glow 1s ease-in-out infinite; }
+.ai-durum { margin: 0; font-size: clamp(18px, 2.6vh, 22px); font-weight: 800; }
+.ai-bar { width: 100%; height: 12px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; }
+.ai-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--nova), var(--star)); transition: width .3s; }
+.ai-alt { margin: 0; }
+.onay-kutu .key { min-width: 130px; min-height: 52px; }
+.key.sil-onay { background: var(--coral); color: #3A0E00; box-shadow: inset 0 1px 0 #FFD2C2, 0 4px 0 #B9422A; }
+.oku-ai-not { color: var(--muted); font-size: 14px; }
+
 /* ---------- dikey ve dar ekran: resim üstte, yazı altta ---------- */
 @media (orientation: portrait), (max-width: 760px) {
   .screen.fit.on .sayfa-alan { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); }
@@ -182,6 +211,10 @@ html, body { overflow-x: hidden; }
   .renk { width: 32px; height: 32px; }
   .kalin, .arac { width: 38px; height: 38px; font-size: 18px; }
   .resim-dugme .key { padding: 8px 10px; }
+  .kitap-sil { font-size: 0; padding: 8px 10px; }
+  .kitap-sil::before { content: "🗑️"; font-size: 18px; }
+  .ai-hepsi { width: 100%; min-height: 48px; }
+  .metin-dugme .tasi { padding-left: 8px; padding-right: 8px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .nova-bar { margin-bottom: 4px; }

@@ -36,7 +36,7 @@
   <div class="raf-ust">
     <button class="yeni" id="yeniBtn" type="button">
       <span class="yeni-ik" aria-hidden="true">✎</span>
-      <span class="yeni-yazi"><b>Yeni hikâye</b><small>Captain Nova ile konuşarak kur, resimlerini sen yap</small></span>
+      <span class="yeni-yazi"><b>Yeni hikâye</b><small>Captain Nova ile konuşarak kur, resimlerini Nova çizsin</small></span>
     </button>
     <div class="taslaklar" id="taslaklar" aria-label="Yarım kalan hikâyeler"></div>
   </div>
@@ -52,6 +52,7 @@
     <input class="baslik" id="baslikGir" type="text" maxlength="60" placeholder="Kitabının adı" aria-label="Kitabın adı" autocomplete="off" spellcheck="true">
     <span class="nova-kalan" id="novaKalan" title="Bugün kalan Nova süresi" hidden></span>
     <button class="key small nova-btn" id="novaBtn" type="button">🚀 Nova'yı çağır</button>
+    <button class="key small sil kitap-sil" id="kitapSilBtn" type="button" aria-label="Kitabı sil">🗑️ Kitabı sil</button>
   </div>
   <div class="nova-bar" id="novaBar" data-durum="" role="status" aria-live="polite" hidden>
     <span class="nova-yuz" aria-hidden="true">🚀</span>
@@ -60,8 +61,10 @@
   <div class="sayfa-alan" id="sayfaAlan">
     <div class="resim-kutu" id="resimKutu">
       <div class="resim-ic" id="resimIc"></div>
+      <p class="eski-not" id="eskiNot" hidden>Yazı değişti. Resmi Nova yeniden çizsin mi?</p>
       <div class="resim-dugme">
-        <button class="key small" id="resimSecBtn" type="button">🖼️ Resim seç</button>
+        <button class="key small ai" id="aiBtn" type="button">✨ Nova çizsin</button>
+        <button class="key small" id="resimSecBtn" type="button">🖼️ Seç</button>
         <button class="key small" id="cizBtn" type="button">🖍️ Çiz</button>
       </div>
     </div>
@@ -73,12 +76,15 @@
         <button class="key small" id="degistirBtn" type="button">✏️ Değiştir</button>
         <button class="key small primary" id="kaydetBtn" type="button" hidden>Kaydet</button>
         <button class="key small" id="vazgecBtn" type="button" hidden>Vazgeç</button>
+        <button class="key small tasi" id="oneBtn" type="button" aria-label="Bu sayfayı öne al">◀ Öne</button>
+        <button class="key small tasi" id="arkayaBtn" type="button" aria-label="Bu sayfayı arkaya al">Arkaya ▶</button>
         <button class="key small sil" id="silBtn" type="button" aria-label="Bu sayfayı sil">🗑️</button>
       </div>
     </div>
   </div>
   <div class="alt">
     <div class="sekmeler" id="sekmeler" role="tablist" aria-label="Sayfalar"></div>
+    <button class="key ai ai-hepsi" id="aiHepsiBtn" type="button" hidden>✨ Resimleri Nova çizsin</button>
     <button class="key primary bitir" id="bitirBtn" type="button">📚 Kitabı bitir</button>
   </div>
   <p class="nova-not small" id="novaNot" role="status" aria-live="polite" hidden></p>
@@ -89,6 +95,7 @@
   <div class="atop">
     <button class="key small" id="okuRafBtn" type="button">‹ Raf</button>
     <b class="oku-baslik" id="okuBaslik"></b>
+    <button class="key small" id="okuDuzenle" type="button">✎ Düzenle</button>
     <button class="key small" id="sesliBtn" type="button" aria-pressed="false">🔊 Sesli oku</button>
   </div>
   <div class="oku-sayfa" id="okuSayfa">
@@ -147,6 +154,35 @@
     <div class="partybtns">
       <button class="key" id="partyRaf" type="button">Rafa dön</button>
       <button class="key primary" id="partyOku" type="button">Kitabımı oku</button>
+      <button class="key ai" id="partyCiz" type="button" hidden>✨ Resimleri Nova çizsin</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOVA ÇİZİYOR: yapay zekâ resimleri sırayla (konusma-worker POST /resim) -->
+<div class="katman" id="aiKatman" role="dialog" aria-modal="true" aria-label="Nova çiziyor" hidden>
+  <div class="panel ai-kutu">
+    <b class="ai-baslik" id="aiBaslik">✨ Nova çiziyor</b>
+    <div class="ai-onizleme" id="aiOnizleme"><span class="ai-firca" aria-hidden="true">🖌️</span></div>
+    <p class="ai-durum" id="aiDurum" role="status" aria-live="polite"></p>
+    <div class="ai-bar" aria-hidden="true"><i id="aiBar"></i></div>
+    <p class="muted small ai-alt" id="aiAlt">Resimler yapay zekâ (Google Gemini) ile çiziliyor. Beğenmediğin sayfayı sonra yeniden çizdirebilir ya da kendin çizebilirsin.</p>
+    <div class="partybtns">
+      <button class="key" id="aiDur" type="button">Dur</button>
+      <button class="key primary" id="aiTamam" type="button" hidden>Tamam</button>
+    </div>
+  </div>
+</div>
+
+<!-- ONAY: uygulama içi soru penceresi (kitap ve sayfa silme) -->
+<div class="katman" id="onayKatman" role="alertdialog" aria-modal="true" aria-labelledby="onayBaslik" hidden>
+  <div class="panel onay-kutu">
+    <div class="huge" id="onayIkon" aria-hidden="true">🗑️</div>
+    <b class="big" id="onayBaslik"></b>
+    <p class="muted" id="onayYazi"></p>
+    <div class="partybtns">
+      <button class="key" id="onayHayir" type="button">Vazgeç</button>
+      <button class="key primary sil-onay" id="onayEvet" type="button">Sil</button>
     </div>
   </div>
 </div>

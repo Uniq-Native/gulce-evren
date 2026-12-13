@@ -176,6 +176,30 @@ tr:last-child td { border-bottom: 0; }
 /* Aile yarışması kartı */
 .yr-katil { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; background: var(--nova); color: #120C3A; font-weight: 800; text-decoration: none; box-shadow: 0 3px 0 #5F51C9; }
 .yr-katil:active { transform: translateY(2px); box-shadow: 0 1px 0 #5F51C9; }
+/* Gülce'nin kitapları (salt okunur) */
+.kitaplar { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+.vk { display: flex; flex-direction: column; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.vk-kapak { aspect-ratio: 4 / 3; border-radius: 6px 12px 12px 6px; overflow: hidden; display: grid; place-items: center; font-size: 30px;
+  background: linear-gradient(160deg, var(--nova), #5B4BD6); box-shadow: inset 5px 0 0 rgba(0,0,0,.25), 0 4px 0 var(--key-deep); }
+.vk-kapak img { width: 100%; height: 100%; object-fit: cover; }
+.vk b { font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; }
+.vk em { font-style: normal; color: var(--muted); font-size: 12px; }
+.okur { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 10px; background: rgba(5,8,22,.86); }
+.okur-kutu { width: min(1000px, 100%); height: min(760px, 100%); display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; }
+.okur-ust { display: flex; align-items: center; gap: 10px; }
+.okur-ust b { flex: 1; min-width: 0; font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.okur-dugme { min-width: 48px; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--key); color: var(--text); font: inherit; font-weight: 800; font-size: 18px; cursor: pointer; }
+.okur-dugme[disabled] { opacity: .4; }
+.okur-sayfa { flex: 1 1 auto; min-height: 0; display: grid; gap: 14px; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; }
+.okur-resim { min-height: 0; height: 100%; display: grid; place-items: center; }
+.okur-resim img { max-width: 100%; max-height: 100%; border-radius: 14px; background: #fff; border: 3px solid rgba(255,255,255,.85); }
+.okur-resim span { color: var(--muted); padding: 30px; border: 2px dashed var(--line); border-radius: 14px; }
+.okur-metin { min-height: 0; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.okur-metin p { margin: 0; font-size: clamp(19px, 3vh, 28px); line-height: 1.45; font-weight: 600; }
+.okur-metin .ad { font-size: clamp(24px, 4vh, 36px); color: var(--star); }
+.okur-metin small { color: var(--muted); }
+.okur-nav { display: flex; align-items: center; justify-content: center; gap: 16px; font-weight: 800; color: var(--muted); }
+@media (orientation: portrait), (max-width: 700px) { .okur-sayfa { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr); align-items: stretch; } }
 </style>
 <script src="../shared/bulut-ayar.js"></script>
 <script src="../shared/bulut.js"></script>
@@ -238,6 +262,7 @@ tr:last-child td { border-bottom: 0; }
       <section class="panel dersler"><div class="kart-bas"><h2><img class="ikon" src="../img/moduller/dersler.svg" alt="">Nova ile Dersler</h2></div><div id="dersler"></div></section>
       <section class="panel"><div class="kart-bas"><h2><img class="ikon" src="../img/moduller/ses.svg" alt="">Ses ve kelime oyunları</h2></div><div id="ses"></div></section>
       <section class="panel"><div class="kart-bas"><h2><img class="ikon" src="../img/moduller/hikaye.webp" alt="">Hikâyeler</h2></div><div id="hikaye"></div></section>
+      <section class="panel" id="kitapKart"><div class="kart-bas"><h2><img class="ikon" src="../img/moduller/hikaye.webp" alt="">Gülce'nin kitapları <small>okumak için dokun</small></h2></div><div id="kitaplar"></div></section>
       <section class="panel"><div class="kart-bas"><h2><img class="ikon" src="../img/moduller/rover.svg" alt="">Rover Görevleri <small>blokla kodlama</small></h2></div><div id="rover"></div></section>
       <section class="panel"><div class="kart-bas"><h2><img class="ikon" src="../img/moduller/dunya.svg" alt="">Dünya Kâşifi <small>pasaport</small></h2></div><div id="dunya"></div><p class="not">Bir ülke 3 kez doğru bilinince (yanlış cevap bir basamak geri götürür) pasaporta damga olur. Kademeler: önceki kademenin yarısı damgalanınca açılır.</p></section>
       <section class="panel"><div class="kart-bas"><h2><img class="ikon" src="../img/moduller/piyano.svg" alt="">Piyano Stüdyosu <small>pratik</small></h2></div><div id="piyano"></div><p class="not">Pratik dakikası: stüdyoda geçen süre (12 saniyeden kısa ziyaretler sayılmaz). Öğrenilen nota: nota okumada ilk denemede 3 kez doğru. Şarkı puanı: ilk denemede doğru çalınan nota yüzdesi. Mikrofon sesi kaydedilmez.</p></section>
@@ -264,6 +289,25 @@ tr:last-child td { border-bottom: 0; }
   </section>
   <p id="surum"></p>
 </main>
+</div>
+<!-- Gülce'nin kitapları: salt okunur okuyucu (düzenleme ve silme yok) -->
+<div class="okur" id="okur" role="dialog" aria-modal="true" aria-labelledby="okurBaslik" hidden>
+  <div class="okur-kutu panel">
+    <div class="okur-ust">
+      <b id="okurBaslik"></b>
+      <button type="button" class="okur-dugme" id="okurSesli" aria-pressed="false">🔊 Sesli oku</button>
+      <button type="button" class="okur-dugme" id="okurKapat" aria-label="Kapat">✕</button>
+    </div>
+    <div class="okur-sayfa" id="okurSayfa">
+      <div class="okur-resim" id="okurResim"></div>
+      <div class="okur-metin" id="okurMetin"></div>
+    </div>
+    <div class="okur-nav">
+      <button type="button" class="okur-dugme" id="okurGeri" aria-label="Önceki sayfa">‹</button>
+      <span id="okurNo"></span>
+      <button type="button" class="okur-dugme" id="okurIleri" aria-label="Sonraki sayfa">›</button>
+    </div>
+  </div>
 </div>
 <script src="app.js"></script>
 </body>

@@ -13,6 +13,7 @@
    Aile yarışması: "gulce.yarisma" (yarisma/logic.js özet): son oyunlar. Veli cihazında "Aile yarışmasına katıl" düğmesi
    yarisma/?katil=1'i açar (Gülce tablette "Ailemi davet et" ile oda açınca). ?sahte=1 ile deneme kanalı.
    Şekil Atölyesi: "gulce.sekil" (sekil/logic.js özet): tangram, pentomino, simetri çözülen sayısı, ipucu, küp açınımı doğruları.
+   Gülce'nin kitapları: biten hikâye kitapları salt okunur okuyucuda (resimler buluttaki hikayeResim belgelerinden).
    Duygu Pusulası: "gulce.duygu" (duygu/logic.js haftalik): bu hafta kaç nefes molası ve kaç etkinlik. Duygu içeriği gösterilmez
    (kayıtta da yoktur); çocuğun günlük duygu seçimi tabletteki yerel anahtarda kalır, burada okunmaz. */
 (function () {
@@ -663,6 +664,92 @@
     if (o.taslak) box.appendChild(el("p", "empty", "Yarım kalan hikâye: " + o.taslak));
   }
 
+  /* Gülce'nin kitapları: yalnız biten kitaplar (hikaye/logic.js veliKitaplari; taslak ve silinen görünmez), salt okunur
+     okuyucu. Resimler: banka resmi dosyadan, çizim ve AI resimleri buluttaki resim belgesinden (shared/bulut.js hikayeResim;
+     veli hesabı yalnız okur). Düzenleme ve silme yok. */
+  var vkResim = {};
+  function vkResimAl(anahtar) {
+    if (vkResim[anahtar]) return vkResim[anahtar];
+    vkResim[anahtar] = B && B.hikayeResim ? B.hikayeResim.al(anahtar) : Promise.resolve(null);
+    return vkResim[anahtar];
+  }
+  function vkResimKoy(kutu, k, s, i, kucuk) {
+    kutu.textContent = "";
+    var r = s && s.resim;
+    if (!r) { if (i === 0 && k.kapak) { var im0 = el("img"); im0.alt = ""; im0.src = k.kapak; kutu.appendChild(im0); } else kutu.appendChild(el("span", null, kucuk ? "✎" : "Bu sayfanın resmi yok")); return; }
+    var img = el("img"); img.alt = "";
+    if (r.tur === "banka") { img.src = "../hikaye/resim/" + (kucuk ? "k/" : "") + r.id + ".webp"; kutu.appendChild(img); return; }
+    if (kucuk && k.kapak) { img.src = k.kapak; kutu.appendChild(img); return; }
+    kutu.appendChild(el("span", null, kucuk ? "…" : "Resim yükleniyor…"));
+    vkResimAl(r.anahtar).then(function (v) {
+      kutu.textContent = "";
+      if (v) { img.src = v; kutu.appendChild(img); }
+      else if (i === 0 && k.kapak) { img.src = k.kapak; kutu.appendChild(img); }
+      else kutu.appendChild(el("span", null, kucuk ? "✎" : "Bu resim henüz buluta gelmedi."));
+    });
+  }
+  function renderKitaplar(d) {
+    var box = $("kitaplar"), HK = window.GulceHikaye; if (!box) return; box.textContent = "";
+    if (!HK) return;
+    var liste = HK.veliKitaplari(d);
+    if (!liste.length) { box.appendChild(el("p", "empty", "Gülce kitabını bitirince burada okuyabilirsin.")); return; }
+    var g = el("div", "kitaplar");
+    liste.forEach(function (k) {
+      var b = el("button", "vk"); b.type = "button";
+      var kp = el("span", "vk-kapak"); vkResimKoy(kp, k, k.sayfalar[0], 0, true); b.appendChild(kp);
+      b.appendChild(el("b", null, k.baslik || "Adsız hikâye"));
+      b.appendChild(el("em", null, k.sayfalar.length + " sayfa · " + tarih(k.bitisTarih)));
+      b.addEventListener("click", function () { okurAc(k); });
+      g.appendChild(b);
+    });
+    box.appendChild(g);
+  }
+  var okurK = null, okurNo = 0, okurSesli = false;
+  function okurAc(k) { okurK = k; okurNo = 0; $("okurBaslik").textContent = k.baslik; $("okur").hidden = false; okurCiz(); }
+  function okurCiz() {
+    var k = okurK, n = k.sayfalar.length, HK = window.GulceHikaye, res = $("okurResim"), met = $("okurMetin");
+    met.textContent = "";
+    if (okurNo === 0) {
+      vkResimKoy(res, k, k.sayfalar[0], 0, false);
+      met.appendChild(el("p", "ad", k.baslik));
+      met.appendChild(el("small", null, "Yazan: Gülce · " + tarih(k.bitisTarih)));
+    } else if (okurNo <= n) {
+      vkResimKoy(res, k, k.sayfalar[okurNo - 1], okurNo - 1, false);
+      var p = el("p", null, k.sayfalar[okurNo - 1].metin); p.lang = k.dil; met.appendChild(p);
+    } else {
+      res.textContent = ""; res.appendChild(el("span", null, "★"));
+      met.appendChild(el("p", "ad", "Son"));
+      var an = HK && HK.aiNotu(k); if (an) met.appendChild(el("small", null, an));
+      if (k.sayfalar.some(function (s) { return s.resim && s.resim.tur === "banka"; })) met.appendChild(el("small", null, "Bazı resimler Pratham Books (StoryWeaver) resim bankasından, CC BY 4.0."));
+    }
+    $("okurNo").textContent = okurNo === 0 ? "Kapak" : okurNo <= n ? okurNo + " / " + n : "Son";
+    $("okurGeri").disabled = okurNo === 0; $("okurIleri").disabled = okurNo === n + 1;
+    if (okurSesli) okurOku();
+  }
+  function okurOku() {
+    if (!("speechSynthesis" in window) || !okurK) return;
+    var k = okurK, n = k.sayfalar.length, t = okurNo === 0 ? k.baslik : okurNo <= n ? k.sayfalar[okurNo - 1].metin : "Son.";
+    try {
+      speechSynthesis.cancel();
+      var dil = k.dil === "en" ? "en-US" : "tr-TR", u = new SpeechSynthesisUtterance(t);
+      var ses = (speechSynthesis.getVoices() || []).filter(function (v) { return v.lang && v.lang.replace("_", "-").toLowerCase().indexOf(dil.slice(0, 2)) === 0; });
+      u.lang = dil; if (ses[0]) u.voice = ses[0]; u.rate = 0.9; speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  $("okurGeri").addEventListener("click", function () { okurNo = Math.max(0, okurNo - 1); okurCiz(); });
+  $("okurIleri").addEventListener("click", function () { okurNo = Math.min(okurK.sayfalar.length + 1, okurNo + 1); okurCiz(); });
+  $("okurKapat").addEventListener("click", function () { $("okur").hidden = true; try { speechSynthesis.cancel(); } catch (e) {} });
+  $("okurSesli").addEventListener("click", function () {
+    okurSesli = !okurSesli; this.setAttribute("aria-pressed", String(okurSesli)); this.textContent = okurSesli ? "🔊 Sesli okuyor" : "🔊 Sesli oku";
+    if (okurSesli) okurOku(); else try { speechSynthesis.cancel(); } catch (e) {}
+  });
+  if (!("speechSynthesis" in window)) $("okurSesli").hidden = true;
+  (function () {
+    var x0 = null;
+    $("okurSayfa").addEventListener("pointerdown", function (e) { x0 = e.clientX; });
+    $("okurSayfa").addEventListener("pointerup", function (e) { if (x0 == null || !okurK) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 60) { okurNo = Math.max(0, Math.min(okurK.sayfalar.length + 1, okurNo + (dx < 0 ? 1 : -1))); okurCiz(); } });
+  })();
+
   /* Dünya Kâşifi: "gulce.dunya" (dunya/logic.js). Damga sayısı, kıta dağılımı, kademeler, son damgalar. */
   function renderDunya(d) {
     var box = $("dunya"), DL = window.DunyaLogic; box.textContent = "";
@@ -770,6 +857,7 @@
     renderOkuma(data["gulce.okuma"]);
     renderSes(data["gulce.ses"]);
     renderHikaye(data["gulce.hikaye"]);
+    renderKitaplar(data["gulce.hikaye"]);
     renderDunya(data["gulce.dunya"]);
     renderPiyano(data["gulce.piyano"]);
     renderKonusma(data["gulce.konusma"], data["gulce.nova"]);
