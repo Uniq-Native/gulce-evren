@@ -27,21 +27,25 @@
   var KITA_RENK = { as: "#FFD166", eu: "#6FC8FF", af: "#FF8A6B", na: "#A8E86A", sa: "#5EE6C8", oc: "#D7A8FF", an: "#EEF1FF" };
 
   /* ---------------- ses ---------------- */
-  var ses = null;
+  var ses = null, sesTr = null;
   function sesSec() {
     if (!window.speechSynthesis) return;
     var vs = speechSynthesis.getVoices() || [];
     var gb = vs.filter(function (v) { return /^en[-_]GB/i.test(v.lang); }), en = vs.filter(function (v) { return /^en/i.test(v.lang); });
     var iyi = function (l) { return l.filter(function (v) { return /google|natural|enhanced|premium/i.test(v.name); })[0] || l[0]; };
     ses = iyi(gb) || iyi(en) || null;
+    var tr = vs.filter(function (v) { return /^tr/i.test(v.lang); });
+    sesTr = iyi(tr) || null;
   }
   if (window.speechSynthesis) { sesSec(); speechSynthesis.onvoiceschanged = sesSec; }
-  function soyle(metin) {
+  /* turkce: başkent adları Türkçe yazımla (Vaşington, Londra) olduğu için Türkçe sesle okunur */
+  function soyle(metin, turkce) {
     if (!window.speechSynthesis || !metin) return;
     try {
       speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(metin);
-      u.lang = "en-GB"; if (ses) u.voice = ses; u.rate = 0.85;
+      if (turkce) { u.lang = "tr-TR"; if (sesTr) u.voice = sesTr; u.rate = 0.9; }
+      else { u.lang = "en-GB"; if (ses) u.voice = ses; u.rate = 0.85; }
       speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -288,11 +292,13 @@
     else if (tur.oyun === "harita") metin = ok ? "Doğru! Burası " + u.tr + "." : (yanlisId ? "Bu " + U[yanlisId].tr + ". " : (not ? not + " " : "")) + u.tr + " burada.";
     else metin = ok ? "Doğru! " + u.tr + "." : "Doğrusu: " + u.tr + ".";
     if (r.yeniDamga) metin += " 🛂 Pasaportuna damga!";
+    /* Başkent oyununda doğru/yanlış sonrası şehrin adı okunur (ülkenin İngilizce adı değil) */
+    if (tur.oyun === "baskent") { sonuc(ok, metin, null, id, u.baskent); soyle(u.baskent, true); return; }
     sonuc(ok, metin, u.en, id);
     if (tur.oyun === "ingilizce" || ok) soyle(u.en);
   }
 
-  function sonuc(ok, metin, en, id) {
+  function sonuc(ok, metin, en, id, trSoz) {
     tur.cevap++; if (ok) tur.dogru++;
     bip(ok);
     var f = $("feedback"), m = $("fbMetin");
@@ -303,6 +309,7 @@
     if (en) { var e = el("span", "fben", en); e.lang = "en"; y.appendChild(e); }
     m.appendChild(y);
     if (en) { var s = el("button", "say", "🔊"); s.type = "button"; s.setAttribute("aria-label", "İngilizcesini dinle"); s.addEventListener("click", function () { soyle(en); }); m.appendChild(s); }
+    if (trSoz) { var t = el("button", "say", "🔊"); t.type = "button"; t.setAttribute("aria-label", "Dinle"); t.addEventListener("click", function () { soyle(trSoz, true); }); m.appendChild(t); }
     $("ipucu").hidden = true;
     $("devamBtn").focus({ preventScroll: true });
   }
