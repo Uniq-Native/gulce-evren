@@ -5,6 +5,8 @@
    yoksa yeni sürüm eski dosyayı önbelleğe alabilir.
    Captain Nova Konuşma Atölyesi: Worker (workers.dev: token, süre sayacı, durum, ayar, sohbet analizi) ve Gemini Live (WebSocket)
    başka kökendir; aşağıdaki fetch dinleyicisi başka kökenli ve GET olmayan istekleri hiç ele almaz, önbelleğe asla girmezler.
+   Okuma köşesi kitapları (Global Storybooks, Book Dash, African Storybook; okuma/content/<id>/) SHELL'de değil: yalnız
+   hikayeler.json kabukta, resimler açılınca önbelleğe girer.
    Okuma köşesinde hikâye açılınca başlayan Nova ile sesli okuma aynı konusma/ dosyalarını (canli.js, talimat.js, oturum.js, ses-worklet.js) kullanır.
    Nova ile Dersler (dersler/) aynı oturum motorunu kullanır; Kelime Kâşifi ve veli ekranı dersler/logic.js'i de yükler.
    Hikâye atölyesi (hikaye/) de aynı oturum motorunu kullanır; resim bankası SHELL'de değil, açılınca önbelleğe girer.
@@ -21,7 +23,7 @@
    Veli kartı duygu/logic.js'i yükler (yalnız haftalık sayılar).
    Piyano Stüdyosu (piyano/): kabuk ve şarkı listesi kurulumda iner; piyano örnekleri (piyano/ses/, ogg, Salamander CC BY 3.0)
    SHELL'de değil, ilk çalınışta önbelleğe girer. İnmemiş örnek yerine ses sentezlenir. Mikrofon sesi hiçbir isteğe girmez. */
-var VERSION = "gulce-v48";
+var VERSION = "gulce-v49";
 var SHELL = [
   "./", "index.html", "modules.json", "content/bilgi.json", "shared/bilgi.js", "manifest.webmanifest", "shared/gulce.js", "shared/mic.js", "shared/ui.css", "shared/bulut.js", "shared/bulut-ayar.js", "shared/guncelle.js", "shared/nova.js",
   "icons/icon-192.png", "icons/icon-512.png",

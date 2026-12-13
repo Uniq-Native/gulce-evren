@@ -1,5 +1,8 @@
-/* Okuma köşesi: Global Storybooks English hikâyeleri (resim, İngilizce metin; Gülce sesli okur, Captain Nova dinler).
-   İçerik: content/hikayeler.json (scripts/okuma-indir.py üretir), resimler content/<id>/NN.webp. Kayıtlı ses yok.
+/* Okuma köşesi: İngilizce resimli hikâyeler (resim, İngilizce metin; Gülce sesli okur, Captain Nova dinler).
+   İçerik: content/hikayeler.json; Global Storybooks (scripts/okuma-indir.py, id 0001-0342), Book Dash (scripts/okuma-bookdash.py,
+   bdNN) ve African Storybook (scripts/okuma-asb.py, asNN). Resimler content/<id>/NN.webp; sayfada "ar" varsa resim yatay
+   (en/boy oranı; Book Dash çift sayfa ~2), okuyucu o sayfada resmi üste, metni alta koyar. Kayıtlı ses yok.
+   Raf kaydırmasız: seviye sekmeleri ve ekrana sığan kadar kitap (rafSayfala); fazlası ‹ › ya da yana kaydırmayla.
    İlerleme: Gulce.store "gulce.okuma" → { sessions: [{date, time, story, title, level, pages, secs}],
    stories: { <id>: { reads, last, page } }, trAcik, trNova }. Bir hikâyeyi "Bitti" ile bitirmek bir oturumdur.
    Nova ile sesli okuma hikâye kartına dokununca kendiliğinden başlar (ses ve mikrofon bu dokunuşun içinde açılır;
@@ -57,6 +60,9 @@
   /* ---------------- raf ---------------- */
   function credits(c) {
     var parts = [["Yazan", c.author], ["Çizen", c.illustrator]];
+    if (c.designer) parts.push(["Tasarım", c.designer]);
+    if (c.editor) parts.push(["Editör", c.editor]);
+    if (c.adaptation) parts.push(["Uyarlayan", c.adaptation]);
     if (c.translator) parts.push(["Çeviren", c.translator]);
     if (c.trTranslator) parts.push(["Türkçesi", c.trTranslator]);
     return parts;
@@ -69,6 +75,8 @@
       var a = el("a", null, x.name); a.href = x.url; a.target = "_blank"; a.rel = "noopener license"; box.appendChild(a);
     });
   }
+  function link(text, href) { var a = el("a", null, text); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; }
+  /* Künye (CC BY atfı): yazar, çizer (Book Dash'te tasarımcı ve editör de), kaynak, lisans, yapılan değişiklik, Türkçe notu */
   function creditBlock(s, withTitle) {
     var c = s.credit, box = el("div", "cr");
     if (withTitle) box.appendChild(el("b", null, s.title));
@@ -77,43 +85,49 @@
     box.appendChild(line);
     var src = el("span");
     src.appendChild(document.createTextNode("Kaynak: "));
-    var a1 = el("a", null, c.sourceTitle || s.title); a1.href = c.sourceUrl; a1.target = "_blank"; a1.rel = "noopener"; src.appendChild(a1);
-    src.appendChild(document.createTextNode(" (" + (c.source || "African Storybook") + "), "));
-    var a2 = el("a", null, "Global Storybooks"); a2.href = c.storybooksUrl; a2.target = "_blank"; a2.rel = "noopener"; src.appendChild(a2);
+    src.appendChild(link(c.sourceTitle || s.title, c.sourceUrl));
+    src.appendChild(document.createTextNode(" (" + (c.source || "African Storybook") + ")"));
+    if (c.storybooksUrl) { src.appendChild(document.createTextNode(", ")); src.appendChild(link("Global Storybooks", c.storybooksUrl)); }
+    if (c.originalSource) src.appendChild(document.createTextNode(", özgün kaynak: " + c.originalSource));
     box.appendChild(src);
-    var lic = el("span"); lic.appendChild(document.createTextNode("Lisans: ")); licenseLinks(lic, c); box.appendChild(lic);
+    if (c.attribution) box.appendChild(el("span", null, c.attribution));
+    var lic = el("span"); lic.appendChild(document.createTextNode("Lisans: ")); licenseLinks(lic, c);
+    if (c.copyright) lic.appendChild(document.createTextNode(" · © " + c.copyright));
+    box.appendChild(lic);
+    if (c.changes) box.appendChild(el("span", null, "Değişiklik: " + c.changes));
+    if (c.trNote) box.appendChild(el("span", null, c.trNote));
     return box;
   }
 
+  /* Raf: seviye sekmeleri + sayfalı ızgara. Bir rafta ekrana sığan kadar kitap durur (sütun ve satır sayısı pencereye göre),
+     sayfa kaydırılmaz; ‹ › düğmeleri ya da ızgarada yana kaydırma sonraki rafa geçer. */
+  var raf = { lv: null, sayfa: 0, adet: 0 };
+  function byLevel() {
+    var m = {};
+    bank.stories.forEach(function (s) { (m[s.level] = m[s.level] || []).push(s); });
+    return m;
+  }
   function renderShelf() {
-    var box = $("levels"); box.textContent = "";
-    var byLevel = {};
-    bank.stories.forEach(function (s) { (byLevel[s.level] = byLevel[s.level] || []).push(s); });
-    Object.keys(byLevel).sort().forEach(function (lv) {
-      var info = LEVELS[lv] || { name: "Seviye " + lv, tip: "" };
-      var list = byLevel[lv], read = list.filter(function (s) { return readsOf(s.id) > 0; }).length;
-      var h = el("h2"); h.appendChild(el("span", null, info.name));
-      h.appendChild(el("small", null, info.tip + " · " + read + "/" + list.length + " okundu"));
-      box.appendChild(h);
-      var grid = el("div", "shelf");
-      list.forEach(function (s) {
-        var n = readsOf(s.id), st = data.stories[s.id] || {};
-        var card = el("button", "book" + (n ? " read" : ""));
-        card.type = "button";
-        var cov = el("div", "cover");
-        var img = new Image(); img.alt = ""; img.loading = "lazy"; img.src = "content/" + s.pages[0].img;
-        cov.appendChild(img);
-        if (n) cov.appendChild(el("span", "ribbon", n > 1 ? "✓ " + n + " kez" : "✓ Okundu"));
-        card.appendChild(cov);
-        card.appendChild(el("b", null, s.title));
-        var resume = st.page > 0 && st.page < s.pages.length - 1;
-        card.appendChild(el("small", null, resume ? "Kaldığın yer: " + (st.page + 1) + ". sayfa" : (s.pages.length - 1) + " sayfa"));
-        /* dokunuş: hikâye açılır ve Nova aynı kullanıcı hareketi içinde başlar (tarayıcı sesi ve mikrofonu engellemesin) */
-        card.addEventListener("click", function () { openStory(s, resume ? st.page : 0); novaBaslat(); });
-        grid.appendChild(card);
-      });
-      box.appendChild(grid);
+    var m = byLevel(), lvs = Object.keys(m).sort();
+    if (raf.lv == null || !m[raf.lv]) {
+      var son = data.sessions.length ? data.sessions[data.sessions.length - 1].level : null;
+      raf.lv = m[data.rafSeviye] ? String(data.rafSeviye) : m[son] ? String(son) : lvs[0];
+    }
+    var tabs = $("tabs"); tabs.textContent = "";
+    lvs.forEach(function (lv) {
+      var info = LEVELS[lv] || { name: "Seviye " + lv }, list = m[lv];
+      var read = list.filter(function (s) { return readsOf(s.id) > 0; }).length;
+      var b = el("button", "tab" + (lv === String(raf.lv) ? " on" : "")); b.type = "button";
+      b.setAttribute("role", "tab"); b.setAttribute("aria-selected", lv === String(raf.lv) ? "true" : "false");
+      b.appendChild(el("span", null, info.name));
+      b.appendChild(el("small", null, read + "/" + list.length));
+      b.addEventListener("click", function () { if (raf.lv === lv) return; raf.lv = lv; raf.sayfa = 0; data.rafSeviye = Number(lv); save(); renderShelf(); });
+      tabs.appendChild(b);
     });
+    var info = LEVELS[raf.lv] || { tip: "" }, list = m[raf.lv];
+    var read = list.filter(function (s) { return readsOf(s.id) > 0; }).length;
+    $("tabTip").textContent = info.tip + " · " + list.length + " hikâye, " + read + " tanesi okundu";
+    rafSayfala();
     var cl = $("creditList"); cl.textContent = "";
     bank.stories.forEach(function (s) { var li = el("li"); li.appendChild(creditBlock(s, true)); cl.appendChild(li); });
     var total = bank.stories.length, readAll = bank.stories.filter(function (s) { return readsOf(s.id) > 0; }).length;
@@ -123,6 +137,78 @@
     $("heroLine").textContent = G.KID + ", bugün hangi hikâyeyi okuyacaksın?";
     badge();
   }
+  function kitapKarti(s) {
+    var n = readsOf(s.id), st = data.stories[s.id] || {};
+    var card = el("button", "book" + (n ? " read" : ""));
+    card.type = "button";
+    var cov = el("div", "cover");
+    var img = new Image(); img.alt = ""; img.loading = "lazy"; img.src = "content/" + s.pages[0].img;
+    cov.appendChild(img);
+    if (n) cov.appendChild(el("span", "ribbon", n > 1 ? "✓ " + n + " kez" : "✓ Okundu"));
+    card.appendChild(cov);
+    card.appendChild(el("b", null, s.title));
+    var resume = st.page > 0 && st.page < s.pages.length - 1;
+    card.appendChild(el("small", null, resume ? "Kaldığın yer: " + (st.page + 1) + ". sayfa" : (s.pages.length - 1) + " sayfa"));
+    /* dokunuş: hikâye açılır ve Nova aynı kullanıcı hareketi içinde başlar (tarayıcı sesi ve mikrofonu engellemesin) */
+    card.addEventListener("click", function () { openStory(s, resume ? st.page : 0); novaBaslat(); });
+    return card;
+  }
+  /* Kaç kitap sığar: bir kart çizilip kapak dışı yüksekliği ölçülür; her sütun sayısı için sığan satır hesaplanır,
+     en çok kitap gösteren (eşitse kartı büyük olan) seçilir. Telefon dikeyde en az 1 satır x 2 sütun. */
+  function rafSayfala() {
+    var grid = $("grid"), list = byLevel()[raf.lv] || [], gap = 14;
+    if (!$("shelf").classList.contains("on")) return;
+    grid.textContent = ""; grid.style.gridTemplateColumns = "";
+    var W = grid.clientWidth || 320;
+    var olcu = kitapKarti(list[0]); olcu.style.width = "150px"; olcu.style.visibility = "hidden"; grid.appendChild(olcu);
+    var ek = olcu.offsetHeight - olcu.querySelector(".cover").offsetHeight;
+    grid.textContent = "";
+    var pager = $("pager"), cb = $("creditsBox");
+    var alt = (pager.offsetHeight || 64) + 18 + (cb ? cb.offsetHeight + 16 : 0) + 12;
+    var H = window.innerHeight - grid.getBoundingClientRect().top - window.scrollY * 0 - alt;
+    var best = null;
+    for (var cols = 2; cols <= 10; cols++) {
+      var cw = (W - gap * (cols - 1)) / cols;
+      if (cw < 140 && cols > 2) break;
+      for (var rows = 1; rows <= 6; rows++) {
+        /* kart boyu: sütun genişliği, 230 px ve satıra düşen yükseklikten küçüğü; 120 px'ten küçük kart yok (tek satır hariç) */
+        var kenar = Math.min(cw, 230, Math.floor((H + gap) / rows - gap - ek));
+        if (rows > 1 && kenar < 120) break;
+        var adet = cols * rows;
+        if (!best || adet > best.adet || (adet === best.adet && kenar > best.cw)) best = { cols: cols, rows: rows, adet: adet, cw: Math.max(100, kenar) };
+      }
+    }
+    raf.adet = best.adet;
+    var sayfaSay = Math.max(1, Math.ceil(list.length / raf.adet));
+    raf.sayfa = Math.max(0, Math.min(sayfaSay - 1, raf.sayfa));
+    grid.style.gridTemplateColumns = "repeat(" + best.cols + ", minmax(0, " + Math.floor(best.cw) + "px))";
+    list.slice(raf.sayfa * raf.adet, (raf.sayfa + 1) * raf.adet).forEach(function (s) { grid.appendChild(kitapKarti(s)); });
+    pager.classList.toggle("tek", sayfaSay < 2);
+    $("pgInfo").textContent = sayfaSay > 1 ? (raf.sayfa + 1) + " / " + sayfaSay : "";
+    $("pgPrev").disabled = raf.sayfa === 0;
+    $("pgNext").disabled = raf.sayfa >= sayfaSay - 1;
+  }
+  function rafGit(d) {
+    var list = byLevel()[raf.lv] || [], sayfaSay = Math.ceil(list.length / (raf.adet || 1));
+    var n = raf.sayfa + d;
+    if (n < 0 || n >= sayfaSay) return;
+    raf.sayfa = n; rafSayfala();
+    $("grid").classList.remove("in-l", "in-r"); void $("grid").offsetWidth; $("grid").classList.add(d > 0 ? "in-r" : "in-l");
+  }
+  $("pgPrev").addEventListener("click", function () { rafGit(-1); });
+  $("pgNext").addEventListener("click", function () { rafGit(1); });
+  (function () {
+    var sx = 0, sy = 0, on = false, g = $("grid");
+    g.addEventListener("touchstart", function (e) { if (e.touches.length !== 1) { on = false; return; } on = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    g.addEventListener("touchend", function (e) {
+      if (!on) return; on = false;
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) rafGit(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  })();
+  var rafZaman = 0;
+  addEventListener("resize", function () { clearTimeout(rafZaman); rafZaman = setTimeout(function () { if (bank && !story) rafSayfala(); }, 150); });
+  $("creditsBox").addEventListener("toggle", function () { if (!$("creditsBox").open && bank && !story) rafSayfala(); });
 
   function show(id) {
     ["shelf", "reader"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
@@ -155,6 +241,10 @@
     void page.offsetWidth;
     if (dir) page.classList.add(dir > 0 ? "in-r" : "in-l");
     page.classList.toggle("cover-page", n === 0);
+    /* "ar": resmin en/boy oranı (yoksa kare). Yatay çift sayfa (ar >= 1.3) resmi üste, metni alta alır. */
+    var ar = p.ar > 0 ? p.ar : 1;
+    page.style.setProperty("--ar", String(ar));
+    page.classList.toggle("wide", ar >= 1.3);
     $("pImg").src = "content/" + p.img;
     $("pImg").alt = n === 0 ? story.title : "";
     if (novaAktif() && nv && nv.story === story && n !== nv.idx) sayfaDegisti(n);
@@ -199,7 +289,7 @@
 
   function closeStory() {
     if (novaAktif()) K.bitir("dugme");
-    story = null; nv = null; renderShelf(); show("shelf");
+    story = null; nv = null; show("shelf"); renderShelf();
   }
   $("backBtn").addEventListener("click", function () { if (history.state === "okuyucu") history.back(); else closeStory(); });
   addEventListener("popstate", function () { $("party").hidden = true; if (story) closeStory(); });

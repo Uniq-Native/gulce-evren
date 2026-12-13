@@ -1,5 +1,7 @@
 // Okuma köşesi denetimi: okuma/content/hikayeler.json, sayfa resim/sesleri, atıf ve lisans alanları;
 // Nova ile sesli okumanın hizalaması (okuma/hizala.js) ve sayfa bağlantıları.
+// Kaynaklar: Global Storybooks (id 0001-0342), Book Dash (bdNN), African Storybook (asNN). Lisans yalnız izin listesinden
+// (CC BY 3.0/4.0, CC BY-SA 4.0, CC0, kamu malı); NC/ND yok. Türkçesi olmayan kaynağın çevirisi trMakine + credit.trNote.
 // Kullanım: node scripts/test-okuma.mjs
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -21,11 +23,24 @@ if (!bank.source || !/^https:\/\//.test(bank.source.url || "")) err("hikayeler.j
 if (!Array.isArray(bank.stories) || !bank.stories.length) err("hikayeler.json", "stories boş olamaz");
 
 const ids = new Set();
+// İzinli lisanslar: ad -> resmî bağlantı. NC (ticari olmayan) ve ND (türetilemez) lisanslar alınmaz.
+const IZINLI = {
+  "CC BY 3.0": "https://creativecommons.org/licenses/by/3.0/",
+  "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
+  "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "CC0 1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "Public Domain": "https://creativecommons.org/publicdomain/mark/1.0/",
+};
+const KAYNAK = { gs: /^\d{4}$/, bd: /^bd\d{2}$/, as: /^as\d{2}$/ };
+const kaynakOf = (id) => Object.keys(KAYNAK).find((k) => KAYNAK[k].test(id || ""));
+const say = { gs: 0, bd: 0, as: 0 };
 const fileOk = (p) => existsSync(p) && statSync(p).size > 500;
 let pages = 0, trSayfa = 0, trMakine = 0;
 for (const s of bank.stories || []) {
   const w = "hikaye " + (s.id || "?");
-  if (!/^\d{4}$/.test(s.id || "")) err(w, "id dört haneli olmalı");
+  const kay = kaynakOf(s.id);
+  if (!kay) err(w, "id dört haneli (Global Storybooks), bdNN (Book Dash) ya da asNN (African Storybook) olmalı");
+  else say[kay]++;
   if (ids.has(s.id)) err(w, "id tekrar ediyor"); ids.add(s.id);
   if (!(s.level >= 1 && s.level <= 5)) err(w, "level 1-5 olmalı");
   if (!s.title) err(w, "title gerekli");
@@ -47,25 +62,54 @@ for (const s of bank.stories || []) {
     if (typeof p.img !== "string" || !p.img.startsWith(s.id + "/") || !p.img.endsWith(".webp")) err(pw, "img '" + s.id + "/NN.webp' biçiminde olmalı");
     else if (!fileOk(join(dir, p.img))) err(pw, "img dosyası yok ya da boş: " + p.img);
     if ("audio" in p) err(pw, "kayıtlı ses (audio) artık kullanılmıyor");
+    // "ar": yatay/dikey resmin en/boy oranı (yoksa kare)
+    if (p.ar != null && !(typeof p.ar === "number" && p.ar >= 0.3 && p.ar <= 4)) err(pw, "ar 0.3-4 arası sayı olmalı");
+    // Türkçesi kaynakta olmayan kitaplar (Book Dash, African Storybook): satır sayısı İngilizceyle aynı, makine çevirisi işaretli
+    if (kay === "bd" || kay === "as") {
+      if (p.trMakine !== true) err(pw, "Türkçe kaynak yok: tr yapay zekâ çevirisi, trMakine: true olmalı");
+      if (typeof p.tr === "string" && p.tr.split("\n").length !== p.text.split("\n").length) err(pw, "tr satır sayısı İngilizceyle aynı olmalı");
+      if (typeof p.tr === "string" && /\b(the|and|is|are|you|was|with|said|my)\b/i.test(p.tr)) err(pw, "tr'de İngilizce kelime kalmış görünüyor");
+    }
   });
   // Türkçe sayfa sayısı İngilizceyle eşleşir; kapak Türkçesi başlığın çevirisidir
   if (s.pages.filter((p) => p.tr).length !== s.pages.length) err(w, "her sayfanın Türkçesi olmalı (sayfa sayısı eşleşmesi)");
   const c = s.credit || {};
   for (const k of ["author", "illustrator", "source", "sourceTitle", "license"]) if (!c[k]) err(w, "credit." + k + " boş");
-  for (const k of ["sourceUrl", "storybooksUrl"]) if (!/^https:\/\//.test(c[k] || "")) err(w, "credit." + k + " https bağlantısı olmalı");
+  if (!/^https:\/\//.test(c.sourceUrl || "")) err(w, "credit.sourceUrl https bağlantısı olmalı");
+  if (kay === "gs" && !/^https:\/\/global-asp\.github\.io\/storybooks-english\/stories\/en\/\d{4}\/$/.test(c.storybooksUrl || "")) err(w, "credit.storybooksUrl Global Storybooks sayfası olmalı");
+  if (kay === "bd") {
+    if (c.source !== "Book Dash" || !/^https:\/\/bookdash\.org\/books\/[a-z0-9-]+\/$/.test(c.sourceUrl || "")) err(w, "Book Dash künyesi: source 'Book Dash', sourceUrl bookdash.org kitap sayfası");
+    if (!/^https:\/\/github\.com\/bookdash\/bookdash-books\//.test(c.repoUrl || "")) err(w, "credit.repoUrl Book Dash GitHub klasörü olmalı");
+    if (!/Book Dash.*CC BY 4\.0/.test(c.attribution || "")) err(w, "Book Dash atıf cümlesi (credit.attribution) olmalı");
+  }
+  if (kay === "as" && (c.source !== "African Storybook" || !/^https:\/\/africanstorybook\.org\/reader\.php\?id=\d+$/.test(c.sourceUrl || ""))) err(w, "African Storybook künyesi: sourceUrl reader.php?id=");
+  if ((kay === "bd" || kay === "as") && !c.changes) err(w, "credit.changes: yapılan değişiklik yazılmalı (CC BY)");
   const L = c.licenses || {};
   if (s.pages.some((p) => p.tr && !p.trMakine)) {
     if (!/^https:\/\/global-asp\.github\.io\/storybooks-english\/stories\/tr\/\d{4}\/$/.test(c.trUrl || "")) err(w, "credit.trUrl Global Storybooks Türkçe sayfası olmalı");
     const t = L.textTr || {};
-    if (!/^CC BY \d\.\d$/.test(t.name || "") || !/^https:\/\/creativecommons\.org\/licenses\/by\/\d\.\d\/$/.test(t.url || "")) err(w, "Türkçe metin lisansı (licenses.textTr) CC BY olmalı");
+    if (IZINLI[t.name] !== t.url) err(w, "Türkçe metin lisansı (licenses.textTr) izinli lisans olmalı: " + (t.name || "yok"));
   }
+  if (s.pages.some((p) => p.trMakine) && !/yapay zekâ|makine/i.test(c.trNote || "") && kay !== "gs") err(w, "makine çevirisi künyede belirtilmeli (credit.trNote)");
   if (L.audio || c.narrator) err(w, "kayıtlı ses kullanılmıyor: licenses.audio ve narrator olmamalı");
   for (const k of ["text", "images"]) {
     const x = L[k] || {};
-    if (!/^CC BY \d\.\d$/.test(x.name || "")) err(w, "lisans (" + k + ") CC BY olmalı: " + (x.name || "yok"));
-    if (!/^https:\/\/creativecommons\.org\/licenses\/by\/\d\.\d\/$/.test(x.url || "")) err(w, "lisans bağlantısı (" + k + ") CC BY olmalı: " + (x.url || "yok"));
+    if (!IZINLI[x.name]) err(w, "lisans (" + k + ") izinli değil: " + (x.name || "yok"));
+    else if (IZINLI[x.name] !== x.url) err(w, "lisans bağlantısı (" + k + ") " + x.name + " resmî bağlantısı olmalı: " + (x.url || "yok"));
   }
+  if (!String(c.license || "").split(" / ").every((n) => IZINLI[n])) err(w, "credit.license izinli lisanslardan oluşmalı: " + c.license);
+  if (/\bNC\b|\bND\b|-nc|-nd|NonCommercial|NoDerivs/i.test(JSON.stringify(L) + " " + c.license)) err(w, "NC/ND lisans alınmaz");
 }
+// Ek kaynaklar hikayeler.json "sources" listesinde (ad, adres, lisans)
+const srcAd = new Set((bank.sources || []).map((x) => x.name));
+if (say.bd && !srcAd.has("Book Dash")) err("hikayeler.json", "sources: Book Dash yok");
+if (say.as && !srcAd.has("African Storybook")) err("hikayeler.json", "sources: African Storybook yok");
+for (const x of bank.sources || []) if (!x.name || !/^https:\/\//.test(x.url || "") || !IZINLI[x.license]) err("hikayeler.json sources", (x.name || "?") + ": ad, https adres ve izinli lisans gerekli");
+// Raf 40-55 kitapta kaydırmasız kalır: seviye sekmeleri + sayfalama; boyut bütçesi
+if (bank.stories.length > 60) err("hikayeler.json", "raf 60 kitabı geçmemeli (sayfalama 40-55 için ayarlı)");
+let boyut = 0;
+for (const d of readdirSync(dir, { withFileTypes: true })) if (d.isDirectory()) for (const f of readdirSync(join(dir, d.name))) boyut += statSync(join(dir, d.name, f)).size;
+if (boyut > 45 * 1048576) err("okuma/content", "toplam " + (boyut / 1048576).toFixed(1) + " MB, 45 MB'ı geçmemeli");
 // Klasörde listede olmayan hikâye ve kayıtlı ses (mp3) kalmasın
 for (const d of readdirSync(dir, { withFileTypes: true })) {
   if (d.isDirectory() && !ids.has(d.name)) err("okuma/content/" + d.name, "hikayeler.json'da yok");
@@ -135,6 +179,10 @@ for (const f of ["okuma/index.html", "okuma/app.js", "okuma/hizala.js", "okuma/s
 const html = readFileSync(join(root, "okuma/index.html"), "utf8");
 const sira = ["../shared/gulce.js", "../shared/nova.js", "../konusma/canli.js", "../konusma/talimat.js", "../konusma/oturum.js", "hizala.js", 'src="app.js"'].map((x) => html.indexOf(x));
 if (sira.some((x) => x < 0) || sira.some((x, i) => i && x < sira[i - 1])) err("okuma/index.html", "betik sırası: gulce, nova, canli, talimat, oturum, hizala, app");
+for (const id of ["tabs", "grid", "pager", "pgPrev", "pgNext", "creditsBox"]) if (!html.includes('id="' + id + '"')) err("okuma/index.html", "raf #" + id + " yok (seviye sekmeleri + sayfalama)");
+if (!/function rafSayfala\(/.test(app) || !/window\.innerHeight/.test(app)) err("okuma/app.js", "raf ekrana sığan kadar kitap göstermeli (rafSayfala)");
+if (!/c\.attribution/.test(app) || !/c\.changes/.test(app) || !/c\.trNote/.test(app) || !/c\.designer/.test(app)) err("okuma/app.js", "künye: atıf, değişiklik, Türkçe notu, tasarımcı gösterilmeli");
+if (!/classList\.toggle\("wide"/.test(app)) err("okuma/app.js", "yatay resimli sayfa (ar) düzeni");
 for (const id of ["novaNot", "novaBar", "novaBitir", "novaKalan", "lejant", "partyNot"]) if (!html.includes('id="' + id + '"')) err("okuma/index.html", "#" + id + " yok");
 // Dinle düğmesi, kayıtlı ses ve "Nova ile sesli oku" düğmesi kaldırıldı: Nova hikâye açılınca kendiliğinden gelir
 for (const id of ["novaBtn", "listenBtn", "autoBtn", "audio"]) if (html.includes('id="' + id + '"')) err("okuma/index.html", "#" + id + " kaldırılmalı");
@@ -152,7 +200,8 @@ if (!/K\.girisVar\(\)/.test(app) || !/K\.kalan\(\) === 0/.test(app) || !/navigat
 if (/\b(alert|confirm|prompt)\(/.test(app)) err("okuma/app.js", "uyarı/onay penceresi kullanılmamalı");
 if (!/Nova geliyor…/.test(app)) err("okuma/app.js", "bağlanırken \"Nova geliyor…\" göstergesi olmalı");
 if (!/if \(novaAktif\(\)\) K\.bitir\("dugme"\);/.test(app)) err("okuma/app.js", "hikâyeden çıkınca Nova oturumu kapanmalı");
-if (/"okuma\/content\/\d{4}\//.test(sw)) err("sw.js", "hikâye resim/sesleri SHELL'e eklenmemeli");
+if (/"okuma\/content\/[^"]*\.webp"/.test(sw) || /"okuma\/content\/(\d{4}|bd\d{2}|as\d{2})\//.test(sw)) err("sw.js", "hikâye resimleri SHELL'e eklenmemeli (çalışma anında önbelleğe girer)");
+if (!sw.includes("/\\/okuma\\/content\\/.+\\.webp$/")) err("sw.js", "okuma/content resimleri çalışma anı önbellek kuralında olmalı");
 // sw.js tarayıcıda çalışabilmeli (yorum içindeki "*/" gibi hatalar betiği sessizce bozar)
 try { vm.runInNewContext(sw, { self: { addEventListener() {} }, caches: {}, location: { origin: "x" }, fetch() {}, URL, Response, Request }); }
 catch (e) { err("sw.js", "betik çalışmıyor: " + e.message); }
@@ -160,4 +209,4 @@ catch (e) { err("sw.js", "betik çalışmıyor: " + e.message); }
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
 const byLevel = {};
 for (const s of bank.stories) byLevel[s.level] = (byLevel[s.level] || 0) + 1;
-console.log("Okuma köşesi geçerli (hizalama dahil): " + bank.stories.length + " hikâye (" + Object.keys(byLevel).map((l) => "seviye " + l + ": " + byLevel[l]).join(", ") + "), " + pages + " sayfa (Türkçesi " + trSayfa + ", makine çevirisi " + trMakine + "), " + (bank.skipped || []).length + " atlandı");
+console.log("Okuma köşesi geçerli (hizalama dahil): " + bank.stories.length + " hikâye (Global Storybooks " + say.gs + ", Book Dash " + say.bd + ", African Storybook " + say.as + "; " + Object.keys(byLevel).map((l) => "seviye " + l + ": " + byLevel[l]).join(", ") + "), " + (boyut / 1048576).toFixed(1) + " MB, " + pages + " sayfa (Türkçesi " + trSayfa + ", makine çevirisi " + trMakine + "), " + (bank.skipped || []).length + " atlandı");
