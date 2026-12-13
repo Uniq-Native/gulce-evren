@@ -18,6 +18,7 @@
    Dünya Kâşifi (dunya/): kabuk ve ülke listesi kurulumda iner; harita (dunya/content/harita.json) içerik kuralıyla açılınca,
    bayraklar (dunya/bayrak/) ilk görüldüklerinde önbelleğe girer. Veli kartı dunya/logic.js'i yükler.
    Aile Yarışması (yarisma/): aynı tablet oyunu internetsiz çalışır; iki cihaz odası Firestore REST'e gider (başka köken, önbelleğe girmez).
+   Aile Yarışması müzik soruları Piyano Stüdyosu'nun örneklerini (piyano/ses/) kullanır; onlar da ilk çalınışta önbelleğe girer.
    Nova ile Dersler "Deneyle": PhET simülasyonları (dersler/phet/, her biri 1-5 MB) SHELL'de değil; yalnız katalog
    (dersler/content/deneyler.json) kabukta. Bir sim ilk açılınca önbelleğe girer, sonra internetsiz açılır.
    Şekil Atölyesi (sekil/): bütün dosyaları ve bulmaca içerikleri kurulumda iner, internetsiz oynanır; veli kartı sekil/logic.js'i yükler.
@@ -25,7 +26,7 @@
    Veli kartı duygu/logic.js'i yükler (yalnız haftalık sayılar).
    Piyano Stüdyosu (piyano/): kabuk ve şarkı listesi kurulumda iner; piyano örnekleri (piyano/ses/, ogg, Salamander CC BY 3.0)
    SHELL'de değil, ilk çalınışta önbelleğe girer. İnmemiş örnek yerine ses sentezlenir. Mikrofon sesi hiçbir isteğe girmez. */
-var VERSION = "gulce-v51";
+var VERSION = "gulce-v52";
 var SHELL = [
   "./", "index.html", "modules.json", "content/bilgi.json", "shared/bilgi.js", "manifest.webmanifest", "shared/gulce.js", "shared/mic.js", "shared/ui.css", "shared/bulut.js", "shared/bulut-ayar.js", "shared/guncelle.js", "shared/nova.js",
   "icons/icon-192.png", "icons/icon-512.png",
@@ -47,7 +48,7 @@ var SHELL = [
   "img/yolculuk/ay.webp", "img/yolculuk/venus.webp", "img/yolculuk/merkur.webp", "img/yolculuk/gunes.webp", "img/yolculuk/mars.webp", "img/yolculuk/jupiter.webp", "img/yolculuk/io.webp", "img/yolculuk/europa.webp", "img/yolculuk/ganymede.webp", "img/yolculuk/kallisto.webp", "img/yolculuk/saturn.webp", "img/yolculuk/titan.webp", "img/yolculuk/enceladus.webp", "img/yolculuk/uranus.webp", "img/yolculuk/neptun.webp", "img/yolculuk/triton.webp", "img/yolculuk/pluton.webp", "img/yolculuk/voyager.webp", "img/yolculuk/ulker.webp", "img/yolculuk/orion.webp", "img/yolculuk/samanyolu.webp", "img/yolculuk/andromeda.webp",
   "hikaye/", "hikaye/index.html", "hikaye/app.js", "hikaye/logic.js", "hikaye/depo.js", "hikaye/cizim.js", "hikaye/style.css", "hikaye/content/resimler.json",
   "dunya/", "dunya/index.html", "dunya/app.js", "dunya/logic.js", "dunya/harita.js", "dunya/style.css", "dunya/content/ulkeler.json",
-  "yarisma/", "yarisma/index.html", "yarisma/app.js", "yarisma/logic.js", "yarisma/kanal.js", "yarisma/style.css",
+  "yarisma/", "yarisma/index.html", "yarisma/app.js", "yarisma/logic.js", "yarisma/kanal.js", "yarisma/cizim.js", "yarisma/style.css", "yarisma/content/sorular.json",
   "sekil/", "sekil/index.html", "sekil/app.js", "sekil/logic.js", "sekil/tangram.js", "sekil/pentomino.js", "sekil/simetri.js", "sekil/kup.js", "sekil/style.css",
   "sekil/content/tangram.json", "sekil/content/pentomino.json", "sekil/content/simetri.json",
   "duygu/", "duygu/index.html", "duygu/app.js", "duygu/logic.js", "duygu/style.css", "duygu/content/duygular.json", "img/moduller/duygu.svg",

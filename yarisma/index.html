@@ -18,6 +18,7 @@
 <script src="../shared/gulce.js"></script>
 <script src="../yolculuk/logic.js"></script>
 <script src="logic.js"></script>
+<script src="cizim.js"></script>
 <script src="kanal.js"></script>
 </head>
 <body>
@@ -28,27 +29,50 @@
   <button class="sesBtn" id="sesBtn" type="button" aria-label="Sesi kapat" aria-pressed="true">🔊</button>
 </header>
 
+<!-- GİRİŞ: tek başına ya da aileyle -->
+<section id="giris" class="ekran">
+  <p class="giris-selam">Merhaba <b id="girisAd">Gülce</b>! Nasıl oynayalım?</p>
+  <div class="giris-izgara">
+    <button class="giris-kart tek" id="tekSec" type="button">
+      <span class="giris-ikon" aria-hidden="true">🚀</span>
+      <span class="giris-ad">Tek başıma oyna</span>
+      <span class="giris-alt">Kendi rekorunu kır. Acele yok, süre istersen açılır.</span>
+    </button>
+    <button class="giris-kart aile" id="aileSec" type="button">
+      <span class="giris-ikon" aria-hidden="true">🏆</span>
+      <span class="giris-ad">Ailemle yarış</span>
+      <span class="giris-alt">Annen, baban, deden… Herkes kendi seviyesinde soru alır.</span>
+    </button>
+  </div>
+  <p class="son-oyun muted" id="sonOyun"></p>
+</section>
+
 <!-- KURULUM -->
 <section id="kurulum" class="ekran">
   <div class="kur-izgara">
-    <div class="panel kur-kutu">
+    <div class="panel kur-kutu" id="aileKutu">
       <h2>Kimler yarışıyor?</h2>
       <div id="oyuncular" class="oyuncular"></div>
       <div class="ekle-satir" id="ekleSatir"></div>
     </div>
+    <div class="panel kur-kutu tek-kutu" id="tekKutu" hidden>
+      <div class="tek-kim"><div class="avatar" id="tekAvatar">G</div><b id="tekAd">Gülce</b></div>
+      <button class="anahtar" id="sureliBtn" type="button" role="switch" aria-checked="false"><span class="dugme" aria-hidden="true"></span><span><b>Süreli</b><small id="sureliYazi"></small></span></button>
+      <p class="tek-rekor" id="tekRekor"></p>
+    </div>
     <div class="panel kur-kutu">
       <h2>Konu</h2>
-      <div id="kategoriler" class="cipler" role="group" aria-label="Konu"></div>
-      <h2 class="ara">Herkese kaç soru?</h2>
+      <div id="kategoriler" class="cipler izgara" role="group" aria-label="Konu"></div>
+      <h2 class="ara">Kaç soru?</h2>
       <div id="turlar" class="cipler" role="group" aria-label="Soru sayısı"></div>
-      <p class="adil muted">Herkes kendi seviyesinde soru alır: çocuğa tablo çarpımı, yetişkine iki basamaklı. Hız yarışı yok, doğru cevaba 10 puan.</p>
+      <p class="adil muted" id="adil">Herkes kendi seviyesinde soru alır: çocuğa çocuk sorusu, yetişkine daha zoru. Hız yarışı yok, doğru cevaba 10 puan.</p>
     </div>
   </div>
   <div class="kur-alt">
+    <button class="key" id="modDegis" type="button">Geri</button>
     <button class="key primary buyuk" id="basla" type="button">Aynı tablette başla</button>
     <button class="key davet" id="davetBtn" type="button" hidden>Ailemi davet et <small>annem ya da babam telefonundan katılsın</small></button>
   </div>
-  <p class="son-oyun muted" id="sonOyun"></p>
 </section>
 
 <!-- DAVET (tablet: iki cihaz odası) -->
@@ -92,6 +116,7 @@
     <p class="soru-baslik" id="soruBaslik"></p>
     <div class="soru-govde" id="soruGovde">
       <img class="soru-resim" id="soruResim" alt="" hidden>
+      <div class="soru-cizim" id="soruCizim" hidden></div>
       <p class="soru-metin" id="soruMetin"></p>
       <button class="dinle" id="dinle" type="button" hidden aria-label="Dinle">🔊 Dinle</button>
     </div>
@@ -112,6 +137,12 @@
     <div class="kupa" aria-hidden="true">🏆</div>
     <p class="son-baslik" id="sonBaslik"></p>
     <ol class="podyum" id="podyum"></ol>
+    <div class="tek-ozet" id="tekOzet" hidden>
+      <div class="tek-sayilar" id="tekSayi"></div>
+      <p class="tek-rekor-son" id="tekRekorSon"></p>
+      <p class="tek-yanlis-baslik" id="tekYanlisBaslik">Bir daha bakalım:</p>
+      <ul class="tek-yanlis" id="tekYanlis"></ul>
+    </div>
     <div class="son-alt">
       <button class="key" id="sonCik" type="button">Ana sayfa</button>
       <button class="key primary buyuk" id="tekrar" type="button">Tekrar oyna</button>
