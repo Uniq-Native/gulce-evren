@@ -1,13 +1,18 @@
 /* Aile Yarışması (arayüz). Mantık yarisma/logic.js, iki cihaz kanalı yarisma/kanal.js.
+   - Giriş: "Tek başıma oyna" ya da "Ailemle yarış".
+   - Tek başına: Gülce tek oyuncu (çocuk seviyesi); süre varsayılan kapalı ("Süreli" anahtarı), kendi skoru, oyun sonunda
+     kategori+tur sayısı rekoru ("Yeni rekor!"), doğru/yanlış sayısı ve yanlışların doğrusuyla kısa tekrarı. Kayıt mod "tek".
    - Aynı tablet: 2-4 oyuncu sırayla; her soruda "Sıra X'te" ekranı (tableti uzat), süreli soru, puan tablosu.
    - İki cihaz (tablet): "Ailemi davet et" oda açar (kod gösterilmez) (Gülce hesabıyla girişli tablette ya da ?sahte=1).
      Veli kendi cihazında Veli ekranı → "Aile yarışmasına katıl" (bu sayfa ?katil=1). Her turda ikisi aynı anda kendi
      seviyesindeki soruyu cevaplar; tur ikisi de cevaplayınca ya da süre bitince kapanır, sonuç iki ekranda görünür.
    - Kayıt yalnız oyunu yöneten cihazda: Gulce.store "gulce.yarisma" (veli cihazında .veli ekiyle ayrılır, buluta gitmez).
-   - Ses Web Audio ile üretilir (kayıtlı ses dosyası yok). */
+   - Ses Web Audio ile üretilir. Müzik sorusunun notaları Piyano Stüdyosu'nun Salamander örnekleriyle (../piyano/ses/,
+     CC BY 3.0) çalınır; örnek inmezse sentez çalar.
+   - Soru çizimleri (saat, şekil, örüntü) yarisma/cizim.js ile soru nesnesindeki veriden üretilir (veli cihazında da). */
 (function () {
   "use strict";
-  var G = window.Gulce, B = window.GulceBulut, L = window.GulceYarisma, K = window.GulceYarismaKanal, Y = window.GulceYolculuk;
+  var G = window.Gulce, B = window.GulceBulut, L = window.GulceYarisma, K = window.GulceYarismaKanal, Y = window.GulceYolculuk, C = window.GulceYarismaCizim;
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   var PARAM = new URLSearchParams(location.search);
@@ -54,6 +59,39 @@
     zafer: function () { [523, 523, 659, 784, 659, 784, 1047].forEach(function (f, i) { nota(f, i * 0.13, i === 6 ? 0.7 : 0.2, "triangle", 0.2); }); },
     katildi: function () { [659, 880].forEach(function (f, i) { nota(f, i * 0.12, 0.25, "sine"); }); }
   };
+  /* Piyano örnekleri (Piyano Stüdyosu ile aynı dosyalar): en yakın örnek hızı değiştirilerek çalınır */
+  var PIYANO = [["A3", 57], ["C4", 60], ["Ds4", 63], ["Fs4", 66], ["A4", 69], ["C5", 72], ["Ds5", 75], ["Fs5", 78], ["A5", 81], ["C6", 84]];
+  var piyanoTampon = {};
+  function piyanoYukle(ad) {
+    var c = ctx(); if (!c) return Promise.resolve(null);
+    if (!piyanoTampon[ad]) piyanoTampon[ad] = fetch("../piyano/ses/" + ad + ".ogg").then(function (r) { if (!r.ok) throw new Error("ornek"); return r.arrayBuffer(); })
+      .then(function (b) { return new Promise(function (res, rej) { c.decodeAudioData(b, res, rej); }); }).catch(function () { piyanoTampon[ad] = null; return null; });
+    return piyanoTampon[ad];
+  }
+  function enYakin(m) { var en = PIYANO[0]; PIYANO.forEach(function (p) { if (Math.abs(p[1] - m) < Math.abs(en[1] - m)) en = p; }); return en; }
+  function notaCal(m, bas, tampon, ornekMidi) {
+    var c = ctx(); if (!c) return;
+    if (!tampon) { nota(440 * Math.pow(2, (m - 69) / 12), bas, 0.8, "triangle", 0.22); return; }
+    var src = c.createBufferSource(), g = c.createGain(), t = c.currentTime + bas;
+    src.buffer = tampon; src.playbackRate.value = Math.pow(2, (m - ornekMidi) / 12);
+    g.gain.setValueAtTime(0.9, t); g.gain.setTargetAtTime(0.0001, t + 0.7, 0.12);
+    src.connect(g); g.connect(c.destination); src.start(t); src.stop(t + 1.4);
+  }
+  var calmaZaman = [];
+  /* notalar sırayla çalar; her notada isaret(i) çağrılır (şıkkı parlatmak için) */
+  function sesleriCal(notalar, isaret) {
+    calmaZaman.forEach(clearTimeout); calmaZaman = [];
+    if (!ctx()) return;
+    var ornekler = notalar.map(enYakin);
+    var bekle = new Promise(function (r) { setTimeout(r, 1500); });
+    Promise.race([Promise.all(ornekler.map(function (o) { return piyanoYukle(o[0]); })), bekle.then(function () { return []; })]).then(function (tamponlar) {
+      notalar.forEach(function (m, i) {
+        notaCal(m, 0.05 + i * 0.95, tamponlar[i] || null, ornekler[i][1]);
+        calmaZaman.push(setTimeout(function () { if (isaret) isaret(i); }, 50 + i * 950));
+      });
+      calmaZaman.push(setTimeout(function () { if (isaret) isaret(-1); }, 50 + notalar.length * 950));
+    });
+  }
   function konus(text, lang) {
     if (!("speechSynthesis" in window) || !text) return;
     try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = lang || "en-GB"; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {}
@@ -67,9 +105,11 @@
     getJSON("../yolculuk/content/duraklar.json").catch(function () { return null; }),
     getJSON("../kelime/content/kelimeler.json").catch(function () { return null; }),
     getJSON("../img/kelime/index.json").catch(function () { return null; }),
-    getJSON("../dunya/content/ulkeler.json").catch(function () { return null; })
+    getJSON("../dunya/content/ulkeler.json").catch(function () { return null; }),
+    getJSON("content/sorular.json").catch(function () { return null; }),
+    getJSON("../duygu/content/duygular.json").catch(function () { return null; })
   ]).then(function (r) {
-    havuz = L.havuzKur({ bilgi: r[0], duraklar: r[1], durakAdlari: Y ? Y.DURAKLAR : [], kelimeler: r[2], kelimeGorsel: r[3], ulkeler: r[4] });
+    havuz = L.havuzKur({ bilgi: r[0], duraklar: r[1], durakAdlari: Y ? Y.DURAKLAR : [], kelimeler: r[2], kelimeGorsel: r[3], ulkeler: r[4], sorular: r[5], duygular: r[6] });
     acikKat = L.kategoriler(havuz);
   });
 
@@ -123,7 +163,9 @@
     })();
   }
 
-  /* soru: logic soru nesnesi; ust: {kim, renk, turYazi}; cevapla(secim) → secim -1 süre bitti */
+  var GORSEL_RE = /^(img\/[a-z]+|dunya\/bayrak)\/[a-z0-9-]+\.(webp|png|jpg|svg)$/;
+  function svgKoy(kutu, cizim) { var t = C ? C.svg(cizim) : ""; kutu.innerHTML = t; return !!t; }
+  /* soru: logic soru nesnesi; ust: {kim, renk, turYazi, suresiz}; cevapla(secim) → secim -1 süre bitti */
   var soruAcik = null;
   function soruGoster(soru, ust, cevapla) {
     goster("soru");
@@ -136,20 +178,34 @@
     var m = $("soruMetin"); m.textContent = soru.metin || ""; m.hidden = !soru.metin;
     m.className = "soru-metin" + (soru.tur === "islem" ? " islem" : (soru.metin || "").length > 60 ? " uzun" : "");
     var im = $("soruResim");
-    if (soru.gorsel && /^(img\/[a-z]+|dunya\/bayrak)\/[a-z0-9-]+\.(webp|png|jpg|svg)$/.test(soru.gorsel)) { im.onerror = function () { im.hidden = true; }; im.hidden = false; im.src = "../" + soru.gorsel; }
+    if (soru.gorsel && GORSEL_RE.test(soru.gorsel)) { im.onerror = function () { im.hidden = true; }; im.hidden = false; im.src = "../" + soru.gorsel; }
     else { im.hidden = true; im.removeAttribute("src"); }
-    var d = $("dinle"); d.hidden = !soru.seslendir;
-    d.onclick = function () { if (soru.seslendir) konus(soru.seslendir.text, soru.seslendir.lang); };
+    var cz = $("soruCizim"); cz.hidden = !(soru.cizim && svgKoy(cz, soru.cizim));
+    cz.className = "soru-cizim" + (soru.cizim && soru.cizim.t === "dizi" ? " dizi" : "");
+    var notalar = soru.ses && Array.isArray(soru.ses.notalar) ? soru.ses.notalar.filter(function (m) { return Number.isInteger(m) && m >= 36 && m <= 96; }).slice(0, 6) : [];
+    var d = $("dinle"); d.hidden = !soru.seslendir && !notalar.length;
+    d.textContent = notalar.length ? "🔊 Yeniden dinle" : "🔊 Dinle";
+    var box = $("secenekler");
+    function isaret(i) { Array.prototype.forEach.call(box.children, function (b, j) { b.classList.toggle("caliyor", j === i); }); }
+    d.onclick = function () { if (notalar.length) sesleriCal(notalar, isaret); else if (soru.seslendir) konus(soru.seslendir.text, soru.seslendir.lang); };
     if (soru.seslendir) setTimeout(function () { konus(soru.seslendir.text, soru.seslendir.lang); }, 300);
-    var box = $("secenekler"); box.textContent = ""; box.className = "secenekler" + (soru.secenekler.length === 3 ? " uc" : "");
+    if (notalar.length) setTimeout(function () { sesleriCal(notalar, isaret); }, 500);
+    var n = soru.secenekler.length;
+    var gorselSik = Array.isArray(soru.secenekGorsel) && soru.secenekGorsel.length === n && soru.secenekGorsel.every(function (g) { return GORSEL_RE.test(g); });
+    var cizimSik = !gorselSik && Array.isArray(soru.secenekCizim) && soru.secenekCizim.length === n;
+    box.textContent = ""; box.className = "secenekler" + (n === 3 ? " uc" : "") + (gorselSik || cizimSik ? " resimli" + (n === 4 ? " dort" : "") : "");
     var bitti = false;
     soruAcik = { soru: soru, kilitle: function () { bitti = true; } };
     soru.secenekler.forEach(function (s, i) {
-      var b = el("button", "secenek", s); b.type = "button";
-      b.onclick = function () { if (bitti) return; bitti = true; zamanDurdur(); cevapla(i); };
+      var b = el("button", "secenek", gorselSik || cizimSik ? null : s); b.type = "button";
+      if (gorselSik) { var img = el("img"); img.src = "../" + soru.secenekGorsel[i]; img.alt = (i + 1) + ". seçenek"; b.appendChild(img); b.setAttribute("aria-label", (i + 1) + ". seçenek"); }
+      else if (cizimSik) { svgKoy(b, soru.secenekCizim[i]); b.setAttribute("aria-label", (i + 1) + ". seçenek"); }
+      b.onclick = function () { if (bitti) return; bitti = true; zamanDurdur(); calmaZaman.forEach(clearTimeout); isaret(-1); cevapla(i); };
       box.appendChild(b);
     });
-    zamanBaslat(soru.sureMs, function () { if (bitti) return; bitti = true; cevapla(-1); });
+    $("soruKart").classList.toggle("suresiz", !!ust.suresiz);
+    if (ust.suresiz) { zamanDurdur(); $("sureBar").style.transform = "scaleX(1)"; }
+    else zamanBaslat(soru.sureMs, function () { if (bitti) return; bitti = true; cevapla(-1); });
   }
   /* Seçenekleri boyar, geri bildirimi yazar */
   function soruSonucu(soru, secim, opts) {
@@ -158,10 +214,8 @@
     if (soruAcik) soruAcik.kilitle();
     var dogruMu = secim === soru.dogru;
     Array.prototype.forEach.call($("secenekler").children, function (b, i) {
-      b.disabled = true;
-      if (i === soru.dogru) b.className = "secenek dogru";
-      else if (i === secim) b.className = "secenek yanlis";
-      else b.className = "secenek soluk";
+      b.disabled = true; b.classList.remove("caliyor", "dogru", "yanlis", "soluk");
+      b.classList.add(i === soru.dogru ? "dogru" : i === secim ? "yanlis" : "soluk");
     });
     $("soruKart").classList.add("cevaplandi");
     /* boşluklu cümle açıklamada tam hâliyle yazar: dar ekranda iki kez yazılmasın */
@@ -169,7 +223,7 @@
     var gb = $("geriBaslik");
     gb.textContent = secim < 0 ? "Süre bitti!" : dogruMu ? "Doğru! +" + L.PUAN : "Olmadı";
     gb.className = "geri-baslik " + (dogruMu ? "iyi" : "kotu");
-    $("geriBilgi").textContent = soru.tur === "bosluk" || soru.tur === "resim" || soru.tur === "baskent" || soru.kategori === "kelime" ? soru.aciklama : dogruMu ? "" : soru.aciklama;
+    $("geriBilgi").textContent = soru.tur === "islem" && dogruMu ? "" : soru.aciklama || "";
     $("geriDiger").hidden = !opts.diger; $("geriDiger").textContent = opts.diger || "";
     var dv = $("devam"); dv.hidden = !opts.devam; dv.textContent = opts.devamYazi || "Devam"; dv.onclick = opts.devam || null;
     $("geri").hidden = false;
@@ -180,6 +234,7 @@
   function sonGoster(oyuncular, puan, dogru, tekrar, cik) {
     zamanDurdur();
     goster("son"); konfeti(); SES.zafer();
+    $("son").classList.remove("tek"); $("podyum").hidden = false; $("tekOzet").hidden = true;
     var k = L.kazananlar(puan);
     $("sonBaslik").textContent = k.length > 1 ? "Berabere! Hepiniz harikasınız" : oyuncular[k[0]].ad + " kazandı!";
     var ol = $("podyum"); ol.textContent = "";
@@ -210,7 +265,8 @@
     $("homeLink").href = G.withKid("../");
     var kayit = L.kayitOku(G.store.get(L.ANAHTAR, null));
     var oyuncular = kayit.oyuncular.length >= 2 ? kayit.oyuncular : [{ ad: G.KID, seviye: "cocuk" }, { ad: "Baba", seviye: "yetiskin" }];
-    var ayar = { kategori: "karisik", turSayisi: 5 };
+    var ayar = { kategori: "karisik", turSayisi: 5, mod: "aile", sureli: false };
+    try { ayar.sureli = localStorage.getItem("yarisma.sureli") === "1"; } catch (e) {}
 
     function oyuncuCiz() {
       var box = $("oyuncular"); box.textContent = "";
@@ -241,14 +297,14 @@
       var kb = $("kategoriler"); kb.textContent = "";
       [L.KARISIK].concat(acikKat).forEach(function (k) {
         var b = el("button", "cip"); b.type = "button"; b.setAttribute("aria-pressed", String(ayar.kategori === k.id));
-        b.appendChild(el("b", null, k.ikon)); b.appendChild(document.createTextNode(k.ad));
-        b.onclick = function () { ayar.kategori = k.id; cipCiz(); };
+        b.title = k.ad; b.appendChild(el("b", null, k.ikon)); b.appendChild(el("span", null, k.kisa));
+        b.onclick = function () { ayar.kategori = k.id; cipCiz(); if (ayar.mod === "tek") rekorYaz(); };
         kb.appendChild(b);
       });
       var tb = $("turlar"); tb.textContent = "";
       L.TUR_SECENEK.forEach(function (n) {
         var b = el("button", "cip", n + " soru"); b.type = "button"; b.setAttribute("aria-pressed", String(ayar.turSayisi === n));
-        b.onclick = function () { ayar.turSayisi = n; cipCiz(); };
+        b.onclick = function () { ayar.turSayisi = n; cipCiz(); if (ayar.mod === "tek") rekorYaz(); };
         tb.appendChild(b);
       });
     }
@@ -256,10 +312,33 @@
       var s = L.kayitOku(G.store.get(L.ANAHTAR, null)).sessions, x = s[s.length - 1];
       $("sonOyun").textContent = x ? "Son oyun: " + x.oyuncular.join(", ") + " · " + (x.kazanan === "berabere" ? "berabere" : x.kazanan + " kazandı") : "";
     }
+    function sureliCiz() {
+      var sw = $("sureliBtn"); sw.setAttribute("aria-checked", String(ayar.sureli));
+      $("sureliYazi").textContent = ayar.sureli ? "Açık: her soruya " + (L.SEVIYELER.cocuk.sureMs / 1000) + " saniye" : "Kapalı: acele yok, düşünerek cevapla";
+    }
+    $("sureliBtn").onclick = function () { ayar.sureli = !ayar.sureli; try { localStorage.setItem("yarisma.sureli", ayar.sureli ? "1" : "0"); } catch (e) {} sureliCiz(); };
+    function rekorYaz() {
+      var r = L.kayitOku(G.store.get(L.ANAHTAR, null)).rekorlar[L.rekorAnahtari(ayar.kategori, ayar.turSayisi)];
+      $("tekRekor").textContent = r ? "Bu konuda " + ayar.turSayisi + " soruluk rekorun: " + r.dogru + " doğru" : "Bu konuda " + ayar.turSayisi + " soruluk ilk oyunun: rekor seni bekliyor!";
+    }
+    function giris() {
+      goster("giris"); sonOyunYaz();
+      $("girisAd").textContent = G.KID;
+    }
+    $("tekSec").onclick = function () { ayar.mod = "tek"; kurulum(); };
+    $("aileSec").onclick = function () { ayar.mod = "aile"; kurulum(); };
+    $("modDegis").onclick = giris;
     function kurulum() {
-      goster("kurulum"); oyuncuCiz(); cipCiz(); sonOyunYaz();
+      var tek = ayar.mod === "tek";
+      goster("kurulum"); oyuncuCiz(); cipCiz(); sureliCiz();
+      $("kurulum").classList.toggle("tek", tek);
+      $("aileKutu").hidden = tek; $("tekKutu").hidden = !tek;
+      $("tekAvatar").textContent = G.KID.charAt(0).toLocaleUpperCase("tr-TR"); $("tekAd").textContent = G.KID;
+      $("adil").hidden = tek;
+      $("basla").textContent = tek ? "Başla" : "Aynı tablette başla";
+      if (tek) rekorYaz();
       /* Ailemi davet et: bulut oturumu Gülce profilindeyse (veli cihazında değil) ya da deneme kanalında */
-      $("davetBtn").hidden = !(kanal && (SAHTE || B.profile() === "gulce"));
+      $("davetBtn").hidden = tek || !(kanal && (SAHTE || B.profile() === "gulce"));
     }
     function temizOyuncular() {
       oyuncular.forEach(function (o) { o.ad = L.adTemizle(o.ad) || "Oyuncu"; });
@@ -271,14 +350,65 @@
     $("basla").onclick = function () {
       ctx();
       icerikP.then(function () {
-        oyun = L.oyunKur({ oyuncular: temizOyuncular(), kategori: ayar.kategori, turSayisi: ayar.turSayisi });
+        var tek = ayar.mod === "tek";
+        oyun = L.oyunKur({ oyuncular: tek ? [{ ad: G.KID, seviye: "cocuk" }] : temizOyuncular(), kategori: ayar.kategori, turSayisi: ayar.turSayisi, tek: tek, sureli: ayar.sureli });
         if (!oyun) return;
         kullanilan = {}; rnd = L.rastgele(Date.now());
-        siraGoster();
+        oyun.karisikSira = L.karisikSira(rnd, acikKat);
+        if (oyun.tek) tekSoru(); else siraGoster();
       });
     };
+    /* ---------- tek başına ---------- */
+    function tekSkor(artti) {
+      var k = $("skor"); k.textContent = "";
+      var d = el("div", "oy aktif tek" + (artti ? " puan-artti" : "")); d.style.setProperty("--c", RENK[0]);
+      d.appendChild(avatar(oyun.oyuncular[0].ad, 0)); d.appendChild(el("span", null, oyun.dogru[0] + " doğru"));
+      d.appendChild(el("b", null, String(oyun.puan[0]))); k.appendChild(d);
+    }
+    function tekSoru() {
+      var kat = L.turKategorisi(oyun.kategori, oyun.tur, acikKat, oyun.karisikSira);
+      var soru = L.soruUret(havuz, kat, "cocuk", rnd, kullanilan);
+      if (!soru) { oyunBitti(); return; }
+      tekSkor(false);
+      soruGoster(soru, { kim: oyun.oyuncular[0].ad, renk: RENK[0], turYazi: "Soru " + (oyun.tur + 1) + "/" + oyun.turSayisi, suresiz: !oyun.sureli }, function (secim) {
+        var p = L.oyunCevap(oyun, soru, secim);
+        tekSkor(!!p);
+        soruSonucu(soru, secim, { devam: function () { if (oyun.bitti) oyunBitti(); else tekSoru(); }, devamYazi: oyun.bitti ? "Sonuçlar" : "Sıradaki" });
+      });
+    }
+    function tekBitti() {
+      var d = new Date(), saat = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2), sonuc = null;
+      if (oyun.bitti) {
+        sonuc = L.tekKaydet(G.store.get(L.ANAHTAR, null), oyun, G.today(), saat);
+        G.store.set(L.ANAHTAR, sonuc.kayit);
+      }
+      zamanDurdur(); goster("son");
+      var dogru = oyun.dogru[0], yanlis = oyun.tur - dogru, yeni = sonuc && sonuc.yeniRekor;
+      $("son").classList.add("tek");
+      if (yeni) { konfeti(); SES.zafer(); } else SES.sira();
+      $("sonBaslik").textContent = yeni ? "Yeni rekor!" : dogru === oyun.turSayisi ? "Hepsi doğru!" : "Bitti, aferin!";
+      $("podyum").hidden = true; $("tekOzet").hidden = false;
+      $("tekSayi").textContent = "";
+      [["dogru", dogru, "doğru"], ["yanlis", yanlis, "yanlış"]].forEach(function (x) {
+        var k = el("div", "tek-sayi " + x[0]); k.appendChild(el("b", null, String(x[1]))); k.appendChild(el("span", null, x[2])); $("tekSayi").appendChild(k);
+      });
+      var r = sonuc && sonuc.rekor, katYazi = oyun.kategori === "karisik" ? "Karışık" : katAdi(oyun.kategori);
+      $("tekRekorSon").textContent = !sonuc ? "" : yeni ? katYazi + " · " + oyun.turSayisi + " soru: yeni rekorun " + r.dogru + " doğru" + (sonuc.onceki ? " (önceki " + sonuc.onceki.dogru + ")" : "") + "!"
+        : r ? katYazi + " · " + oyun.turSayisi + " soru rekorun: " + r.dogru + " doğru" : "";
+      var ul = $("tekYanlis"); ul.textContent = "";
+      $("tekYanlisBaslik").hidden = !oyun.yanlislar.length;
+      oyun.yanlislar.forEach(function (y) {
+        var li = el("li");
+        li.appendChild(el("span", "s", [y.baslik, y.metin].filter(Boolean).join(" · ")));
+        var dy = y.dogru ? "Doğrusu: " + y.dogru : "", ek = y.aciklama && y.aciklama !== dy ? y.aciklama : "";
+        li.appendChild(el("span", "c", [dy, ek].filter(Boolean).join(" · ")));
+        ul.appendChild(li);
+      });
+      $("tekrar").hidden = false; $("tekrar").onclick = function () { $("basla").onclick(); };
+      $("sonCik").onclick = function () { location.href = G.withKid("../"); };
+    }
     function siraGoster() {
-      var i = oyun.sira, o = oyun.oyuncular[i], kat = L.turKategorisi(oyun.kategori, oyun.tur, acikKat);
+      var i = oyun.sira, o = oyun.oyuncular[i], kat = L.turKategorisi(oyun.kategori, oyun.tur, acikKat, oyun.karisikSira);
       goster("sira"); SES.sira();
       var av = $("siraAvatar"); av.textContent = o.ad.charAt(0).toLocaleUpperCase("tr-TR"); av.style.setProperty("--c", RENK[i % 4]);
       $("siraBaslik").textContent = "Sıra " + o.ad + "'" + ekKes(o.ad) + "!";
@@ -296,12 +426,13 @@
       };
     }
     function oyunBitti() {
+      if (oyun.tek) { tekBitti(); return; }
       if (oyun.tur > 0 || oyun.bitti) kaydet(oyun.oyuncular, oyun.puan, oyun.kategori, "tablet");
       sonGoster(oyun.oyuncular, oyun.puan, oyun.dogru, function () { $("basla").onclick(); }, function () { location.href = G.withKid("../"); });
     }
 
     /* ---------- iki cihaz (tablet tarafı) ---------- */
-    var ev = null, yoklama = 0, bekleGosterildi = false, oyunKullanilan = {}, oyunRnd = null;
+    var ev = null, yoklama = 0, bekleGosterildi = false, oyunKullanilan = {}, oyunRnd = null, oyunSira = null;
     function yoklamaDurdur() { clearInterval(yoklama); yoklama = 0; }
     $("davetBtn").onclick = function () {
       ctx();
@@ -331,12 +462,12 @@
     }
     $("davetIptal").onclick = function () { yoklamaDurdur(); if (ev) { ev.bitir().then(function () { return ev.sil(); }); ev = null; } kurulum(); };
     $("davetBasla").onclick = function () {
-      yoklamaDurdur(); oyunKullanilan = {}; oyunRnd = L.rastgele(Date.now());
+      yoklamaDurdur(); oyunKullanilan = {}; oyunRnd = L.rastgele(Date.now()); oyunSira = L.karisikSira(oyunRnd, acikKat);
       uzakTur();
       yoklama = setInterval(oyunAdim, 1000);
     };
     function uzakTur() {
-      var oda = ev.oda, kat = L.turKategorisi(oda.kategori, oda.tur + 1, acikKat);
+      var oda = ev.oda, kat = L.turKategorisi(oda.kategori, oda.tur + 1, acikKat, oyunSira);
       var sorular = { tablet: L.soruUret(havuz, kat, oda.oyuncular[0].seviye, oyunRnd, oyunKullanilan), veli: L.soruUret(havuz, kat, oda.oyuncular[1].seviye, oyunRnd, oyunKullanilan) };
       ev.turBaslat(sorular).then(function () {
         var o = ev.oda.oyuncular;
@@ -379,7 +510,7 @@
     }
     addEventListener("pagehide", function () { if (ev && ev.oda && ev.oda.durum !== "bitti") { ev.bitir(); } });
 
-    kurulum();
+    giris();
     icerikP.then(cipCiz);
   }
 

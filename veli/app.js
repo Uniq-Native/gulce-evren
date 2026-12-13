@@ -837,9 +837,21 @@
     if (!YR || !box) return;
     box.textContent = "";
     var o = YR.ozet(d, "Gülce");
-    box.appendChild(ministat([[String(o.oyun), "toplam · oyun"], [String(o.cocukKazandi), "Gülce · kazandı"], [String(o.berabere), "berabere"]]));
-    if (!o.son.length) { box.appendChild(el("p", "empty", "Henüz oyun yok. Gülce tabletinde Aile Yarışması'nı açınca aynı tablette ya da \"Ailemi davet et\" ile buradan \"Oyuna katıl\"la oynanır.")); return; }
+    box.appendChild(ministat([[String(o.oyun), "aile · oyun"], [String(o.cocukKazandi), "Gülce · kazandı"], [String(o.tek.oyun), "tek başına · oyun"]]));
     var KAT = { karisik: "Karışık" }; YR.KATEGORILER.forEach(function (k) { KAT[k.id] = k.kisa; });
+    /* Tek başına oyunlar ayrı: son 5 oyun, doğru sayısı, rekor */
+    if (o.tek.son.length) {
+      box.appendChild(el("p", "muted", "Tek başına: " + o.tek.dogru + "/" + o.tek.toplam + " doğru · " + o.tek.rekorSayisi + " konuda rekor"));
+      var ut = el("ul", "liste");
+      o.tek.son.forEach(function (x) {
+        var li = el("li");
+        li.appendChild(el("span", null, "Tek başına · " + (x.dogru != null ? x.dogru + "/" + x.toplam + " doğru" : x.puan + " puan")));
+        li.appendChild(el("em", null, (KAT[x.kategori] || "") + (x.sureli ? " · süreli" : "") + " · " + tarih(x.date, x.time)));
+        ut.appendChild(li);
+      });
+      box.appendChild(ut);
+    }
+    if (!o.son.length) { if (!o.tek.son.length) box.appendChild(el("p", "empty", "Henüz oyun yok. Gülce tabletinde Aile Yarışması'nı açınca tek başına, aynı tablette ya da \"Ailemi davet et\" ile buradan \"Oyuna katıl\"la oynanır.")); return; }
     var ul = el("ul", "liste");
     o.son.forEach(function (x) {
       var li = el("li");
