@@ -38,10 +38,18 @@
       <div class="muted" id="heroSub">İngilizce resimli hikâyeler. Sen sesli oku, Captain Nova dinlesin.</div>
     </div>
   </div>
-  <div id="levels"></div>
+  <!-- Raf kaydırmasız: seviye sekmeleri + ekrana sığan kadar kitap, fazlası sonraki rafta (‹ › ya da kaydırma) -->
+  <div class="tabs" id="tabs" role="tablist" aria-label="Seviyeler"></div>
+  <p class="tab-tip small" id="tabTip"></p>
+  <div class="shelf" id="grid"></div>
+  <nav class="pager" id="pager">
+    <button class="navbtn" id="pgPrev" type="button" aria-label="Önceki raf">‹</button>
+    <span class="pg-info" id="pgInfo"></span>
+    <button class="navbtn" id="pgNext" type="button" aria-label="Sonraki raf">›</button>
+  </nav>
   <details class="credits panel" id="creditsBox">
     <summary>Hikâyeler ve lisanslar</summary>
-    <p class="muted small">Hikâyeler <a href="https://global-asp.github.io/storybooks-english/" target="_blank" rel="noopener">Global Storybooks</a> sitesinden, aslen <a href="https://africanstorybook.org/" target="_blank" rel="noopener">African Storybook</a> hikâyeleri. Metin ve resimler Creative Commons Atıf (CC BY) lisansıyla paylaşılıyor; resimler WebP biçimine çevrildi, metin değiştirilmedi. Türkçe metinler Global Storybooks'un <a href="https://global-asp.github.io/storybooks-english/stories/tr/" target="_blank" rel="noopener">Türkçe sürümünden</a> (CC BY), çevirmenleri künyede.</p>
+    <p class="muted small">Hikâyeler üç açık kaynaktan: <a href="https://global-asp.github.io/storybooks-english/" target="_blank" rel="noopener">Global Storybooks</a> (aslen <a href="https://africanstorybook.org/" target="_blank" rel="noopener">African Storybook</a>), <a href="https://bookdash.org/" target="_blank" rel="noopener">Book Dash</a> ve doğrudan <a href="https://africanstorybook.org/" target="_blank" rel="noopener">African Storybook</a> sitesi. Metin ve resimler Creative Commons Atıf (CC BY) lisansıyla paylaşılıyor; resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, İngilizce metin değiştirilmedi. Global Storybooks hikâyelerinin Türkçesi onların <a href="https://global-asp.github.io/storybooks-english/stories/tr/" target="_blank" rel="noopener">Türkçe sürümünden</a> (CC BY), çevirmenleri künyede; Book Dash ve African Storybook kitaplarının Türkçesi yapay zekâ çevirisidir (kaynaklarda Türkçe yok).</p>
     <ul id="creditList"></ul>
   </details>
 </section>

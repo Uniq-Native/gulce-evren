@@ -386,6 +386,1551 @@
    }
   },
   {
+   "id": "as01",
+   "level": 1,
+   "title": "My red ball",
+   "pages": [
+    {
+     "text": "My red ball",
+     "img": "as01/01.webp",
+     "tr": "Kırmızı topum",
+     "trMakine": true
+    },
+    {
+     "text": "Ball.",
+     "img": "as01/02.webp",
+     "tr": "Top.",
+     "trMakine": true
+    },
+    {
+     "text": "My ball.",
+     "img": "as01/03.webp",
+     "tr": "Topum.",
+     "trMakine": true
+    },
+    {
+     "text": "My red ball.",
+     "img": "as01/04.webp",
+     "tr": "Kırmızı topum.",
+     "trMakine": true
+    },
+    {
+     "text": "My big red ball.",
+     "img": "as01/05.webp",
+     "tr": "Büyük kırmızı topum.",
+     "trMakine": true
+    },
+    {
+     "text": "I kick.",
+     "img": "as01/06.webp",
+     "tr": "Tekmeliyorum.",
+     "trMakine": true
+    },
+    {
+     "text": "I kick my ball.",
+     "img": "as01/07.webp",
+     "tr": "Topumu tekmeliyorum.",
+     "trMakine": true
+    },
+    {
+     "text": "I kick my red ball.",
+     "img": "as01/08.webp",
+     "tr": "Kırmızı topumu tekmeliyorum.",
+     "trMakine": true
+    },
+    {
+     "text": "I kick my red ball hard!",
+     "img": "as01/09.webp",
+     "tr": "Kırmızı topumu güçlü tekmeliyorum!",
+     "trMakine": true
+    },
+    {
+     "text": "Where?",
+     "img": "as01/10.webp",
+     "tr": "Nerede?",
+     "trMakine": true
+    },
+    {
+     "text": "Where is my ball?",
+     "img": "as01/11.webp",
+     "tr": "Topum nerede?",
+     "trMakine": true
+    },
+    {
+     "text": "Where is my ball now?",
+     "img": "as01/12.webp",
+     "tr": "Topum şimdi nerede?",
+     "trMakine": true
+    },
+    {
+     "text": "Where is my red ball now?",
+     "img": "as01/13.webp",
+     "tr": "Kırmızı topum şimdi nerede?",
+     "trMakine": true
+    },
+    {
+     "text": "It is up.",
+     "img": "as01/14.webp",
+     "tr": "Yukarıda.",
+     "trMakine": true
+    },
+    {
+     "text": "It is high up.",
+     "img": "as01/15.webp",
+     "tr": "Yukarılarda.",
+     "trMakine": true
+    },
+    {
+     "text": "It is high up in the sky.",
+     "img": "as01/16.webp",
+     "tr": "Gökyüzünde yukarılarda.",
+     "trMakine": true
+    },
+    {
+     "text": "It is high up in the sky.\nIt is over the moon. It is gone!",
+     "img": "as01/17.webp",
+     "tr": "Gökyüzünde yukarılarda.\nAyın da üstünde. Gitti!",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Marion Drew",
+    "illustrator": "Marion Drew",
+    "translator": "Khothatso Ranoosi, Marion Drew",
+    "adaptation": null,
+    "source": "African Storybook",
+    "sourceTitle": "My red ball",
+    "sourceUrl": "https://africanstorybook.org/reader.php?id=13308",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "copyright": "Artwork: African Storybook Initiative; Text: Khothatso Ranoosi and Marion Drew 2015",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, resimsiz ya da metinsiz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "originalSource": "http://paleng.weebly.com/.",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; kaynağın Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "as02",
+   "level": 1,
+   "title": "Where is my bat?",
+   "pages": [
+    {
+     "text": "Where is my bat?",
+     "img": "as02/01.webp",
+     "tr": "Sopam nerede?",
+     "trMakine": true
+    },
+    {
+     "text": "I have lost my bat, and I cannot find it.",
+     "img": "as02/02.webp",
+     "ar": 1.49,
+     "tr": "Sopamı kaybettim, bir türlü bulamıyorum.",
+     "trMakine": true
+    },
+    {
+     "text": "I looked behind the door.\nIt was not there.",
+     "img": "as02/03.webp",
+     "ar": 1.52,
+     "tr": "Kapının arkasına baktım.\nOrada değildi.",
+     "trMakine": true
+    },
+    {
+     "text": "I looked for it on the shelf.\nI could not find it there.",
+     "img": "as02/04.webp",
+     "ar": 1.23,
+     "tr": "Rafa baktım.\nOrada bulamadım.",
+     "trMakine": true
+    },
+    {
+     "text": "I looked for it under the bed.\nNot there either.",
+     "img": "as02/05.webp",
+     "ar": 1.5,
+     "tr": "Yatağın altına baktım.\nOrada da yok.",
+     "trMakine": true
+    },
+    {
+     "text": "I searched inside the box.\nThere was no sign of it.",
+     "img": "as02/06.webp",
+     "ar": 1.49,
+     "tr": "Kutunun içinde aradım.\nHiçbir iz yoktu.",
+     "trMakine": true
+    },
+    {
+     "text": "I searched the attic.\nIt was not there.",
+     "img": "as02/07.webp",
+     "ar": 1.51,
+     "tr": "Tavan arasında aradım.\nOrada değildi.",
+     "trMakine": true
+    },
+    {
+     "text": "I looked here, there and everywhere.\nI could not find it anywhere.",
+     "img": "as02/08.webp",
+     "ar": 1.51,
+     "tr": "Şuraya buraya, her yere baktım.\nHiçbir yerde bulamadım.",
+     "trMakine": true
+    },
+    {
+     "text": "Oh, you have it!",
+     "img": "as02/09.webp",
+     "ar": 1.49,
+     "tr": "Aa, sendeymiş!",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Madhav Chavan",
+    "illustrator": "Rijuta Ghate",
+    "translator": null,
+    "adaptation": null,
+    "source": "African Storybook",
+    "sourceTitle": "Where is my bat?",
+    "sourceUrl": "https://africanstorybook.org/reader.php?id=2615",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "copyright": "Pratham Books 2014",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, resimsiz ya da metinsiz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "originalSource": "www.prathambooks.org",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; kaynağın Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "as03",
+   "level": 1,
+   "title": "My little goat",
+   "pages": [
+    {
+     "text": "My little goat",
+     "img": "as03/01.webp",
+     "tr": "Küçük keçim",
+     "trMakine": true
+    },
+    {
+     "text": "Where are you going my little goat?",
+     "img": "as03/02.webp",
+     "tr": "Nereye gidiyorsun küçük keçim?",
+     "trMakine": true
+    },
+    {
+     "text": "I am going to the market to buy a new coat.",
+     "img": "as03/03.webp",
+     "tr": "Yeni bir palto almak için pazara gidiyorum.",
+     "trMakine": true
+    },
+    {
+     "text": "\"A coat for a goat?\" asked the chicken.",
+     "img": "as03/04.webp",
+     "tr": "“Keçiye palto mu?” diye sordu tavuk.",
+     "trMakine": true
+    },
+    {
+     "text": "\"Can a goat have a coat?\" asked the man.",
+     "img": "as03/05.webp",
+     "tr": "“Keçinin paltosu olur mu?” diye sordu adam.",
+     "trMakine": true
+    },
+    {
+     "text": "Everyone will laugh at a goat with a coat!",
+     "img": "as03/06.webp",
+     "tr": "Paltolu bir keçiye herkes güler!",
+     "trMakine": true
+    },
+    {
+     "text": "But my little goat likes her new coat. Goodbye goat!",
+     "img": "as03/07.webp",
+     "tr": "Ama küçük keçim yeni paltosunu seviyor. Hoşça kal keçi!",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Bukheye Mulongo Christopher",
+    "illustrator": "Marleen Visser",
+    "translator": null,
+    "adaptation": null,
+    "source": "African Storybook",
+    "sourceTitle": "My little goat",
+    "sourceUrl": "https://africanstorybook.org/reader.php?id=9885",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "copyright": "Bukheye Mulongo Christopher 2015",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, resimsiz ya da metinsiz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; kaynağın Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "as04",
+   "level": 1,
+   "title": "Namu's bicycle",
+   "pages": [
+    {
+     "text": "Namu's bicycle",
+     "img": "as04/01.webp",
+     "tr": "Namu'nun bisikleti",
+     "trMakine": true
+    },
+    {
+     "text": "Namu and her brother are ready for school.",
+     "img": "as04/02.webp",
+     "tr": "Namu ve kardeşi okula hazır.",
+     "trMakine": true
+    },
+    {
+     "text": "Namu carries her brother on her bicycle.",
+     "img": "as04/03.webp",
+     "tr": "Namu kardeşini bisikletiyle taşıyor.",
+     "trMakine": true
+    },
+    {
+     "text": "Their friends cheer for them as they ride into school.",
+     "img": "as04/04.webp",
+     "tr": "Okula girerken arkadaşları onlara tezahürat yapıyor.",
+     "trMakine": true
+    },
+    {
+     "text": "While they are in the classroom, a monkey arrives outside.\nThe monkey rides away on Namu's bicycle!",
+     "img": "as04/05.webp",
+     "tr": "Onlar sınıftayken dışarıya bir maymun geliyor.\nMaymun Namu'nun bisikletine binip gidiyor!",
+     "trMakine": true
+    },
+    {
+     "text": "The children chase the monkey.",
+     "img": "as04/06.webp",
+     "tr": "Çocuklar maymunu kovalıyor.",
+     "trMakine": true
+    },
+    {
+     "text": "The monkey leaves the bicycle under a tree.",
+     "img": "as04/07.webp",
+     "tr": "Maymun bisikleti bir ağacın altına bırakıyor.",
+     "trMakine": true
+    },
+    {
+     "text": "The monkey swims to an island in the middle of the lake.\nHe climbs high into a tree.",
+     "img": "as04/08.webp",
+     "tr": "Maymun gölün ortasındaki bir adaya yüzüyor.\nBir ağacın tepesine tırmanıyor.",
+     "trMakine": true
+    },
+    {
+     "text": "The monkey waves goodbye! The children wave back.\nNamu has her bicycle again.",
+     "img": "as04/09.webp",
+     "tr": "Maymun el sallayıp hoşça kal diyor! Çocuklar da ona el sallıyor.\nNamu'nun bisikleti yine kendisinde.",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Munanga ASb teachers",
+    "illustrator": "Salim Kasamba",
+    "translator": "Munanga ASb teachers",
+    "adaptation": null,
+    "source": "African Storybook",
+    "sourceTitle": "Namu's bicycle",
+    "sourceUrl": "https://africanstorybook.org/reader.php?id=13922",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "copyright": "African Storybook Initiative 2015",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, resimsiz ya da metinsiz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; kaynağın Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "as05",
+   "level": 1,
+   "title": "Our day at the zoo",
+   "pages": [
+    {
+     "text": "Our day at the zoo",
+     "img": "as05/01.webp",
+     "tr": "Hayvanat bahçesinde bir gün",
+     "trMakine": true
+    },
+    {
+     "text": "Today we are going to the zoo.",
+     "img": "as05/02.webp",
+     "tr": "Bugün hayvanat bahçesine gidiyoruz.",
+     "trMakine": true
+    },
+    {
+     "text": "We are going in dad's car.",
+     "img": "as05/03.webp",
+     "tr": "Babamın arabasıyla gidiyoruz.",
+     "trMakine": true
+    },
+    {
+     "text": "We are going to see animals at the zoo.",
+     "img": "as05/04.webp",
+     "tr": "Hayvanat bahçesinde hayvanları göreceğiz.",
+     "trMakine": true
+    },
+    {
+     "text": "Look! An elephant.\nLook! A lion.",
+     "img": "as05/05.webp",
+     "tr": "Bak! Bir fil.\nBak! Bir aslan.",
+     "trMakine": true
+    },
+    {
+     "text": "Look! Pink birds.",
+     "img": "as05/06.webp",
+     "tr": "Bak! Pembe kuşlar.",
+     "trMakine": true
+    },
+    {
+     "text": "Look! Ice cream.\nLook! Sweets.",
+     "img": "as05/07.webp",
+     "tr": "Bak! Dondurma.\nBak! Şekerler.",
+     "trMakine": true
+    },
+    {
+     "text": "Look! A clown with balloons.",
+     "img": "as05/08.webp",
+     "tr": "Bak! Balonlu bir palyaço.",
+     "trMakine": true
+    },
+    {
+     "text": "Dad buys us nice things.",
+     "img": "as05/09.webp",
+     "tr": "Babam bize güzel şeyler alıyor.",
+     "trMakine": true
+    },
+    {
+     "text": "We are ready to go home.",
+     "img": "as05/10.webp",
+     "tr": "Eve gitmeye hazırız.",
+     "trMakine": true
+    },
+    {
+     "text": "We saw many animals today.",
+     "img": "as05/11.webp",
+     "tr": "Bugün bir sürü hayvan gördük.",
+     "trMakine": true
+    },
+    {
+     "text": "We are happy and tired.",
+     "img": "as05/12.webp",
+     "tr": "Mutluyuz ve yorgunuz.",
+     "trMakine": true
+    },
+    {
+     "text": "I wish every day was like today!",
+     "img": "as05/13.webp",
+     "tr": "Keşke her gün bugün gibi olsa!",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Zimbili Dlamini, Hlengiwe Zondi",
+    "illustrator": "Melany Pietersen",
+    "translator": null,
+    "adaptation": "African Storybook",
+    "source": "African Storybook",
+    "sourceTitle": "Our day at the zoo",
+    "sourceUrl": "https://africanstorybook.org/reader.php?id=14186",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "copyright": "African Storybook Initiative and Molteno Institute 2015",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, resimsiz ya da metinsiz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; kaynağın Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "as06",
+   "level": 1,
+   "title": "Porridge",
+   "pages": [
+    {
+     "text": "Porridge",
+     "img": "as06/01.webp",
+     "tr": "Lapa",
+     "trMakine": true
+    },
+    {
+     "text": "Zama is getting ready for school.",
+     "img": "as06/02.webp",
+     "tr": "Zama okula hazırlanıyor.",
+     "trMakine": true
+    },
+    {
+     "text": "Dad is cooking porridge for breakfast.",
+     "img": "as06/03.webp",
+     "tr": "Babası kahvaltı için lapa pişiriyor.",
+     "trMakine": true
+    },
+    {
+     "text": "\"Mom makes the best porridge!\" says Zama.",
+     "img": "as06/04.webp",
+     "tr": "“En güzel lapayı annem yapar!” diyor Zama.",
+     "trMakine": true
+    },
+    {
+     "text": "Porridge gives Zama energy for school.",
+     "img": "as06/05.webp",
+     "tr": "Lapa Zama'ya okul için enerji veriyor.",
+     "trMakine": true
+    },
+    {
+     "text": "The porridge is ready.",
+     "img": "as06/06.webp",
+     "tr": "Lapa hazır.",
+     "trMakine": true
+    },
+    {
+     "text": "Dad pours the milk, with love.",
+     "img": "as06/07.webp",
+     "tr": "Babası sütü sevgiyle döküyor.",
+     "trMakine": true
+    },
+    {
+     "text": "\"Dad, I think this porridge needs more sugar,\" says Zama.",
+     "img": "as06/08.webp",
+     "tr": "“Baba, bence bu lapaya biraz daha şeker lazım,” diyor Zama.",
+     "trMakine": true
+    },
+    {
+     "text": "\"Mom's porridge tastes much better than Dad's porridge,\" thinks Zama.",
+     "img": "as06/09.webp",
+     "tr": "“Annemin lapası babamınkinden çok daha lezzetli,” diye düşünüyor Zama.",
+     "trMakine": true
+    },
+    {
+     "text": "\"Dad, please can I have more sugar?\" asks Zama.",
+     "img": "as06/10.webp",
+     "tr": "“Baba, biraz daha şeker alabilir miyim lütfen?” diye soruyor Zama.",
+     "trMakine": true
+    },
+    {
+     "text": "Dad gives Zama more sugar.",
+     "img": "as06/11.webp",
+     "tr": "Babası Zama'ya biraz daha şeker veriyor.",
+     "trMakine": true
+    },
+    {
+     "text": "\"Wu! Dad! You put salt on my porridge!\"",
+     "img": "as06/12.webp",
+     "tr": "“Iyy! Baba! Lapama tuz koymuşsun!”",
+     "trMakine": true
+    },
+    {
+     "text": "\"Dad, when will Mom be home?\" asks Zama.",
+     "img": "as06/13.webp",
+     "tr": "“Baba, annem ne zaman eve gelecek?” diye soruyor Zama.",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Zimbili Dlamini, Hlengiwe Zondi",
+    "illustrator": "Catherine Groenewald",
+    "translator": "Hlengiwe Zondi, Zimbili Dlamini",
+    "adaptation": null,
+    "source": "African Storybook",
+    "sourceTitle": "Porridge",
+    "sourceUrl": "https://africanstorybook.org/reader.php?id=13263",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "copyright": "African Storybook Initiative and Molteno Institute 2014",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, resimsiz ya da metinsiz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; kaynağın Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "as07",
+   "level": 1,
+   "title": "I Dabble, waddle, wiggle, quack",
+   "pages": [
+    {
+     "text": "I Dabble, waddle, wiggle, quack",
+     "img": "as07/01.webp",
+     "tr": "Su içinde oynarım, paytak yürürüm, kıpır kıpır sallanırım, vak derim",
+     "trMakine": true
+    },
+    {
+     "text": "I am a duck.\nI hatched from an egg.",
+     "img": "as07/02.webp",
+     "tr": "Ben bir ördeğim.\nYumurtadan çıktım.",
+     "trMakine": true
+    },
+    {
+     "text": "I spend a lot of time around water.",
+     "img": "as07/03.webp",
+     "tr": "Zamanımın çoğunu suyun yanında geçiririm.",
+     "trMakine": true
+    },
+    {
+     "text": "I dabble in the ponds.\nI love getting wet.",
+     "img": "as07/04.webp",
+     "tr": "Göletlerde suyla oynarım.\nIslanmaya bayılırım.",
+     "trMakine": true
+    },
+    {
+     "text": "I waddle with my webbed feet.",
+     "img": "as07/05.webp",
+     "tr": "Perdeli ayaklarımla paytak paytak yürürüm.",
+     "trMakine": true
+    },
+    {
+     "text": "I wiggle with my tail.",
+     "img": "as07/06.webp",
+     "tr": "Kuyruğumu kıpır kıpır sallarım.",
+     "trMakine": true
+    },
+    {
+     "text": "My mouth is called a bill.\nI quack and drink with it.",
+     "img": "as07/07.webp",
+     "tr": "Ağzımın adı gaga.\nOnunla vaklarım ve su içerim.",
+     "trMakine": true
+    },
+    {
+     "text": "I play in the grass.\nI play around in ponds.",
+     "img": "as07/08.webp",
+     "tr": "Çimenlerde oynarım.\nGöletlerde eğlenirim.",
+     "trMakine": true
+    },
+    {
+     "text": "Do you think I sleep in a nest?",
+     "img": "as07/09.webp",
+     "tr": "Sence bir yuvada mı uyuyorum?",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Mimi Werna",
+    "illustrator": "Pixabay Website",
+    "translator": null,
+    "adaptation": null,
+    "source": "African Storybook",
+    "sourceTitle": "I Dabble, waddle, wiggle, quack",
+    "sourceUrl": "https://africanstorybook.org/reader.php?id=35433",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "copyright": "African Storybook Initiative 2020",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, resimsiz ya da metinsiz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; kaynağın Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "as09",
+   "level": 1,
+   "title": "Dennis's dog",
+   "pages": [
+    {
+     "text": "Dennis's dog",
+     "img": "as09/01.webp",
+     "tr": "Dennis'in köpeği",
+     "trMakine": true
+    },
+    {
+     "text": "My friend Dennis from next door called me.\n\"Come and see my new dog,\" said Dennis.",
+     "img": "as09/02.webp",
+     "tr": "Yan komşumuz, arkadaşım Dennis beni çağırdı.\n“Gel de yeni köpeğimi gör,” dedi Dennis.",
+     "trMakine": true
+    },
+    {
+     "text": "The dog had black spots and a big head.\nIt frightened me!\nI felt worried that it would bite me.",
+     "img": "as09/03.webp",
+     "tr": "Köpeğin siyah benekleri ve kocaman bir kafası vardı.\nBeni korkuttu!\nBeni ısırır diye endişelendim.",
+     "trMakine": true
+    },
+    {
+     "text": "We took the new dog for a walk, Dennis and me.",
+     "img": "as09/04.webp",
+     "tr": "Yeni köpeği yürüyüşe çıkardık, Dennis ve ben.",
+     "trMakine": true
+    },
+    {
+     "text": "The dog wagged its tail.",
+     "img": "as09/05.webp",
+     "tr": "Köpek kuyruğunu salladı.",
+     "trMakine": true
+    },
+    {
+     "text": "It barked!",
+     "img": "as09/06.webp",
+     "tr": "Havladı!",
+     "trMakine": true
+    },
+    {
+     "text": "Then it peed on me!\nOn my boot!\nYuuuk!",
+     "img": "as09/07.webp",
+     "tr": "Sonra da üstüme çiş yaptı!\nÇizmeme!\nIyyy!",
+     "trMakine": true
+    },
+    {
+     "text": "Dennis took a tissue and wiped off the pee.",
+     "img": "as09/08.webp",
+     "tr": "Dennis bir mendil aldı ve çişi sildi.",
+     "trMakine": true
+    },
+    {
+     "text": "I felt that Dennis was a good friend to me.",
+     "img": "as09/09.webp",
+     "tr": "Dennis'in bana iyi bir arkadaş olduğunu hissettim.",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Merdi K",
+    "illustrator": "Merdi K",
+    "translator": null,
+    "adaptation": null,
+    "source": "African Storybook",
+    "sourceTitle": "Dennis's dog",
+    "sourceUrl": "https://africanstorybook.org/reader.php?id=33721",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "copyright": "African Storybook Initiative 2019",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, resimsiz ya da metinsiz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; kaynağın Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "as10",
+   "level": 1,
+   "title": "Lola climbs up",
+   "pages": [
+    {
+     "text": "Lola climbs up",
+     "img": "as10/01.webp",
+     "tr": "Lola tırmanıyor",
+     "trMakine": true
+    },
+    {
+     "text": "Lola and her family had a party.",
+     "img": "as10/02.webp",
+     "tr": "Lola ve ailesi bir parti verdi.",
+     "trMakine": true
+    },
+    {
+     "text": "Lola chatted with everyone.",
+     "img": "as10/03.webp",
+     "tr": "Lola herkesle sohbet etti.",
+     "trMakine": true
+    },
+    {
+     "text": "Lola and Shola were chatting.",
+     "img": "as10/04.webp",
+     "tr": "Lola ve Shola sohbet ediyordu.",
+     "trMakine": true
+    },
+    {
+     "text": "\"Look, I am climbing up,\" said Lola.",
+     "img": "as10/05.webp",
+     "tr": "“Bak, yukarı tırmanıyorum,” dedi Lola.",
+     "trMakine": true
+    },
+    {
+     "text": "Lola climbed up the tree.\nShe could not climb down!",
+     "img": "as10/06.webp",
+     "tr": "Lola ağaca tırmandı.\nAşağı inemedi!",
+     "trMakine": true
+    },
+    {
+     "text": "Lola began to cry.\nShola went to get help.",
+     "img": "as10/07.webp",
+     "tr": "Lola ağlamaya başladı.\nShola yardım çağırmaya gitti.",
+     "trMakine": true
+    },
+    {
+     "text": "Everyone came to help.\nThey took Lola home.\nShe cried and cried!",
+     "img": "as10/08.webp",
+     "tr": "Herkes yardıma geldi.\nLola'yı eve götürdüler.\nLola ağladı da ağladı!",
+     "trMakine": true
+    },
+    {
+     "text": "Lola felt better.\nEveryone went back to the party.",
+     "img": "as10/09.webp",
+     "tr": "Lola kendini daha iyi hissetti.\nHerkes partiye geri döndü.",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Daniel Ajibola and Ifeoluwa Oladipo",
+    "illustrator": "Brian Wambi",
+    "translator": null,
+    "adaptation": null,
+    "source": "African Storybook",
+    "sourceTitle": "Lola climbs up",
+    "sourceUrl": "https://africanstorybook.org/reader.php?id=34266",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "copyright": "African Storybook Initiative 2020",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, resimsiz ya da metinsiz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; kaynağın Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "as11",
+   "level": 1,
+   "title": "Where is Lulu?",
+   "pages": [
+    {
+     "text": "Where is Lulu?",
+     "img": "as11/01.webp",
+     "tr": "Lulu nerede?",
+     "trMakine": true
+    },
+    {
+     "text": "\"Oh, no!\"",
+     "img": "as11/02.webp",
+     "tr": "“Eyvah!”",
+     "trMakine": true
+    },
+    {
+     "text": "\"Lulu, it is time to go,\" calls Ma.",
+     "img": "as11/03.webp",
+     "tr": "“Lulu, gitme zamanı,” diye sesleniyor annesi.",
+     "trMakine": true
+    },
+    {
+     "text": "Where is Lulu?\nIs she under the sofa?",
+     "img": "as11/04.webp",
+     "tr": "Lulu nerede?\nKanepenin altında mı?",
+     "trMakine": true
+    },
+    {
+     "text": "Is she behind the curtain?",
+     "img": "as11/05.webp",
+     "tr": "Perdenin arkasında mı?",
+     "trMakine": true
+    },
+    {
+     "text": "Where is Lulu?\nIs she next to the stove?",
+     "img": "as11/06.webp",
+     "tr": "Lulu nerede?\nOcağın yanında mı?",
+     "trMakine": true
+    },
+    {
+     "text": "Is she in the cupboard?",
+     "img": "as11/07.webp",
+     "tr": "Dolabın içinde mi?",
+     "trMakine": true
+    },
+    {
+     "text": "\"Lulu, it is time to go! Where are you?\" calls Ma.",
+     "img": "as11/08.webp",
+     "tr": "“Lulu, gitme zamanı! Neredesin?” diye sesleniyor annesi.",
+     "trMakine": true
+    },
+    {
+     "text": "\"There you are!\" says Ma.\n\"I do not want to gooo!\"",
+     "img": "as11/09.webp",
+     "tr": "“İşte buradasın!” diyor annesi.\n“Gitmek istemiyorum!”",
+     "trMakine": true
+    },
+    {
+     "text": "\"We have to go,\" says Ma.\n\"But I really like this one!\"",
+     "img": "as11/10.webp",
+     "tr": "“Gitmemiz gerek,” diyor annesi.\n“Ama bunu çok seviyorum!”",
+     "trMakine": true
+    },
+    {
+     "text": "\"I really like this one!\"",
+     "img": "as11/11.webp",
+     "tr": "“Bunu çok seviyorum!”",
+     "trMakine": true
+    },
+    {
+     "text": "\"And this one!\"",
+     "img": "as11/12.webp",
+     "tr": "“Bunu da!”",
+     "trMakine": true
+    },
+    {
+     "text": "\"And this one!\"\n\"And that one!\"",
+     "img": "as11/13.webp",
+     "tr": "“Bunu da!”\n“Şunu da!”",
+     "trMakine": true
+    },
+    {
+     "text": "\"See, you return books and borrow more,\" says Ma.\n\"YAY!\"",
+     "img": "as11/14.webp",
+     "tr": "“Bak, kitapları geri verip yenilerini ödünç alıyorsun,” diyor annesi.\n“YAŞASIN!”",
+     "trMakine": true
+    },
+    {
+     "text": "Where is Lulu now?",
+     "img": "as11/15.webp",
+     "tr": "Lulu şimdi nerede?",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Mohale Mashigo",
+    "illustrator": "Clyde Beech, Nkosingiphile Mazibuko",
+    "translator": null,
+    "adaptation": null,
+    "source": "African Storybook",
+    "sourceTitle": "Where is Lulu?",
+    "sourceUrl": "https://africanstorybook.org/reader.php?id=31988",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "copyright": "Mohale Mashigo, Clyde Beech, Nkosingiphile Mazibuko and Book Dash",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, resimsiz ya da metinsiz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "originalSource": "https://bookdash.org",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; kaynağın Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd01",
+   "level": 1,
+   "title": "A House for Mouse",
+   "pages": [
+    {
+     "text": "A House for Mouse",
+     "img": "bd01/01.webp",
+     "tr": "Fareye Bir Ev",
+     "trMakine": true
+    },
+    {
+     "text": "Mouse was looking for a new house.",
+     "img": "bd01/02.webp",
+     "tr": "Fare yeni bir ev arıyordu.",
+     "trMakine": true
+    },
+    {
+     "text": "This looks like a nice house.",
+     "img": "bd01/03.webp",
+     "tr": "Burası güzel bir eve benziyor.",
+     "trMakine": true
+    },
+    {
+     "text": "“You can come and sleep with me,” said Puppy.\n“Thank you,” said Mouse.",
+     "img": "bd01/04.webp",
+     "tr": "“Gel, benimle uyuyabilirsin,” dedi Köpek Yavrusu.\n“Teşekkür ederim,” dedi Fare.",
+     "trMakine": true
+    },
+    {
+     "text": "That night, Mouse’s dreams were bouncy and muddy.",
+     "img": "bd01/05.webp",
+     "tr": "O gece Fare'nin rüyaları zıp zıp ve çamurluydu.",
+     "trMakine": true
+    },
+    {
+     "text": "“You can come and sleep with me,” said Parrot.\n“Thank you,” said Mouse.",
+     "img": "bd01/06.webp",
+     "tr": "“Gel, benimle uyuyabilirsin,” dedi Papağan.\n“Teşekkür ederim,” dedi Fare.",
+     "trMakine": true
+    },
+    {
+     "text": "That night, Mouse’s dreams were noisy and wild.",
+     "img": "bd01/07.webp",
+     "tr": "O gece Fare'nin rüyaları gürültülü ve çılgındı.",
+     "trMakine": true
+    },
+    {
+     "text": "“You can come and sleep with me,” said Fish.\n“Thank you,” said Mouse.",
+     "img": "bd01/08.webp",
+     "tr": "“Gel, benimle uyuyabilirsin,” dedi Balık.\n“Teşekkür ederim,” dedi Fare.",
+     "trMakine": true
+    },
+    {
+     "text": "That night, Mouse’s dreams were cold and wet.",
+     "img": "bd01/09.webp",
+     "tr": "O gece Fare'nin rüyaları soğuk ve ıslaktı.",
+     "trMakine": true
+    },
+    {
+     "text": "Mouse needed somewhere warm and dry.",
+     "img": "bd01/10.webp",
+     "tr": "Fare'nin sıcak ve kuru bir yere ihtiyacı vardı.",
+     "trMakine": true
+    },
+    {
+     "text": "Mouse found a bookshelf nearby.",
+     "img": "bd01/11.webp",
+     "tr": "Fare yakında bir kitaplık buldu.",
+     "trMakine": true
+    },
+    {
+     "text": "That night, Mouse had warm and cosy dreams.",
+     "img": "bd01/12.webp",
+     "tr": "O gece Fare sıcacık, mis gibi rüyalar gördü.",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Michele Fry",
+    "illustrator": "Amy Richards (Uzzell)",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "A house for Mouse",
+    "sourceUrl": "https://bookdash.org/books/a-house-for-mouse/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/a-house-for-mouse/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Jennifer Jacobs",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd02",
+   "level": 1,
+   "title": "Come back, cat!",
+   "pages": [
+    {
+     "text": "Come back, cat!",
+     "img": "bd02/01.webp",
+     "tr": "Geri gel, kedi!",
+     "trMakine": true
+    },
+    {
+     "text": "Come back, cat! Play with me.",
+     "img": "bd02/02.webp",
+     "ar": 2.0,
+     "tr": "Geri gel, kedi! Benimle oyna.",
+     "trMakine": true
+    },
+    {
+     "text": "Sit in your basket. Stay right here!",
+     "img": "bd02/03.webp",
+     "ar": 2.0,
+     "tr": "Sepetine otur. Tam burada kal!",
+     "trMakine": true
+    },
+    {
+     "text": "Come back, cat! That’s way too high.",
+     "img": "bd02/04.webp",
+     "ar": 2.0,
+     "tr": "Geri gel, kedi! Orası çok yüksek.",
+     "trMakine": true
+    },
+    {
+     "text": "Come back, cat! Don’t go outside.",
+     "img": "bd02/05.webp",
+     "ar": 2.0,
+     "tr": "Geri gel, kedi! Dışarı çıkma.",
+     "trMakine": true
+    },
+    {
+     "text": "Come back, cat! That’s not yours.",
+     "img": "bd02/06.webp",
+     "ar": 2.0,
+     "tr": "Geri gel, kedi! O senin değil.",
+     "trMakine": true
+    },
+    {
+     "text": "Come back, cat! What have you got?",
+     "img": "bd02/07.webp",
+     "ar": 2.0,
+     "tr": "Geri gel, kedi! Ağzındaki ne?",
+     "trMakine": true
+    },
+    {
+     "text": "Come back, cat.\nThat’s not your friend!",
+     "img": "bd02/08.webp",
+     "ar": 2.0,
+     "tr": "Geri gel, kedi.\nO senin arkadaşın değil!",
+     "trMakine": true
+    },
+    {
+     "text": "Hello, cat! Are you back?",
+     "img": "bd02/09.webp",
+     "ar": 2.0,
+     "tr": "Merhaba, kedi! Geri mi geldin?",
+     "trMakine": true
+    },
+    {
+     "text": "Stay in your basket. It’s nap time now.",
+     "img": "bd02/10.webp",
+     "ar": 2.0,
+     "tr": "Sepetinde kal. Şimdi uyku zamanı.",
+     "trMakine": true
+    },
+    {
+     "text": "Cat?",
+     "img": "bd02/11.webp",
+     "ar": 2.0,
+     "tr": "Kedi?",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Nicola Rijsdijk",
+    "illustrator": "Karen Lilje",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "Come back, cat!",
+    "sourceUrl": "https://bookdash.org/books/come-back-cat/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/come-back-cat/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Sam Scarborough",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd03",
+   "level": 1,
+   "title": "How about you?",
+   "pages": [
+    {
+     "text": "How about you?",
+     "img": "bd03/01.webp",
+     "tr": "Ya sen?",
+     "trMakine": true
+    },
+    {
+     "text": "Who are you?",
+     "img": "bd03/02.webp",
+     "ar": 2.0,
+     "tr": "Sen kimsin?",
+     "trMakine": true
+    },
+    {
+     "text": "Is that goo?\nEeuw!\nI want some too.",
+     "img": "bd03/03.webp",
+     "ar": 2.0,
+     "tr": "O yapış yapış şey ne?\nIyy!\nBen de istiyorum.",
+     "trMakine": true
+    },
+    {
+     "text": "We are two.\nHow old are you?\nSix hundred and thirty two?",
+     "img": "bd03/04.webp",
+     "ar": 2.0,
+     "tr": "Biz iki kişiyiz.\nSen kaç yaşındasın?\nAltı yüz otuz iki mi?",
+     "trMakine": true
+    },
+    {
+     "text": "I like blue. Do you too?\nI choose two shoes.\nWhich do you choose?",
+     "img": "bd03/05.webp",
+     "ar": 2.0,
+     "tr": "Maviyi severim. Sen de sever misin?\nİki ayakkabı seçiyorum.\nSen hangisini seçersin?",
+     "trMakine": true
+    },
+    {
+     "text": "Horseshoes!?",
+     "img": "bd03/06.webp",
+     "ar": 2.0,
+     "tr": "At nalı mı!?",
+     "trMakine": true
+    },
+    {
+     "text": "I make toys with boys.",
+     "img": "bd03/07.webp",
+     "ar": 2.0,
+     "tr": "Çocuklarla oyuncak yaparım.",
+     "trMakine": true
+    },
+    {
+     "text": "We make lots of noise.\nWhaaa!\neurgghhh...aargh!",
+     "img": "bd03/08.webp",
+     "ar": 2.0,
+     "tr": "Çok gürültü yaparız.\nVaaa!\nıyyy... aaah!",
+     "trMakine": true
+    },
+    {
+     "text": "I take a nap on Gogo’s back.",
+     "img": "bd03/09.webp",
+     "ar": 2.0,
+     "tr": "Ninemin sırtında kestiririm.",
+     "trMakine": true
+    },
+    {
+     "text": "I don’t nap!",
+     "img": "bd03/10.webp",
+     "ar": 2.0,
+     "tr": "Ben uyumam!",
+     "trMakine": true
+    },
+    {
+     "text": "I stay upright all through the night.",
+     "img": "bd03/11.webp",
+     "ar": 2.0,
+     "tr": "Bütün gece dimdik dururum.",
+     "trMakine": true
+    },
+    {
+     "text": "The ball goes THWOCK! Buddy, you ROCK!",
+     "img": "bd03/12.webp",
+     "ar": 2.0,
+     "tr": "Top PAT diye gider! Dostum, harikasın!",
+     "trMakine": true
+    },
+    {
+     "text": "That’s what we do. How about you?",
+     "img": "bd03/13.webp",
+     "ar": 2.0,
+     "tr": "Biz bunları yaparız. Ya sen?",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Margot Bertelsmann",
+    "illustrator": "Renate van Rensburg",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "How About You?",
+    "sourceUrl": "https://bookdash.org/books/how-about-you/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/how-about-you/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Ronell Botes-Kerr",
+    "editor": "Sarah McGregor",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd04",
+   "level": 1,
+   "title": "Is There Anyone Like Me?",
+   "pages": [
+    {
+     "text": "Is There Anyone Like Me?",
+     "img": "bd04/01.webp",
+     "tr": "Bana Benzeyen Biri Var mı?",
+     "trMakine": true
+    },
+    {
+     "text": "I wonder if there’s another me somewhere in the world.",
+     "img": "bd04/02.webp",
+     "ar": 2.0,
+     "tr": "Dünyanın bir yerinde başka bir ben var mı, merak ediyorum.",
+     "trMakine": true
+    },
+    {
+     "text": "Who looks the same.\nAnd talks the same.",
+     "img": "bd04/03.webp",
+     "ar": 2.0,
+     "tr": "Aynı görünen.\nVe aynı konuşan.",
+     "trMakine": true
+    },
+    {
+     "text": "And even has my curls.",
+     "img": "bd04/04.webp",
+     "ar": 2.0,
+     "tr": "Hatta benim gibi kıvırcık saçları olan.",
+     "trMakine": true
+    },
+    {
+     "text": "Someone with my eyes my ears.\nWho even has my laugh.",
+     "img": "bd04/05.webp",
+     "ar": 2.0,
+     "tr": "Benim gözlerim, benim kulaklarım olan biri.\nHatta benim gibi gülen.",
+     "trMakine": true
+    },
+    {
+     "text": "Who can do what I can do ...",
+     "img": "bd04/06.webp",
+     "ar": 2.0,
+     "tr": "Benim yapabildiklerimi yapabilen...",
+     "trMakine": true
+    },
+    {
+     "text": "... and can’t do what I can’t.",
+     "img": "bd04/07.webp",
+     "ar": 2.0,
+     "tr": "...ve benim yapamadıklarımı yapamayan.",
+     "trMakine": true
+    },
+    {
+     "text": "I’ve looked and looked everywhere to find another me.\nI went down to the park and looked behind the trees.",
+     "img": "bd04/08.webp",
+     "ar": 2.0,
+     "tr": "Başka bir ben bulmak için her yere baktım da baktım.\nParka gittim, ağaçların arkasına baktım.",
+     "trMakine": true
+    },
+    {
+     "text": "I looked around, up and down ...",
+     "img": "bd04/09.webp",
+     "ar": 2.0,
+     "tr": "Etrafa baktım, yukarı ve aşağı...",
+     "trMakine": true
+    },
+    {
+     "text": "... at every single face.",
+     "img": "bd04/10.webp",
+     "ar": 2.0,
+     "tr": "...her bir yüze baktım.",
+     "trMakine": true
+    },
+    {
+     "text": "I couldn’t find another me in any single place.",
+     "img": "bd04/11.webp",
+     "ar": 2.0,
+     "tr": "Hiçbir yerde başka bir ben bulamadım.",
+     "trMakine": true
+    },
+    {
+     "text": "There’s only one me in the world!\nI’m special, oh it’s true!",
+     "img": "bd04/12.webp",
+     "ar": 2.0,
+     "tr": "Dünyada yalnızca bir tane ben var!\nBen özelim, evet bu doğru!",
+     "trMakine": true
+    },
+    {
+     "text": "But not just me, don’t you see?\nThere’s only one of you!",
+     "img": "bd04/13.webp",
+     "ar": 2.0,
+     "tr": "Ama yalnız ben değil, görmüyor musun?\nSenden de yalnızca bir tane var!",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Fred Strydom",
+    "illustrator": "Jess Jardim-Wedepohl",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "Is There Anyone Like Me?",
+    "sourceUrl": "https://bookdash.org/books/is-there-anyone-like-me/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/is-there-anyone-like-me/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Stephen Wallace",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd05",
+   "level": 1,
+   "title": "Sbu’s Special Shoes",
+   "pages": [
+    {
+     "text": "Sbu’s Special Shoes",
+     "img": "bd05/01.webp",
+     "tr": "Sbu'nun Özel Ayakkabıları",
+     "trMakine": true
+    },
+    {
+     "text": "These are my big brother Sbu’s shoes.",
+     "img": "bd05/02.webp",
+     "ar": 2.0,
+     "tr": "Bunlar ağabeyim Sbu'nun ayakkabıları.",
+     "trMakine": true
+    },
+    {
+     "text": "Look what I can do in them.",
+     "img": "bd05/03.webp",
+     "ar": 2.0,
+     "tr": "Bak onlarla neler yapabiliyorum.",
+     "trMakine": true
+    },
+    {
+     "text": "I can race cars!",
+     "img": "bd05/04.webp",
+     "ar": 2.0,
+     "tr": "Arabalarla yarışabilirim!",
+     "trMakine": true
+    },
+    {
+     "text": "Sometimes, I even race our bouncy dog.",
+     "img": "bd05/05.webp",
+     "ar": 2.0,
+     "tr": "Bazen zıp zıp köpeğimizle bile yarışırım.",
+     "trMakine": true
+    },
+    {
+     "text": "With Sbu’s shoes I win every time.",
+     "img": "bd05/06.webp",
+     "ar": 2.0,
+     "tr": "Sbu'nun ayakkabılarıyla her seferinde kazanırım.",
+     "trMakine": true
+    },
+    {
+     "text": "Wait!\nLet me show you one more thing.",
+     "img": "bd05/07.webp",
+     "ar": 2.0,
+     "tr": "Dur!\nSana bir şey daha göstereyim.",
+     "trMakine": true
+    },
+    {
+     "text": "Watch me dance and spin.",
+     "img": "bd05/08.webp",
+     "ar": 2.0,
+     "tr": "Bak nasıl dans edip dönüyorum.",
+     "trMakine": true
+    },
+    {
+     "text": "I can cartwheel over and over.",
+     "img": "bd05/09.webp",
+     "ar": 2.0,
+     "tr": "Üst üste perende atabilirim.",
+     "trMakine": true
+    },
+    {
+     "text": "I’m a monkey! Look at me hang upside down.",
+     "img": "bd05/10.webp",
+     "ar": 2.0,
+     "tr": "Ben bir maymunum! Bak baş aşağı sallanıyorum.",
+     "trMakine": true
+    },
+    {
+     "text": "Watch me jump and catch the moon.",
+     "img": "bd05/11.webp",
+     "ar": 2.0,
+     "tr": "Bak zıplayıp ayı yakalıyorum.",
+     "trMakine": true
+    },
+    {
+     "text": "Here, try them on!",
+     "img": "bd05/12.webp",
+     "ar": 2.0,
+     "tr": "Al, sen de giy!",
+     "trMakine": true
+    },
+    {
+     "text": "See what you can do in Sbu’s special shoes.",
+     "img": "bd05/13.webp",
+     "ar": 2.0,
+     "tr": "Bakalım Sbu'nun özel ayakkabılarıyla sen neler yapabileceksin.",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Megan Pirie",
+    "illustrator": "Eidin Griffin",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "Sbu’s Special Shoes",
+    "sourceUrl": "https://bookdash.org/books/sbus-special-shoes/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/sbus-special-shoes/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Mark Hardie",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
    "id": "0001",
    "level": 2,
    "title": "A very tall man",
@@ -1309,6 +2854,2575 @@
     "trTranslator": "Leyla Tekül",
     "trUrl": "https://global-asp.github.io/storybooks-english/stories/tr/0342/"
    }
+  },
+  {
+   "id": "as12",
+   "level": 2,
+   "title": "Happy Akai",
+   "pages": [
+    {
+     "text": "Happy Akai",
+     "img": "as12/01.webp",
+     "tr": "Mutlu Akai",
+     "trMakine": true
+    },
+    {
+     "text": "Akai had no shoes. Other children her age had shoes.",
+     "img": "as12/02.webp",
+     "tr": "Akai'nin ayakkabısı yoktu. Onun yaşındaki diğer çocukların ayakkabıları vardı.",
+     "trMakine": true
+    },
+    {
+     "text": "\"It is difficult to play without shoes,\" said Akai to her mother.",
+     "img": "as12/03.webp",
+     "tr": "“Ayakkabısız oynamak zor,” dedi Akai annesine.",
+     "trMakine": true
+    },
+    {
+     "text": "\"Akai, I think it is time for you to have shoes,\" said mother.",
+     "img": "as12/04.webp",
+     "tr": "“Akai, sanırım artık senin de ayakkabın olma zamanı geldi,” dedi annesi.",
+     "trMakine": true
+    },
+    {
+     "text": "Mother woke up Akai early the next morning.",
+     "img": "as12/05.webp",
+     "tr": "Ertesi sabah annesi Akai'yi erkenden uyandırdı.",
+     "trMakine": true
+    },
+    {
+     "text": "Akai and her mother went to the market.",
+     "img": "as12/06.webp",
+     "tr": "Akai ve annesi pazara gitti.",
+     "trMakine": true
+    },
+    {
+     "text": "They went into a shoe shop. Mother bought shoes for Akai.",
+     "img": "as12/07.webp",
+     "tr": "Bir ayakkabı dükkânına girdiler. Annesi Akai'ye ayakkabı aldı.",
+     "trMakine": true
+    },
+    {
+     "text": "At night, Akai thought about her new shoes.",
+     "img": "as12/08.webp",
+     "tr": "Gece Akai yeni ayakkabılarını düşündü.",
+     "trMakine": true
+    },
+    {
+     "text": "Akai put on her new shoes.",
+     "img": "as12/09.webp",
+     "tr": "Akai yeni ayakkabılarını giydi.",
+     "trMakine": true
+    },
+    {
+     "text": "Akai thought about how she would show off her shoes.",
+     "img": "as12/10.webp",
+     "tr": "Akai ayakkabılarını herkese nasıl göstereceğini düşündü.",
+     "trMakine": true
+    },
+    {
+     "text": "Akai wore her new shoes again. She danced around the room.",
+     "img": "as12/11.webp",
+     "tr": "Akai yeni ayakkabılarını yine giydi. Odada dans etti.",
+     "trMakine": true
+    },
+    {
+     "text": "\"Akai, you must not wear shoes in bed,\" said mother.",
+     "img": "as12/12.webp",
+     "tr": "“Akai, yatakta ayakkabı giyilmez,” dedi annesi.",
+     "trMakine": true
+    },
+    {
+     "text": "Akai was so happy to have shoes for the first time.",
+     "img": "as12/13.webp",
+     "tr": "Akai ilk kez ayakkabısı olduğu için çok mutluydu.",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Ursula Nafula",
+    "illustrator": "Rob Owen",
+    "translator": null,
+    "adaptation": null,
+    "source": "African Storybook",
+    "sourceTitle": "Happy Akai",
+    "sourceUrl": "https://africanstorybook.org/reader.php?id=18497",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "copyright": "African Storybook Initiative 2016",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, resimsiz ya da metinsiz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; kaynağın Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "as13",
+   "level": 2,
+   "title": "Run Rabbit run!",
+   "pages": [
+    {
+     "text": "Run Rabbit run!",
+     "img": "as13/01.webp",
+     "tr": "Koş Tavşan koş!",
+     "trMakine": true
+    },
+    {
+     "text": "An apple fell from a tree under which Rabbit was sleeping.",
+     "img": "as13/02.webp",
+     "tr": "Tavşan'ın altında uyuduğu ağaçtan bir elma düştü.",
+     "trMakine": true
+    },
+    {
+     "text": "Rabbit heard a voice say, “Run Rabbit run!”",
+     "img": "as13/03.webp",
+     "tr": "Tavşan bir sesin “Koş Tavşan koş!” dediğini duydu.",
+     "trMakine": true
+    },
+    {
+     "text": "Rabbit told Chicken, “Something fell and I heard, ‘Run Rabbit run!'”",
+     "img": "as13/04.webp",
+     "tr": "Tavşan Tavuk'a, “Bir şey düştü ve ‘Koş Tavşan koş!’ diye bir ses duydum,” dedi.",
+     "trMakine": true
+    },
+    {
+     "text": "Chicken started running when she heard what Rabbit said.",
+     "img": "as13/05.webp",
+     "tr": "Tavuk, Tavşan'ın söylediğini duyunca koşmaya başladı.",
+     "trMakine": true
+    },
+    {
+     "text": "They told Dog, “Rabbit heard something falling and she ran.”",
+     "img": "as13/06.webp",
+     "tr": "Köpek'e, “Tavşan bir şeyin düştüğünü duydu ve kaçtı,” dediler.",
+     "trMakine": true
+    },
+    {
+     "text": "Dog started running with Rabbit and Chicken.",
+     "img": "as13/07.webp",
+     "tr": "Köpek de Tavşan ve Tavuk'la birlikte koşmaya başladı.",
+     "trMakine": true
+    },
+    {
+     "text": "Dog told Horse, “Rabbit heard something falling and she ran.”",
+     "img": "as13/08.webp",
+     "tr": "Köpek At'a, “Tavşan bir şeyin düştüğünü duydu ve kaçtı,” dedi.",
+     "trMakine": true
+    },
+    {
+     "text": "Horse started to run with the others.",
+     "img": "as13/09.webp",
+     "tr": "At da ötekilerle birlikte koşmaya başladı.",
+     "trMakine": true
+    },
+    {
+     "text": "Donkey asked, “Why are you running?” Horse replied, “I don’t know.”",
+     "img": "as13/10.webp",
+     "tr": "Eşek, “Neden koşuyorsunuz?” diye sordu. At, “Bilmiyorum,” diye cevap verdi.",
+     "trMakine": true
+    },
+    {
+     "text": "Donkey started running with them.",
+     "img": "as13/11.webp",
+     "tr": "Eşek de onlarla birlikte koşmaya başladı.",
+     "trMakine": true
+    },
+    {
+     "text": "Donkey told Cow, “Rabbit heard something falling and she ran.”",
+     "img": "as13/12.webp",
+     "tr": "Eşek İnek'e, “Tavşan bir şeyin düştüğünü duydu ve kaçtı,” dedi.",
+     "trMakine": true
+    },
+    {
+     "text": "Cow was worried and started to run as well.",
+     "img": "as13/13.webp",
+     "tr": "İnek endişelendi ve o da koşmaya başladı.",
+     "trMakine": true
+    },
+    {
+     "text": "Cow told Cat, “Rabbit heard something falling and she ran.”",
+     "img": "as13/14.webp",
+     "tr": "İnek Kedi'ye, “Tavşan bir şeyin düştüğünü duydu ve kaçtı,” dedi.",
+     "trMakine": true
+    },
+    {
+     "text": "Cat started running with the other animals.",
+     "img": "as13/15.webp",
+     "tr": "Kedi de öteki hayvanlarla birlikte koşmaya başladı.",
+     "trMakine": true
+    },
+    {
+     "text": "They met a boy.\n“Don’t you know what happened?” he asked.",
+     "img": "as13/16.webp",
+     "tr": "Bir çocukla karşılaştılar.\n“Ne olduğunu bilmiyor musunuz?” diye sordu.",
+     "trMakine": true
+    },
+    {
+     "text": "“It was me who said, ‘Run Rabbit run!’” laughed the boy.",
+     "img": "as13/17.webp",
+     "tr": "“‘Koş Tavşan koş!’ diyen bendim,” diyerek güldü çocuk.",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Phumy Zikode",
+    "illustrator": "Wiehan de Jager",
+    "translator": null,
+    "adaptation": "African Storybook",
+    "source": "African Storybook",
+    "sourceTitle": "Run Rabbit run!",
+    "sourceUrl": "https://africanstorybook.org/reader.php?id=20888",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "copyright": "African Storybook Initiative 2015",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, resimsiz ya da metinsiz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; kaynağın Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "as14",
+   "level": 2,
+   "title": "Who is big?",
+   "pages": [
+    {
+     "text": "Who is big?",
+     "img": "as14/01.webp",
+     "tr": "Kim büyük?",
+     "trMakine": true
+    },
+    {
+     "text": "Ant looked at the little plants and pebbles around him. \"I am big!\" he said.",
+     "img": "as14/02.webp",
+     "tr": "Karınca etrafındaki küçük bitkilere ve çakıl taşlarına baktı. “Ben büyüğüm!” dedi.",
+     "trMakine": true
+    },
+    {
+     "text": "\"No, Ant. You are not big,\" said Squirrel. \"I am big!\"",
+     "img": "as14/03.webp",
+     "ar": 1.41,
+     "tr": "“Hayır Karınca. Sen büyük değilsin,” dedi Sincap. “Ben büyüğüm!”",
+     "trMakine": true
+    },
+    {
+     "text": "\"No, Squirrel. You are not big,\" said Cat. \"I am big!\"",
+     "img": "as14/04.webp",
+     "ar": 1.99,
+     "tr": "“Hayır Sincap. Sen büyük değilsin,” dedi Kedi. “Ben büyüğüm!”",
+     "trMakine": true
+    },
+    {
+     "text": "\"No, Cat. You are not big,\" said Hyena, \"I am big!\"",
+     "img": "as14/05.webp",
+     "tr": "“Hayır Kedi. Sen büyük değilsin,” dedi Sırtlan. “Ben büyüğüm!”",
+     "trMakine": true
+    },
+    {
+     "text": "\"No, Hyena. You are not big,\" said Rhinoceros, \"I am big!\"",
+     "img": "as14/06.webp",
+     "ar": 1.62,
+     "tr": "“Hayır Sırtlan. Sen büyük değilsin,” dedi Gergedan. “Ben büyüğüm!”",
+     "trMakine": true
+    },
+    {
+     "text": "\"No, Rhinoceros. You are not big,\" said Elephant, \"I am big!\"",
+     "img": "as14/07.webp",
+     "tr": "“Hayır Gergedan. Sen büyük değilsin,” dedi Fil. “Ben büyüğüm!”",
+     "trMakine": true
+    },
+    {
+     "text": "Then Elephant looked up at the sky. The sky was full of stars. The sky was big and wide. It stretched forever in every direction. \"No, I am not big, either! All of us are small!\" smiled Elephant.",
+     "img": "as14/08.webp",
+     "tr": "Sonra Fil gökyüzüne baktı. Gökyüzü yıldızlarla doluydu. Gökyüzü büyük ve genişti. Her yöne sonsuza kadar uzanıyordu. “Hayır, ben de büyük değilim! Hepimiz küçüğüz!” diyerek gülümsedi Fil.",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Sara Saunders",
+    "illustrator": "Karen Lilje, Wiehan de Jager",
+    "translator": null,
+    "adaptation": null,
+    "source": "African Storybook",
+    "sourceTitle": "Who is big?",
+    "sourceUrl": "https://africanstorybook.org/reader.php?id=11703",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "copyright": "Sara Saunders (Text) 2015",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, resimsiz ya da metinsiz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; kaynağın Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "as15",
+   "level": 2,
+   "title": "The moon and the cap",
+   "pages": [
+    {
+     "text": "The moon and the cap",
+     "img": "as15/01.webp",
+     "tr": "Ay ve şapka",
+     "trMakine": true
+    },
+    {
+     "text": "All of us went to the fun fair.",
+     "img": "as15/02.webp",
+     "ar": 1.21,
+     "tr": "Hep birlikte lunaparka gittik.",
+     "trMakine": true
+    },
+    {
+     "text": "Father bought brother fancy glasses. Mother bought me a bright blue cap. The baby got sugar candy.",
+     "img": "as15/03.webp",
+     "ar": 1.21,
+     "tr": "Babam ağabeyime süslü bir gözlük aldı. Annem bana parlak mavi bir şapka aldı. Bebeğe de pamuk şeker alındı.",
+     "trMakine": true
+    },
+    {
+     "text": "On the way home, a very strong wind came. It blew my cap away.",
+     "img": "as15/04.webp",
+     "ar": 1.21,
+     "tr": "Eve dönerken çok sert bir rüzgâr çıktı. Şapkamı uçurdu.",
+     "trMakine": true
+    },
+    {
+     "text": "My cap got stuck on a branch of a big old tree.",
+     "img": "as15/05.webp",
+     "ar": 1.21,
+     "tr": "Şapkam büyük, yaşlı bir ağacın dalına takıldı.",
+     "trMakine": true
+    },
+    {
+     "text": "I cried a lot. And I did not eat my dinner.",
+     "img": "as15/06.webp",
+     "ar": 1.21,
+     "tr": "Çok ağladım. Akşam yemeğimi de yemedim.",
+     "trMakine": true
+    },
+    {
+     "text": "Later that night, the moon came up. It looked at my cap in the big old tree.",
+     "img": "as15/07.webp",
+     "ar": 1.22,
+     "tr": "O gece geç saatte ay doğdu. Büyük yaşlı ağaçtaki şapkama baktı.",
+     "trMakine": true
+    },
+    {
+     "text": "The moon tried on my cap. It smiled happily. I had to smile too.",
+     "img": "as15/08.webp",
+     "ar": 1.21,
+     "tr": "Ay şapkamı denedi. Mutlu mutlu gülümsedi. Ben de gülümsemeden edemedim.",
+     "trMakine": true
+    },
+    {
+     "text": "After school the next day, my mother gave me a shiny new red cap. \"The moon sent it,\" she said.",
+     "img": "as15/09.webp",
+     "ar": 1.21,
+     "tr": "Ertesi gün okuldan sonra annem bana pırıl pırıl yeni, kırmızı bir şapka verdi. “Bunu ay gönderdi,” dedi.",
+     "trMakine": true
+    },
+    {
+     "text": "That night, both the moon and I wore our caps and smiled. We were happy.",
+     "img": "as15/10.webp",
+     "ar": 1.21,
+     "tr": "O gece ay da ben de şapkalarımızı taktık ve gülümsedik. Mutluyduk.",
+     "trMakine": true
+    },
+    {
+     "text": "Do you think the sun needs a hat?",
+     "img": "as15/11.webp",
+     "ar": 1.21,
+     "tr": "Sence güneşin de şapkaya ihtiyacı var mı?",
+     "trMakine": true
+    },
+    {
+     "text": "Guess which cap I am wearing today!",
+     "img": "as15/12.webp",
+     "ar": 1.38,
+     "tr": "Bil bakalım bugün hangi şapkayı takıyorum!",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Noni",
+    "illustrator": "Angie & Upesh",
+    "translator": null,
+    "adaptation": null,
+    "source": "African Storybook",
+    "sourceTitle": "The moon and the cap",
+    "sourceUrl": "https://africanstorybook.org/reader.php?id=2154",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "copyright": "Pratham Books 2014",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, resimsiz ya da metinsiz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "originalSource": "www.prathambooks.org",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; kaynağın Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "as16",
+   "level": 2,
+   "title": "Nanu's taxi",
+   "pages": [
+    {
+     "text": "Nanu's taxi",
+     "img": "as16/01.webp",
+     "tr": "Nanu'nun taksisi",
+     "trMakine": true
+    },
+    {
+     "text": "Hello! My name is Nanu.\nI am waiting with my mother for a taxi. We are going home.",
+     "img": "as16/02.webp",
+     "ar": 1.5,
+     "tr": "Merhaba! Benim adım Nanu.\nAnnemle taksi bekliyorum. Eve gidiyoruz.",
+     "trMakine": true
+    },
+    {
+     "text": "Here I am standing in line.\nMy mother sings me a song. \"Come Mr Taxi can't you see? We are waiting, Nanu and me!\"",
+     "img": "as16/03.webp",
+     "ar": 1.96,
+     "tr": "İşte sırada bekliyorum.\nAnnem bana bir şarkı söylüyor. “Gel Bay Taksi, görmüyor musun? Bekliyoruz, Nanu ve ben!”",
+     "trMakine": true
+    },
+    {
+     "text": "The lady next to me is taking her chickens home.\nThey will lay eggs for her to eat.",
+     "img": "as16/04.webp",
+     "ar": 1.43,
+     "tr": "Yanımdaki hanım tavuklarını eve götürüyor.\nTavuklar onun yemesi için yumurta yumurtlayacak.",
+     "trMakine": true
+    },
+    {
+     "text": "These men are coming back from work. They smile at me.\nI hear them sing, \"Hey little Nanu, don't you worry. Taxi's coming in a hurry.\"",
+     "img": "as16/05.webp",
+     "ar": 2.35,
+     "tr": "Bu adamlar işten dönüyor. Bana gülümsüyorlar.\nŞarkı söylediklerini duyuyorum: “Hey küçük Nanu, hiç merak etme. Taksi geliyor hemen hemen.”",
+     "trMakine": true
+    },
+    {
+     "text": "A lady walks past. She is a very smart lady.\nAren't her shoes beautiful? They go \"click, click, click, click, click, click\" when she walks.",
+     "img": "as16/06.webp",
+     "ar": 1.96,
+     "tr": "Yanımızdan bir hanım geçiyor. Çok şık bir hanım.\nAyakkabıları ne güzel, değil mi? Yürüdükçe “tık, tık, tık, tık, tık, tık” diye ses çıkarıyorlar.",
+     "trMakine": true
+    },
+    {
+     "text": "This man is selling cold drinks. I love cold drinks. They are so cold and sweet.\nDo you like them?",
+     "img": "as16/07.webp",
+     "ar": 1.94,
+     "tr": "Bu adam soğuk içecek satıyor. Soğuk içecekleri çok severim. Öyle soğuk ve tatlılar ki!\nSen de sever misin?",
+     "trMakine": true
+    },
+    {
+     "text": "Look! There are ladies taking their supper home on their heads.\nAren't they clever?",
+     "img": "as16/08.webp",
+     "ar": 1.9,
+     "tr": "Bak! Akşam yemeklerini başlarının üstünde eve taşıyan hanımlar var.\nNe becerikliler, değil mi?",
+     "trMakine": true
+    },
+    {
+     "text": "That lady is having her hair done.\nShe is going out with her friends tonight.",
+     "img": "as16/09.webp",
+     "ar": 1.73,
+     "tr": "Şu hanım saçını yaptırıyor.\nBu akşam arkadaşlarıyla dışarı çıkacak.",
+     "trMakine": true
+    },
+    {
+     "text": "I am tired now. My mother puts me on her back where I can rest.\nShe sings, \"Please Mr Taxi, don't be late, Gogo is waiting at our gate.\"",
+     "img": "as16/10.webp",
+     "ar": 2.67,
+     "tr": "Artık yoruldum. Annem dinlenmem için beni sırtına alıyor.\nŞarkı söylüyor: “Lütfen Bay Taksi, geç kalma, ninem bekliyor kapıda.”",
+     "trMakine": true
+    },
+    {
+     "text": "There is my friend Tumi. He is also resting.\nWe will be home soon.",
+     "img": "as16/11.webp",
+     "ar": 1.71,
+     "tr": "İşte arkadaşım Tumi. O da dinleniyor.\nYakında evde olacağız.",
+     "trMakine": true
+    },
+    {
+     "text": "High up there the birds are flying home.\nThey must get home before it is dark.",
+     "img": "as16/12.webp",
+     "ar": 1.51,
+     "tr": "Yukarılarda kuşlar yuvalarına uçuyor.\nHava kararmadan evlerine varmalılar.",
+     "trMakine": true
+    },
+    {
+     "text": "This lady has beautiful earrings. I think she bought them in town today.\nWhen I grow up I will buy many earrings for me and my mother.",
+     "img": "as16/13.webp",
+     "ar": 1.28,
+     "tr": "Bu hanımın çok güzel küpeleri var. Sanırım onları bugün şehirden almış.\nBüyüyünce kendime ve anneme bir sürü küpe alacağım.",
+     "trMakine": true
+    },
+    {
+     "text": "My mother is getting tired now.\nI sing her a song, \"Please Mr Taxi, won't you come, we are waiting, me and mum.\"",
+     "img": "as16/14.webp",
+     "ar": 2.02,
+     "tr": "Annem de artık yoruldu.\nOna bir şarkı söylüyorum: “Lütfen Bay Taksi, gel artık, bekliyoruz annemle ben, bıkmadık.”",
+     "trMakine": true
+    },
+    {
+     "text": "Wait! I can hear the taxi!\nHere it comes!",
+     "img": "as16/15.webp",
+     "ar": 1.49,
+     "tr": "Dur! Taksinin sesini duyuyorum!\nİşte geliyor!",
+     "trMakine": true
+    },
+    {
+     "text": "This is our big red taxi. It has come to take me and my mother home.\nI am very happy!",
+     "img": "as16/16.webp",
+     "ar": 1.68,
+     "tr": "İşte bizim büyük kırmızı taksimiz. Beni ve annemi eve götürmeye geldi.\nÇok mutluyum!",
+     "trMakine": true
+    },
+    {
+     "text": "Goodbye!",
+     "img": "as16/17.webp",
+     "ar": 1.38,
+     "tr": "Hoşça kalın!",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Marion Drew",
+    "illustrator": "Marion Drew",
+    "translator": null,
+    "adaptation": null,
+    "source": "African Storybook",
+    "sourceTitle": "Nanu's taxi",
+    "sourceUrl": "https://africanstorybook.org/reader.php?id=7590",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "copyright": "Marion Drew 2014",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, resimsiz ya da metinsiz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; kaynağın Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "as17",
+   "level": 2,
+   "title": "Big blue bus",
+   "pages": [
+    {
+     "text": "Big blue bus",
+     "img": "as17/01.webp",
+     "tr": "Büyük mavi otobüs",
+     "trMakine": true
+    },
+    {
+     "text": "There was only one bus in Ebei's village.\nIt was big and blue. It was very noisy.",
+     "img": "as17/02.webp",
+     "ar": 1.25,
+     "tr": "Ebei'nin köyünde yalnızca bir otobüs vardı.\nBüyük ve maviydi. Çok gürültülüydü.",
+     "trMakine": true
+    },
+    {
+     "text": "\"Tomorrow we will go to town,\" said Ebei's mother. \"We will buy your school uniform.\"",
+     "img": "as17/03.webp",
+     "ar": 1.4,
+     "tr": "“Yarın şehre gideceğiz,” dedi Ebei'nin annesi. “Okul forması alacağız.”",
+     "trMakine": true
+    },
+    {
+     "text": "Ebei was very excited. They would travel in the big blue bus.\nHe could not sleep that night.",
+     "img": "as17/04.webp",
+     "ar": 1.2,
+     "tr": "Ebei çok heyecanlandı. Büyük mavi otobüsle yolculuk edeceklerdi.\nO gece uyuyamadı.",
+     "trMakine": true
+    },
+    {
+     "text": "When his mother came to wake him, Ebei was already dressed.",
+     "img": "as17/05.webp",
+     "tr": "Annesi onu uyandırmaya geldiğinde Ebei çoktan giyinmişti.",
+     "trMakine": true
+    },
+    {
+     "text": "Ebei and his mother walked to the bus stop. They waited for the big blue bus.\nBut the bus did not come.",
+     "img": "as17/06.webp",
+     "ar": 1.26,
+     "tr": "Ebei ve annesi otobüs durağına yürüdü. Büyük mavi otobüsü beklediler.\nAma otobüs gelmedi.",
+     "trMakine": true
+    },
+    {
+     "text": "Other people arrived at the bus stop.\nThey complained because the bus was late. \"Where is the bus?\" they asked.",
+     "img": "as17/07.webp",
+     "ar": 1.33,
+     "tr": "Durağa başka insanlar da geldi.\nOtobüs geciktiği için söylendiler. “Otobüs nerede?” diye sordular.",
+     "trMakine": true
+    },
+    {
+     "text": "Ebei was worried. \"We will not be able to go to town,\" he thought. \"I will not be able to get my uniform.\"",
+     "img": "as17/08.webp",
+     "ar": 1.17,
+     "tr": "Ebei endişelendi. “Şehre gidemeyeceğiz,” diye düşündü. “Formamı alamayacağım.”",
+     "trMakine": true
+    },
+    {
+     "text": "Some people gave up and went home. Ebei cried. He did not want to go.\n\"We will wait a bit longer,\" said his mother.",
+     "img": "as17/09.webp",
+     "ar": 1.27,
+     "tr": "Bazı insanlar vazgeçip evlerine döndü. Ebei ağladı. Gitmek istemiyordu.\n“Biraz daha bekleyelim,” dedi annesi.",
+     "trMakine": true
+    },
+    {
+     "text": "Suddenly, they heard a noise. They saw dust in the air.\nThe bus was coming!",
+     "img": "as17/10.webp",
+     "ar": 1.26,
+     "tr": "Birden bir ses duydular. Havada toz gördüler.\nOtobüs geliyordu!",
+     "trMakine": true
+    },
+    {
+     "text": "But this bus was not blue. It was not big. It was red and small.\nThe people did not want to get in this bus.",
+     "img": "as17/11.webp",
+     "ar": 1.16,
+     "tr": "Ama bu otobüs mavi değildi. Büyük de değildi. Kırmızı ve küçüktü.\nİnsanlar bu otobüse binmek istemedi.",
+     "trMakine": true
+    },
+    {
+     "text": "\"Get in! Get in!\" shouted the driver. \"We are very late today,\" he called.",
+     "img": "as17/12.webp",
+     "tr": "“Binin! Binin!” diye bağırdı şoför. “Bugün çok geç kaldık,” diye seslendi.",
+     "trMakine": true
+    },
+    {
+     "text": "Ebei and his mother got in first.\nSoon everyone else got in the small red bus.",
+     "img": "as17/13.webp",
+     "ar": 1.2,
+     "tr": "İlk önce Ebei ve annesi bindi.\nKısa sürede herkes küçük kırmızı otobüse bindi.",
+     "trMakine": true
+    },
+    {
+     "text": "Ebei looked out the window.\nHe saw more people at the bus stop.",
+     "img": "as17/14.webp",
+     "ar": 1.29,
+     "tr": "Ebei pencereden dışarı baktı.\nDurakta daha başka insanlar gördü.",
+     "trMakine": true
+    },
+    {
+     "text": "Even more people were running to catch the bus.\nBut they were too late. The red bus was full. It left for town.",
+     "img": "as17/15.webp",
+     "tr": "Otobüse yetişmek için koşan daha da çok insan vardı.\nAma çok geç kalmışlardı. Kırmızı otobüs dolmuştu. Şehre doğru yola çıktı.",
+     "trMakine": true
+    },
+    {
+     "text": "\"Where is the big blue bus?\" asked Ebei's mother.\n\"It broke down,\" replied the driver. \"We are fixing it. It will come tomorrow.\"",
+     "img": "as17/16.webp",
+     "ar": 1.26,
+     "tr": "“Büyük mavi otobüs nerede?” diye sordu Ebei'nin annesi.\n“Bozuldu,” diye cevap verdi şoför. “Tamir ediyoruz. Yarın gelir.”",
+     "trMakine": true
+    },
+    {
+     "text": "Ebei did not care about the colour of the bus. He did not care about the size.\nAll he cared about was that this bus was going to town!",
+     "img": "as17/17.webp",
+     "ar": 1.23,
+     "tr": "Ebei otobüsün rengini hiç umursamadı. Büyüklüğünü de umursamadı.\nTek umursadığı, bu otobüsün şehre gitmesiydi!",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Mecelin Kakoro",
+    "illustrator": "Mango Tree",
+    "translator": null,
+    "adaptation": null,
+    "source": "African Storybook",
+    "sourceTitle": "Big blue bus",
+    "sourceUrl": "https://africanstorybook.org/reader.php?id=12083",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "copyright": "African Storybook Initiative 2015",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, resimsiz ya da metinsiz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; kaynağın Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd06",
+   "level": 2,
+   "title": "Whose button is this?",
+   "pages": [
+    {
+     "text": "Whose button is this?",
+     "img": "bd06/01.webp",
+     "tr": "Bu düğme kimin?",
+     "trMakine": true
+    },
+    {
+     "text": "Tinny Tim was sitting on the road when a button bounced his way.",
+     "img": "bd06/02.webp",
+     "tr": "Küçük Tim yolda oturuyordu ki bir düğme zıplaya zıplaya ona doğru geldi.",
+     "trMakine": true
+    },
+    {
+     "text": "“I wonder where this comes from,” he said.\nHe wanted to find out.",
+     "img": "bd06/03.webp",
+     "tr": "“Bu nereden geldi acaba?” dedi.\nBunu öğrenmek istedi.",
+     "trMakine": true
+    },
+    {
+     "text": "It was busy on the side of the road.\n“Woah!”\nHe nearly got squashed.",
+     "img": "bd06/04.webp",
+     "tr": "Yolun kenarı çok kalabalıktı.\n“Vay!”\nAz kalsın eziliyordu.",
+     "trMakine": true
+    },
+    {
+     "text": "He made a lucky escape.\n“It’s scary out here,” he said.",
+     "img": "bd06/05.webp",
+     "tr": "Şans eseri kurtuldu.\n“Burası korkutucu,” dedi.",
+     "trMakine": true
+    },
+    {
+     "text": "“Hey there, is this yours?”",
+     "img": "bd06/06.webp",
+     "tr": "“Merhaba, bu senin mi?”",
+     "trMakine": true
+    },
+    {
+     "text": "The green man said nothing. He just turned red.\n“What a rude person.”",
+     "img": "bd06/07.webp",
+     "tr": "Yeşil adam hiçbir şey demedi. Sadece kırmızıya döndü.\n“Ne kaba biri.”",
+     "trMakine": true
+    },
+    {
+     "text": "Tinny Tim carried on looking.\n“Whose button is this?”",
+     "img": "bd06/08.webp",
+     "tr": "Küçük Tim aramaya devam etti.\n“Bu düğme kimin?”",
+     "trMakine": true
+    },
+    {
+     "text": "“Woah..!\n...at least he’s friendly.”",
+     "img": "bd06/09.webp",
+     "tr": "“Vay..!\n...hiç değilse bu arkadaş canlısı.”",
+     "trMakine": true
+    },
+    {
+     "text": "“I’ve got to get to the other side.\nI’m sure that’s where this comes from.”",
+     "img": "bd06/10.webp",
+     "tr": "“Karşı tarafa geçmeliyim.\nEminim bu düğme oradan geldi.”",
+     "trMakine": true
+    },
+    {
+     "text": "SPLASH!\n“That was close.”\nHe waited for the cars to pass before he carried on.",
+     "img": "bd06/11.webp",
+     "tr": "ŞLAP!\n“Az kalsın!”\nYoluna devam etmeden önce arabaların geçmesini bekledi.",
+     "trMakine": true
+    },
+    {
+     "text": "Maybe this was who he was looking for.\n“Hello, who are you?”",
+     "img": "bd06/12.webp",
+     "tr": "Belki aradığı bu kişiydi.\n“Merhaba, sen kimsin?”",
+     "trMakine": true
+    },
+    {
+     "text": "“I’m Ruby Rags.” “I think this is yours,” he said.",
+     "img": "bd06/13.webp",
+     "tr": "“Ben Ruby Rags.” “Sanırım bu senin,” dedi.",
+     "trMakine": true
+    },
+    {
+     "text": "“Thank you, little robot. Can we be friends?”",
+     "img": "bd06/14.webp",
+     "tr": "“Teşekkür ederim, küçük robot. Arkadaş olalım mı?”",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Paul Kennedy",
+    "illustrator": "James Woolley",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "Whose button is this?",
+    "sourceUrl": "https://bookdash.org/books/whose-button-is-this/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/whose-button-is-this/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Louise Gale",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd07",
+   "level": 2,
+   "title": "What if...?",
+   "pages": [
+    {
+     "text": "What if...?",
+     "img": "bd07/01.webp",
+     "tr": "Ya olsaydı...?",
+     "trMakine": true
+    },
+    {
+     "text": "Nandi sat on the blue steps of her house.",
+     "img": "bd07/02.webp",
+     "ar": 2.0,
+     "tr": "Nandi evinin mavi basamaklarına oturdu.",
+     "trMakine": true
+    },
+    {
+     "text": "She was wondering...",
+     "img": "bd07/03.webp",
+     "ar": 2.0,
+     "tr": "Merak ediyordu...",
+     "trMakine": true
+    },
+    {
+     "text": "What if jelly beans made you jump really high?\nYou could get to school in one big leap!",
+     "img": "bd07/04.webp",
+     "ar": 2.0,
+     "tr": "Ya şekerlemeler seni çok yükseğe zıplatsaydı?\nOkula tek bir büyük sıçrayışla gidebilirdin!",
+     "trMakine": true
+    },
+    {
+     "text": "What if goats and chickens could talk?\nWould they tell good jokes?",
+     "img": "bd07/05.webp",
+     "ar": 2.0,
+     "tr": "Ya keçiler ve tavuklar konuşabilseydi?\nGüzel fıkralar anlatırlar mıydı?",
+     "trMakine": true
+    },
+    {
+     "text": "What if houses were rocket ships?\nYour family could go on holidays to the moon!",
+     "img": "bd07/06.webp",
+     "ar": 2.0,
+     "tr": "Ya evler roket olsaydı?\nAilen tatile aya gidebilirdi!",
+     "trMakine": true
+    },
+    {
+     "text": "What if no one had to cook? What if supper just arrived on the table?\n(And it was always your favourite.)",
+     "img": "bd07/07.webp",
+     "ar": 2.0,
+     "tr": "Ya kimse yemek pişirmek zorunda olmasaydı? Ya akşam yemeği kendiliğinden masaya gelseydi?\n(Hem de hep en sevdiğin yemek olsaydı.)",
+     "trMakine": true
+    },
+    {
+     "text": "What if ice-lollies never melted?\nThey could last all summer.",
+     "img": "bd07/08.webp",
+     "ar": 2.0,
+     "tr": "Ya buzlu şekerler hiç erimeseydi?\nBütün yaz dayanırlardı.",
+     "trMakine": true
+    },
+    {
+     "text": "What if the pictures in books flew around your head when Dad read to you?",
+     "img": "bd07/09.webp",
+     "ar": 2.0,
+     "tr": "Ya babam kitap okurken kitaptaki resimler başının etrafında uçsaydı?",
+     "trMakine": true
+    },
+    {
+     "text": "What if my pink gumboots were magical?\nI could run faster than my big brother!",
+     "img": "bd07/10.webp",
+     "ar": 2.0,
+     "tr": "Ya pembe çizmelerim sihirli olsaydı?\nAğabeyimden daha hızlı koşabilirdim!",
+     "trMakine": true
+    },
+    {
+     "text": "What if you squeezed your eyes shut and...",
+     "img": "bd07/11.webp",
+     "ar": 2.0,
+     "tr": "Ya gözlerini sımsıkı kapatsaydın ve...",
+     "trMakine": true
+    },
+    {
+     "text": "“Nandi, what are you doing?” asked Nandi’s big brother.\nNandi sat back on the step with a big smile on her face.",
+     "img": "bd07/12.webp",
+     "ar": 2.0,
+     "tr": "“Nandi, ne yapıyorsun?” diye sordu Nandi'nin ağabeyi.\nNandi yüzünde kocaman bir gülümsemeyle basamağa yaslandı.",
+     "trMakine": true
+    },
+    {
+     "text": "“Just wondering,” she said.",
+     "img": "bd07/13.webp",
+     "ar": 2.0,
+     "tr": "“Sadece merak ediyorum,” dedi.",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Cristy Zinn",
+    "illustrator": "Mary-Anne Hampton",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "What if…?",
+    "sourceUrl": "https://bookdash.org/books/what-if/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/what-if/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Julie Smith-Belton",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd08",
+   "level": 2,
+   "title": "A Beautiful Day",
+   "pages": [
+    {
+     "text": "A Beautiful Day",
+     "img": "bd08/01.webp",
+     "tr": "Güzel Bir Gün",
+     "trMakine": true
+    },
+    {
+     "text": "“What a beautiful day,” says Mom. “Wake up Nicholas.”\n“Hello sun,” says Nicholas. “Good morning birds.”",
+     "img": "bd08/02.webp",
+     "ar": 2.0,
+     "tr": "“Ne güzel bir gün,” diyor Annem. “Uyan Nicholas.”\n“Merhaba güneş,” diyor Nicholas. “Günaydın kuşlar.”",
+     "trMakine": true
+    },
+    {
+     "text": "“It’s a lovely day,” says Dad. “Let’s have a picnic by the river.”\n“Can my friend Jacob come?” asks Nicholas.",
+     "img": "bd08/03.webp",
+     "ar": 2.0,
+     "tr": "“Harika bir gün,” diyor Babam. “Hadi nehir kenarında piknik yapalım.”\n“Arkadaşım Jacob da gelebilir mi?” diye soruyor Nicholas.",
+     "trMakine": true
+    },
+    {
+     "text": "“Don’t forget me. I love picnics!” says Donkey.\n“And me. I want to come too!” says Dog.\n“Follow us,” say the birds.",
+     "img": "bd08/04.webp",
+     "ar": 2.0,
+     "tr": "“Beni unutmayın. Pikniklere bayılırım!” diyor Eşek.\n“Ben de! Ben de gelmek istiyorum!” diyor Köpek.\n“Bizi izleyin,” diyor kuşlar.",
+     "trMakine": true
+    },
+    {
+     "text": "“I’ll race you to that tree,” Nicholas says.",
+     "img": "bd08/05.webp",
+     "ar": 2.0,
+     "tr": "“Şu ağaca kadar yarışalım,” diyor Nicholas.",
+     "trMakine": true
+    },
+    {
+     "text": "“I won, I won,” says Donkey.\n“Not fair,” says Nicholas. “You’ve got four legs.”",
+     "img": "bd08/06.webp",
+     "ar": 2.0,
+     "tr": "“Kazandım, kazandım,” diyor Eşek.\n“Haksızlık,” diyor Nicholas. “Senin dört bacağın var.”",
+     "trMakine": true
+    },
+    {
+     "text": "“Look what I can do,” says Nicholas.\n“I bet you can’t do this,” says Jacob.",
+     "img": "bd08/07.webp",
+     "ar": 2.0,
+     "tr": "“Bak ne yapabiliyorum,” diyor Nicholas.\n“Bahse girerim bunu yapamazsın,” diyor Jacob.",
+     "trMakine": true
+    },
+    {
+     "text": "“Here’s our picnic spot,” says Dad.",
+     "img": "bd08/08.webp",
+     "ar": 2.0,
+     "tr": "“İşte piknik yerimiz,” diyor Babam.",
+     "trMakine": true
+    },
+    {
+     "text": "“Race you to the water!” says Jacob.",
+     "img": "bd08/09.webp",
+     "ar": 2.0,
+     "tr": "“Suya kadar yarışalım!” diyor Jacob.",
+     "trMakine": true
+    },
+    {
+     "text": "“Come and eat, boys and girls,” says Mom.",
+     "img": "bd08/10.webp",
+     "ar": 2.0,
+     "tr": "“Gelin yemek yiyin, çocuklar,” diyor Annem.",
+     "trMakine": true
+    },
+    {
+     "text": "“Time to go home,” says Mom. “Say goodbye to Jacob.”",
+     "img": "bd08/11.webp",
+     "ar": 2.0,
+     "tr": "“Eve gitme zamanı,” diyor Annem. “Jacob'a hoşça kal de.”",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Elana Bregin",
+    "illustrator": "Lindy Pelzl",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "A Beautiful Day",
+    "sourceUrl": "https://bookdash.org/books/a-beautiful-day/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/a-beautiful-day/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Raeesah Vawda",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd09",
+   "level": 2,
+   "title": "Grandpa's Gold",
+   "pages": [
+    {
+     "text": "Grandpa's Gold",
+     "img": "bd09/01.webp",
+     "tr": "Dedemin Altınları",
+     "trMakine": true
+    },
+    {
+     "text": "The children were talking about their Grandpas.",
+     "img": "bd09/02.webp",
+     "ar": 2.0,
+     "tr": "Çocuklar dedelerinden söz ediyordu.",
+     "trMakine": true
+    },
+    {
+     "text": "My Grandpa can build a tower to the sky, said Giraffe.\nOnce he built a skyscraper for a king.",
+     "img": "bd09/03.webp",
+     "ar": 2.0,
+     "tr": "Benim dedem gökyüzüne kadar kule yapabilir, dedi Zürafa.\nBir keresinde bir kral için gökdelen yapmış.",
+     "trMakine": true
+    },
+    {
+     "text": "My Grandpa can fish for anything in the sea, said Cheetah.\nOnce he caught a whale and kept it in his bath.",
+     "img": "bd09/04.webp",
+     "ar": 2.0,
+     "tr": "Benim dedem denizde her şeyi tutabilir, dedi Çita.\nBir keresinde bir balina tutmuş ve küvetinde saklamış.",
+     "trMakine": true
+    },
+    {
+     "text": "My Grandpa can climb to the clouds in the sky, said Mountain Goat.\nHe climbed the tallest mountain in the world, in just four hours.",
+     "img": "bd09/05.webp",
+     "ar": 2.0,
+     "tr": "Benim dedem gökyüzündeki bulutlara kadar tırmanabilir, dedi Dağ Keçisi.\nDünyanın en yüksek dağına sadece dört saatte tırmanmış.",
+     "trMakine": true
+    },
+    {
+     "text": "My Grandpa can cook a feast, said Elephant.\nOnce he cooked a meal for a president’s birthday party. All by himself.",
+     "img": "bd09/06.webp",
+     "ar": 2.0,
+     "tr": "Benim dedem kocaman bir ziyafet pişirebilir, dedi Fil.\nBir keresinde bir başkanın doğum günü partisi için yemek yapmış. Hem de tek başına.",
+     "trMakine": true
+    },
+    {
+     "text": "Well my Grandpa doesn’t build or fish or climb or cook, said Monkey. But he owns gold!\nHe hides it in his mouth. And at night he soaks it in a glass of water.",
+     "img": "bd09/07.webp",
+     "ar": 2.0,
+     "tr": "Benim dedem ne bir şey yapar, ne balık tutar, ne tırmanır, ne de yemek pişirir, dedi Maymun. Ama onun altınları var!\nOnları ağzında saklar. Geceleri de bir bardak suyun içinde bekletir.",
+     "trMakine": true
+    },
+    {
+     "text": "No, he doesn’t! Yes, he does! No, he doesn’t!\nWell, come and see if you don’t believe me, said Monkey.",
+     "img": "bd09/08.webp",
+     "ar": 2.0,
+     "tr": "Hayır, öyle değil! Evet, öyle! Hayır, öyle değil!\nİnanmıyorsanız gelin de görün, dedi Maymun.",
+     "trMakine": true
+    },
+    {
+     "text": "So the children went to see Monkey’s Grandpa.",
+     "img": "bd09/09.webp",
+     "ar": 2.0,
+     "tr": "Böylece çocuklar Maymun'un dedesini görmeye gittiler.",
+     "trMakine": true
+    },
+    {
+     "text": "You see? said Monkey. And he can take them out.",
+     "img": "bd09/10.webp",
+     "ar": 2.0,
+     "tr": "Gördünüz mü? dedi Maymun. Hem onları çıkarabiliyor da.",
+     "trMakine": true
+    },
+    {
+     "text": "No, he can’t! cried the animals.",
+     "img": "bd09/11.webp",
+     "ar": 2.0,
+     "tr": "Hayır, çıkaramaz! diye bağırdı hayvanlar.",
+     "trMakine": true
+    },
+    {
+     "text": "Waaah! said Grandpa Monkey. And there are enough ...",
+     "img": "bd09/12.webp",
+     "ar": 2.0,
+     "tr": "Vaaay! dedi Maymun Dede. Hem de herkese ...",
+     "trMakine": true
+    },
+    {
+     "text": "... for everyone!",
+     "img": "bd09/13.webp",
+     "ar": 2.0,
+     "tr": "... yetecek kadar var!",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Kerry Saadien-Raad",
+    "illustrator": "Elsabé Milandri",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "Grandpa’s Gold",
+    "sourceUrl": "https://bookdash.org/books/grandpas-gold/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/grandpas-gold/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Mathilde de Blois",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd10",
+   "level": 2,
+   "title": "I Will Help You",
+   "pages": [
+    {
+     "text": "I Will Help You",
+     "img": "bd10/01.webp",
+     "tr": "Sana Yardım Edeceğim",
+     "trMakine": true
+    },
+    {
+     "text": "“Ouch!” Mama Heron hurts her wing and leg on barbed wire.",
+     "img": "bd10/02.webp",
+     "ar": 2.0,
+     "tr": "“Ah!” Balıkçıl Anne dikenli tele takılıp kanadını ve bacağını incitiyor.",
+     "trMakine": true
+    },
+    {
+     "text": "“I am hurt. I can’t get home to my children.”\n“Please help me.”",
+     "img": "bd10/03.webp",
+     "ar": 2.0,
+     "tr": "“Yaralandım. Yavrularımın yanına, eve gidemiyorum.”\n“Lütfen bana yardım edin.”",
+     "trMakine": true
+    },
+    {
+     "text": "“Why are you crying Mama Heron?”\n“I can’t get home to my children.”",
+     "img": "bd10/04.webp",
+     "ar": 2.0,
+     "tr": "“Neden ağlıyorsun Balıkçıl Anne?”\n“Yavrularımın yanına, eve gidemiyorum.”",
+     "trMakine": true
+    },
+    {
+     "text": "“I will help you,” says Lungile.",
+     "img": "bd10/05.webp",
+     "ar": 2.0,
+     "tr": "“Sana yardım edeceğim,” diyor Lungile.",
+     "trMakine": true
+    },
+    {
+     "text": "“Thank you, Lungile!”",
+     "img": "bd10/06.webp",
+     "ar": 2.0,
+     "tr": "“Teşekkür ederim, Lungile!”",
+     "trMakine": true
+    },
+    {
+     "text": "The next day, Gogo sends Lungile to the shop to buy bread.\nOn the way, he stops to play with his friends in the river.",
+     "img": "bd10/07.webp",
+     "ar": 2.0,
+     "tr": "Ertesi gün ninesi Lungile'yi ekmek almak için dükkâna gönderiyor.\nYolda nehirde arkadaşlarıyla oynamak için duruyor.",
+     "trMakine": true
+    },
+    {
+     "text": "Eish! The money is gone.",
+     "img": "bd10/08.webp",
+     "ar": 2.0,
+     "tr": "Eyvah! Para kaybolmuş.",
+     "trMakine": true
+    },
+    {
+     "text": "“Don’t come home until you find that money!”",
+     "img": "bd10/09.webp",
+     "ar": 2.0,
+     "tr": "“O parayı bulmadan eve gelme!”",
+     "trMakine": true
+    },
+    {
+     "text": "“Why are you crying, Lungile?”",
+     "img": "bd10/10.webp",
+     "ar": 2.0,
+     "tr": "“Neden ağlıyorsun, Lungile?”",
+     "trMakine": true
+    },
+    {
+     "text": "“I lost the money Gogo gave me to buy bread. We have no supper now.”\n“I will help you.”",
+     "img": "bd10/11.webp",
+     "ar": 2.0,
+     "tr": "“Ninemin ekmek almam için verdiği parayı kaybettim. Akşam yemeğimiz yok artık.”\n“Sana yardım edeceğim.”",
+     "trMakine": true
+    },
+    {
+     "text": "Mama Heron’s sharp eyes see the coins shining in the water.",
+     "img": "bd10/12.webp",
+     "ar": 2.0,
+     "tr": "Balıkçıl Anne'nin keskin gözleri suda parlayan bozuk paraları görüyor.",
+     "trMakine": true
+    },
+    {
+     "text": "“Thank you, Mama Heron.”",
+     "img": "bd10/13.webp",
+     "ar": 2.0,
+     "tr": "“Teşekkür ederim, Balıkçıl Anne.”",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Andrea Abbott",
+    "illustrator": "Olivia Villet",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "I Will Help You",
+    "sourceUrl": "https://bookdash.org/books/i-will-help-you/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/i-will-help-you/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Fathima Kathrada",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd11",
+   "level": 2,
+   "title": "Karabo’s Question",
+   "pages": [
+    {
+     "text": "Karabo’s Question",
+     "img": "bd11/01.webp",
+     "tr": "Karabo'nun Sorusu",
+     "trMakine": true
+    },
+    {
+     "text": "My sister Kifue chases roosters that crow.\nWhat do I do?\nWhat do I know?",
+     "img": "bd11/02.webp",
+     "tr": "Kız kardeşim Kifue öten horozları kovalar.\nPeki ben ne yaparım?\nBen ne bilirim?",
+     "trMakine": true
+    },
+    {
+     "text": "My brother Katleho has a ball to throw.\nWhat do I do?\nWhat do I know?",
+     "img": "bd11/03.webp",
+     "tr": "Erkek kardeşim Katleho'nun atacak bir topu var.\nPeki ben ne yaparım?\nBen ne bilirim?",
+     "trMakine": true
+    },
+    {
+     "text": "My cousin Kutloano plants seeds in a row.\nWhat do I do?\nWhat do I know?",
+     "img": "bd11/04.webp",
+     "tr": "Kuzenim Kutloano tohumları sıra sıra eker.\nPeki ben ne yaparım?\nBen ne bilirim?",
+     "trMakine": true
+    },
+    {
+     "text": "My cousin Kamohelo leans on her hoe.\nWhat do I do?\nWhat do I know?",
+     "img": "bd11/05.webp",
+     "tr": "Kuzenim Kamohelo çapasına yaslanır.\nPeki ben ne yaparım?\nBen ne bilirim?",
+     "trMakine": true
+    },
+    {
+     "text": "My aunt Keromang has a dress to sew.\nWhat do I do?\nWhat do I know?",
+     "img": "bd11/06.webp",
+     "tr": "Teyzem Keromang'ın dikecek bir elbisesi var.\nPeki ben ne yaparım?\nBen ne bilirim?",
+     "trMakine": true
+    },
+    {
+     "text": "My uncle Khotso herds the cattle that low.\nWhat do I do?\nWhat do I know?",
+     "img": "bd11/07.webp",
+     "tr": "Amcam Khotso möö diyen inekleri güder.\nPeki ben ne yaparım?\nBen ne bilirim?",
+     "trMakine": true
+    },
+    {
+     "text": "Mama dries wheat when the wind does not blow.\nWhat do I do?\nWhat do I know?",
+     "img": "bd11/08.webp",
+     "tr": "Annem rüzgâr esmezken buğdayı kurutur.\nPeki ben ne yaparım?\nBen ne bilirim?",
+     "trMakine": true
+    },
+    {
+     "text": "Papa rides a horse over mountains in snow.\nWhat do I do?\nWhat do I know?",
+     "img": "bd11/09.webp",
+     "tr": "Babam karlı dağlarda ata biner.\nPeki ben ne yaparım?\nBen ne bilirim?",
+     "trMakine": true
+    },
+    {
+     "text": "Grandpa’s slow donkey walks to and fro.\nWhat do I do?\nWhat do I know?",
+     "img": "bd11/10.webp",
+     "tr": "Dedemin ağır eşeği bir oraya bir buraya yürür.\nPeki ben ne yaparım?\nBen ne bilirim?",
+     "trMakine": true
+    },
+    {
+     "text": "Grandma sings songs till the fire burns low.\nWhat do I do?\nWhat do I know?",
+     "img": "bd11/11.webp",
+     "tr": "Ninem ateş sönene kadar şarkı söyler.\nPeki ben ne yaparım?\nBen ne bilirim?",
+     "trMakine": true
+    },
+    {
+     "text": "You know how to say yes.\nYou know how to say no.\nThat’s what you do!\nThat’s what you know!",
+     "img": "bd11/12.webp",
+     "tr": "Sen evet demeyi bilirsin.\nHayır demeyi bilirsin.\nSen bunu yaparsın!\nSen bunu bilirsin!",
+     "trMakine": true
+    },
+    {
+     "text": "Everyone laughs when you put on a show.\nYour work is to play.\nYour work is to grow.",
+     "img": "bd11/13.webp",
+     "tr": "Sen gösteri yapınca herkes güler.\nSenin işin oynamak.\nSenin işin büyümek.",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Liesl Jobson",
+    "illustrator": "Natalie Propa",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "Karabo’s Question",
+    "sourceUrl": "https://bookdash.org/books/karabos-question/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/karabos-question/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Marike Beyleveld",
+    "editor": "Elise Varga",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd12",
+   "level": 2,
+   "title": "Lara the Yellow Ladybird",
+   "pages": [
+    {
+     "text": "Lara the Yellow Ladybird",
+     "img": "bd12/01.webp",
+     "tr": "Sarı Uğur Böceği Lara",
+     "trMakine": true
+    },
+    {
+     "text": "Lara the ladybird was a special bug.\nUnlike all her friends, she had bright yellow wings.",
+     "img": "bd12/02.webp",
+     "tr": "Uğur böceği Lara özel bir böcekti.\nBütün arkadaşlarından farklı olarak parlak sarı kanatları vardı.",
+     "trMakine": true
+    },
+    {
+     "text": "Everyone loved her yellow wings.\nEach morning, Bibi Butterfly said hello.\nAnd Manto Mantis always waved.",
+     "img": "bd12/03.webp",
+     "ar": 3.23,
+     "tr": "Herkes onun sarı kanatlarını severdi.\nHer sabah Kelebek Bibi ona merhaba derdi.\nPeygamberdevesi Manto da hep el sallardı.",
+     "trMakine": true
+    },
+    {
+     "text": "Even Sesa, the sulky spider, was happy to see her.\nAt school, she played with lots of friends.",
+     "img": "bd12/04.webp",
+     "ar": 2.0,
+     "tr": "Somurtkan örümcek Sesa bile onu görünce sevinirdi.\nOkulda pek çok arkadaşıyla oynardı.",
+     "trMakine": true
+    },
+    {
+     "text": "But Lara wanted to be like the other ladybirds.\n“I wish I had red wings like you, Mama,” she cried.",
+     "img": "bd12/05.webp",
+     "tr": "Ama Lara öteki uğur böcekleri gibi olmak istiyordu.\n“Keşke senin gibi kırmızı kanatlarım olsa, Anne,” diye ağladı.",
+     "trMakine": true
+    },
+    {
+     "text": "So one day, to cheer her up, Lara’s mother painted her wings bright red.",
+     "img": "bd12/06.webp",
+     "tr": "Bir gün annesi, onu neşelendirmek için kanatlarını parlak kırmızıya boyadı.",
+     "trMakine": true
+    },
+    {
+     "text": "The next morning, nobody greeted Lara on her way to school.",
+     "img": "bd12/07.webp",
+     "ar": 2.0,
+     "tr": "Ertesi sabah okula giderken kimse Lara'yı selamlamadı.",
+     "trMakine": true
+    },
+    {
+     "text": "And when she got there, none of her friends said hello.",
+     "img": "bd12/08.webp",
+     "ar": 2.0,
+     "tr": "Okula vardığında da arkadaşlarından hiçbiri merhaba demedi.",
+     "trMakine": true
+    },
+    {
+     "text": "Lara sat all alone. No one noticed her new red wings.\nUntil Miss Miya spotted her and said: “You’ve painted your lovely yellow wings!”",
+     "img": "bd12/09.webp",
+     "tr": "Lara tek başına oturdu. Kimse yeni kırmızı kanatlarını fark etmedi.\nTa ki Öğretmen Miya onu görüp “Güzel sarı kanatlarını boyamışsın!” diyene kadar.",
+     "trMakine": true
+    },
+    {
+     "text": "Lara’s classmates were shocked.\n“Your wings are special!”\n“So unique!” “So rare!”",
+     "img": "bd12/10.webp",
+     "ar": 2.0,
+     "tr": "Lara'nın sınıf arkadaşları çok şaşırdı.\n“Senin kanatların özel!”\n“Eşsiz!” “Çok nadir!”",
+     "trMakine": true
+    },
+    {
+     "text": "“Lara,” Miss Miya said, “your yellow wings are what make you you.\nLike Sipho’s spot ... and Sally’s legs.”",
+     "img": "bd12/11.webp",
+     "tr": "“Lara,” dedi Öğretmen Miya, “seni sen yapan şey sarı kanatların.\nTıpkı Sipho'nun beneği ... ve Sally'nin bacakları gibi.”",
+     "trMakine": true
+    },
+    {
+     "text": "Back home, Lara took a long bath and scrubbed until her golden wings gleamed.\n“I’ll never paint my wings again!” she thought.\nExcept, maybe once or twice ...",
+     "img": "bd12/12.webp",
+     "ar": 2.0,
+     "tr": "Eve dönünce Lara uzun bir banyo yaptı ve altın sarısı kanatları parlayana kadar ovaladı.\n“Kanatlarımı bir daha asla boyamayacağım!” diye düşündü.\nBelki bir iki kez hariç ...",
+     "trMakine": true
+    },
+    {
+     "text": "To try a bit of purple ... or something nice.\nBut not for ever and just for fun.",
+     "img": "bd12/13.webp",
+     "ar": 2.0,
+     "tr": "Biraz mor denemek için ... ya da güzel bir renk.\nAma sonsuza dek değil, sadece eğlence için.",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Martha Evans",
+    "illustrator": "Catherine Holtzhausen",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "Lara the Yellow Ladybird",
+    "sourceUrl": "https://bookdash.org/books/lara-the-yellow-ladybird/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/lara-the-yellow-ladybird/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Nadene Kriel",
+    "editor": "Ester Levinrad",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd13",
+   "level": 2,
+   "title": "Little Ant's Big Plan",
+   "pages": [
+    {
+     "text": "Little Ant's Big Plan",
+     "img": "bd13/01.webp",
+     "tr": "Küçük Karınca'nın Büyük Planı",
+     "trMakine": true
+    },
+    {
+     "text": "Little Ant loved to read. Little Ant was often teased.\n“Ants don’t read. Ants must feed. Ants collect the food they need.”",
+     "img": "bd13/02.webp",
+     "tr": "Küçük Karınca okumayı çok severdi. Küçük Karınca'yla sık sık dalga geçerlerdi.\n“Karıncalar okumaz. Karıncalar yemek toplar. Karıncalar ihtiyaçları olan yiyeceği biriktirir.”",
+     "trMakine": true
+    },
+    {
+     "text": "Little Ant would read all day, he’d read and read the day away.\nThe other ants took what they found to store for winter underground.",
+     "img": "bd13/03.webp",
+     "ar": 2.0,
+     "tr": "Küçük Karınca bütün gün okur, okur da okurdu, gün böyle geçerdi.\nÖteki karıncalar buldukları yiyecekleri kış için toprağın altına taşırdı.",
+     "trMakine": true
+    },
+    {
+     "text": "His mum and dad got really mad, and Little Ant felt really bad.",
+     "img": "bd13/04.webp",
+     "tr": "Annesiyle babası çok kızdı, Küçük Karınca da çok üzüldü.",
+     "trMakine": true
+    },
+    {
+     "text": "In autumn when the leaves fall down, the ants must keep food underground.",
+     "img": "bd13/05.webp",
+     "tr": "Sonbaharda yapraklar dökülünce karıncalar yiyecekleri toprağın altında saklamalı.",
+     "trMakine": true
+    },
+    {
+     "text": "The Queen wants food to fill the store, so all the ants must work some more.",
+     "img": "bd13/06.webp",
+     "tr": "Kraliçe ambarın dolmasını istiyor, bu yüzden bütün karıncalar daha çok çalışmalı.",
+     "trMakine": true
+    },
+    {
+     "text": "Little Ant begins to shout about a place he read about.\n“A restaurant is what we need, a place where people go to feed.\nIt says so in the books I read.”",
+     "img": "bd13/07.webp",
+     "tr": "Küçük Karınca kitapta okuduğu bir yeri bağırarak anlatmaya başlar.\n“Bize bir lokanta lazım, insanların yemek yemeye gittiği bir yer.\nOkuduğum kitaplarda böyle yazıyor.”",
+     "trMakine": true
+    },
+    {
+     "text": "The ants go marching one by one.\nThey march into the setting sun.",
+     "img": "bd13/08.webp",
+     "tr": "Karıncalar birer birer yürüyor.\nBatan güneşe doğru yürüyorlar.",
+     "trMakine": true
+    },
+    {
+     "text": "And Little Ant said “Hey, there’s one!”",
+     "img": "bd13/09.webp",
+     "ar": 2.0,
+     "tr": "Küçük Karınca da “Hey, işte bir tane!” dedi.",
+     "trMakine": true
+    },
+    {
+     "text": "The ants go marching one by one, carrying a burger, carrying a bun.",
+     "img": "bd13/10.webp",
+     "tr": "Karıncalar birer birer yürüyor, bir hamburger taşıyor, bir çörek taşıyorlar.",
+     "trMakine": true
+    },
+    {
+     "text": "When they return the Queen is glad.\nThe stores are full. They cheer like mad.",
+     "img": "bd13/11.webp",
+     "ar": 2.0,
+     "tr": "Geri döndüklerinde Kraliçe çok seviniyor.\nAmbarlar dolu. Çılgınlar gibi sevinç çığlıkları atıyorlar.",
+     "trMakine": true
+    },
+    {
+     "text": "Ant gets hugs from mum and dad.",
+     "img": "bd13/12.webp",
+     "tr": "Karınca annesiyle babasından sarılmalar alıyor.",
+     "trMakine": true
+    },
+    {
+     "text": "His baby sister takes his hand “Now I think I understand.”\n“The way you love to read a book ... Makes me want to take a look.”",
+     "img": "bd13/13.webp",
+     "tr": "Bebek kız kardeşi onun elini tutuyor: “Şimdi anladım galiba.”\n“Kitap okumayı bu kadar sevmen ... benim de bakasım geliyor.”",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Candice Dingwall",
+    "illustrator": "Steven McKimmie",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "Little Ant’s Big Plan",
+    "sourceUrl": "https://bookdash.org/books/little-ants-big-plan/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/little-ants-big-plan/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Telri Stoop",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd14",
+   "level": 2,
+   "title": "Londi the Dreaming Girl",
+   "pages": [
+    {
+     "text": "Londi the Dreaming Girl",
+     "img": "bd14/01.webp",
+     "tr": "Hayalperest Kız Londi",
+     "trMakine": true
+    },
+    {
+     "text": "Londi was a dreaming girl. Up in the sky, she didn’t see clouds.",
+     "img": "bd14/02.webp",
+     "ar": 2.0,
+     "tr": "Londi hayal kurmayı seven bir kızdı. Gökyüzüne bakınca bulut görmezdi.",
+     "trMakine": true
+    },
+    {
+     "text": "Instead Londi saw flying geese, jumping fish, and fluffy sheep running home.",
+     "img": "bd14/03.webp",
+     "ar": 2.0,
+     "tr": "Onun yerine uçan kazlar, zıplayan balıklar ve eve koşan pamuk gibi koyunlar görürdü.",
+     "trMakine": true
+    },
+    {
+     "text": "One afternoon, Gogo came outside, looking tired.\n“Londi, stop dreaming!” she said. “It’s time to go and fetch the water.”",
+     "img": "bd14/04.webp",
+     "ar": 2.0,
+     "tr": "Bir öğleden sonra ninesi yorgun bir hâlde dışarı çıktı.\n“Londi, hayal kurmayı bırak!” dedi. “Su getirmeye gitme zamanı.”",
+     "trMakine": true
+    },
+    {
+     "text": "Londi stood up and smiled at her feet.\n“Let’s go, feet! You know the way there!”",
+     "img": "bd14/05.webp",
+     "ar": 2.0,
+     "tr": "Londi ayağa kalktı ve ayaklarına gülümsedi.\n“Hadi gidelim, ayaklar! Yolu biliyorsunuz!”",
+     "trMakine": true
+    },
+    {
+     "text": "Londi started walking to the tap. She hopped over the rocks.\nShe crept past Mama Neli’s house. She dashed down the path.",
+     "img": "bd14/06.webp",
+     "ar": 2.0,
+     "tr": "Londi çeşmeye doğru yürümeye başladı. Taşların üzerinden zıpladı.\nNeli Teyze'nin evinin önünden sessizce geçti. Patikadan aşağı koştu.",
+     "trMakine": true
+    },
+    {
+     "text": "The line at the tap was long. “Oh no!” Londi said to her feet.\n“We’ll have to wait. Let’s stay in line. No dreaming away!”",
+     "img": "bd14/07.webp",
+     "ar": 2.0,
+     "tr": "Çeşmenin önündeki sıra uzundu. “Eyvah!” dedi Londi ayaklarına.\n“Beklememiz gerekecek. Sırada duralım. Hayal kurmak yok!”",
+     "trMakine": true
+    },
+    {
+     "text": "Ooh! Londi thought. But what’s that shining over there?\nI wonder who lost their shoe?",
+     "img": "bd14/08.webp",
+     "ar": 2.0,
+     "tr": "Ooo! diye düşündü Londi. Ama şurada parlayan ne?\nAcaba kim ayakkabısını kaybetti?",
+     "trMakine": true
+    },
+    {
+     "text": "Did it belong to a girl like me?\nOr something else...",
+     "img": "bd14/09.webp",
+     "ar": 2.0,
+     "tr": "Benim gibi bir kızın mıydı?\nYoksa başka bir şeyin mi...",
+     "trMakine": true
+    },
+    {
+     "text": "And what’s that under there?\nCheep! Cheep!",
+     "img": "bd14/10.webp",
+     "ar": 2.0,
+     "tr": "Peki şunun altındaki ne?\nCik! Cik!",
+     "trMakine": true
+    },
+    {
+     "text": "And what’s that big shadow? Uh oh, it’s Gogo!\n“Londi, your bucket nearly rolled away!”\n“Sorry, Gogo. I dreamed too far, again.”",
+     "img": "bd14/11.webp",
+     "tr": "Peki şu büyük gölge ne? Eyvah, bu ninem!\n“Londi, kovan az kalsın yuvarlanıp gidiyordu!”\n“Özür dilerim nineciğim. Yine çok uzaklara daldım.”",
+     "trMakine": true
+    },
+    {
+     "text": "They filled up the bucket together. Londi watched the big sun sink into the hills.\n“Come let’s go, my dreaming girl,” said Gogo.",
+     "img": "bd14/12.webp",
+     "ar": 2.0,
+     "tr": "Kovayı birlikte doldurdular. Londi kocaman güneşin tepelerin ardına batışını izledi.\n“Hadi gidelim, benim hayalperest kızım,” dedi ninesi.",
+     "trMakine": true
+    },
+    {
+     "text": "“Look, Gogo! There’s a pink pig in the sky!”\n“Oh Londi... It’s just a cloud,” Gogo sighed.\nLondi took Gogo’s hand and they walked home together happily.",
+     "img": "bd14/13.webp",
+     "ar": 2.0,
+     "tr": "“Bak nine! Gökyüzünde pembe bir domuz var!”\n“Ah Londi... O sadece bir bulut,” diye iç çekti ninesi.\nLondi ninesinin elini tuttu ve mutlu mutlu eve yürüdüler.",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Nathalie Koenig",
+    "illustrator": "Lauren Holliday",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "Londi the Dreaming Girl",
+    "sourceUrl": "https://bookdash.org/books/londi-the-dreaming-girl/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/londi-the-dreaming-girl/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Nick Mulgrew",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd15",
+   "level": 2,
+   "title": "Rafiki’s Style",
+   "pages": [
+    {
+     "text": "Rafiki’s Style",
+     "img": "bd15/01.webp",
+     "tr": "Rafiki'nin Tarzı",
+     "trMakine": true
+    },
+    {
+     "text": "On Sunday, Jimmy Zogba scored the winning goal.",
+     "img": "bd15/02.webp",
+     "ar": 2.0,
+     "tr": "Pazar günü Jimmy Zogba maçı kazandıran golü attı.",
+     "trMakine": true
+    },
+    {
+     "text": "On Monday, the Cool Cat Crew strutted by.",
+     "img": "bd15/03.webp",
+     "ar": 2.0,
+     "tr": "Pazartesi günü Havalı Kediler Takımı caka satarak geçti.",
+     "trMakine": true
+    },
+    {
+     "text": "“Hey, Rafiki, where’s your zebra hair? Your hair’s so plain, like you don’t care.”",
+     "img": "bd15/04.webp",
+     "ar": 2.0,
+     "tr": "“Hey Rafiki, zebra saçın nerede? Saçın çok sade, sanki hiç umursamıyorsun.”",
+     "trMakine": true
+    },
+    {
+     "text": "“Hey, Rafiki, where’s your fake tattoo? Your skin’s so boring. You are too.”",
+     "img": "bd15/05.webp",
+     "ar": 2.0,
+     "tr": "“Hey Rafiki, sahte dövmen nerede? Derin çok sıkıcı. Sen de öylesin.”",
+     "trMakine": true
+    },
+    {
+     "text": "“Hey, Rafiki, where’s your bling? Your teeth are wonky, that’s the thing.”",
+     "img": "bd15/06.webp",
+     "ar": 2.0,
+     "tr": "“Hey Rafiki, parıltılı takıların nerede? Dişlerin yamuk, işte mesele bu.”",
+     "trMakine": true
+    },
+    {
+     "text": "That day, Rafiki walked home slowly.",
+     "img": "bd15/07.webp",
+     "ar": 2.0,
+     "tr": "O gün Rafiki eve yavaş yavaş yürüdü.",
+     "trMakine": true
+    },
+    {
+     "text": "“Auntie, can I have zebra hair?”\n“I can’t cut you zebra hair. Actually, I wouldn’t dare.”",
+     "img": "bd15/08.webp",
+     "ar": 2.0,
+     "tr": "“Teyze, bana zebra saç yapar mısın?”\n“Sana zebra saç kesemem. Aslında buna cesaret bile edemem.”",
+     "trMakine": true
+    },
+    {
+     "text": "“My skin’s so boring, Sisi. Can you make a fake tattoo?”\n“You don’t need one to look like you.”",
+     "img": "bd15/09.webp",
+     "ar": 2.0,
+     "tr": "“Derim çok sıkıcı, abla. Bana sahte dövme yapar mısın?”\n“Kendin gibi görünmek için ona ihtiyacın yok.”",
+     "trMakine": true
+    },
+    {
+     "text": "“Mkhulu, I wish I had some bling.” “Bling, my child, don’t mean a thing.”",
+     "img": "bd15/10.webp",
+     "ar": 2.0,
+     "tr": "“Dede, keşke parıltılı takılarım olsa.” “Parıltı mı yavrum, hiçbir anlamı yok.”",
+     "trMakine": true
+    },
+    {
+     "text": "The next weekend, Santi Ramires scored the winning goal.",
+     "img": "bd15/11.webp",
+     "ar": 2.0,
+     "tr": "Sonraki hafta sonu maçı kazandıran golü Santi Ramires attı.",
+     "trMakine": true
+    },
+    {
+     "text": "On Monday, the Cool Cat Crew strutted by.\n“Hey, Rafiki! Looking fine!”",
+     "img": "bd15/12.webp",
+     "ar": 2.0,
+     "tr": "Pazartesi günü Havalı Kediler Takımı caka satarak geçti.\n“Hey Rafiki! Çok iyi görünüyorsun!”",
+     "trMakine": true
+    },
+    {
+     "text": "Rafiki shrugged. “I look like me; this style is mine.”",
+     "img": "bd15/13.webp",
+     "ar": 2.0,
+     "tr": "Rafiki omuz silkti. “Ben kendim gibi görünüyorum; bu tarz benim.”",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Louis Greenberg",
+    "illustrator": "Audrey Anderson",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "Rafiki’s Style",
+    "sourceUrl": "https://bookdash.org/books/rafikis-style/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/rafikis-style/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Wesley Thompson",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd16",
+   "level": 2,
+   "title": "Sleepy Mr Sloth",
+   "pages": [
+    {
+     "text": "Sleepy Mr Sloth",
+     "img": "bd16/01.webp",
+     "tr": "Uykucu Bay Tembelhayvan",
+     "trMakine": true
+    },
+    {
+     "text": "One day, Mr Sloth came to visit. He said:\nI’m sleepy! I need a good branch for a bed!",
+     "img": "bd16/02.webp",
+     "tr": "Bir gün Bay Tembelhayvan ziyarete geldi. Dedi ki:\nUykum geldi! Yatak için iyi bir dal lazım!",
+     "trMakine": true
+    },
+    {
+     "text": "I’m quite good at climbing. I know how to swing.\nBut sleeping’s my favourite, favourite thing!",
+     "img": "bd16/03.webp",
+     "tr": "Tırmanmada oldukça iyiyimdir. Sallanmayı da bilirim.\nAma uyumak en sevdiğim, en en sevdiğim şey!",
+     "trMakine": true
+    },
+    {
+     "text": "This branch looks lovely! I think I’ll sleep here.\nAnd you? Don’t you think that’s a splendid idea?",
+     "img": "bd16/04.webp",
+     "tr": "Bu dal çok güzel görünüyor! Sanırım burada uyuyacağım.\nYa sen? Sence de harika bir fikir değil mi?",
+     "trMakine": true
+    },
+    {
+     "text": "Oh no, Mr Sloth! A giraffe’s eating there!\nHe might think you’re lunch and start nibbling your hair!",
+     "img": "bd16/05.webp",
+     "tr": "Eyvah, Bay Tembelhayvan! Orada bir zürafa yemek yiyor!\nSeni öğle yemeği sanıp saçını kemirmeye başlayabilir!",
+     "trMakine": true
+    },
+    {
+     "text": "This branch looks lovely! I think I’ll sleep here.\nAnd you? Don’t you think that’s a splendid idea?",
+     "img": "bd16/06.webp",
+     "tr": "Bu dal çok güzel görünüyor! Sanırım burada uyuyacağım.\nYa sen? Sence de harika bir fikir değil mi?",
+     "trMakine": true
+    },
+    {
+     "text": "Oh no, Mr Sloth! There’s a beehive right there!\nYou’ll never get sleep with those bees everywhere!",
+     "img": "bd16/07.webp",
+     "tr": "Eyvah, Bay Tembelhayvan! Tam orada bir arı kovanı var!\nHer yerde arılar varken hiç uyuyamazsın!",
+     "trMakine": true
+    },
+    {
+     "text": "This branch looks lovely! I think I’ll sleep here.\nAnd you? Don’t you think that’s a splendid idea?",
+     "img": "bd16/08.webp",
+     "tr": "Bu dal çok güzel görünüyor! Sanırım burada uyuyacağım.\nYa sen? Sence de harika bir fikir değil mi?",
+     "trMakine": true
+    },
+    {
+     "text": "Oh no, Mr Sloth, that’s a snake over there!\nNot a branch! Poor old snake. You gave him quite a scare.",
+     "img": "bd16/09.webp",
+     "tr": "Eyvah, Bay Tembelhayvan, şuradaki bir yılan!\nDal değil o! Zavallı yılan. Onu epey korkuttun.",
+     "trMakine": true
+    },
+    {
+     "text": "This branch looks lovely! I think I’ll sleep here.\nAnd you? Don’t you think that’s a splendid idea?",
+     "img": "bd16/10.webp",
+     "tr": "Bu dal çok güzel görünüyor! Sanırım burada uyuyacağım.\nYa sen? Sence de harika bir fikir değil mi?",
+     "trMakine": true
+    },
+    {
+     "text": "Oh no, Mr Sloth! There’s a bird squawking there!\nYou’ll never get sleep with that noise in the air!",
+     "img": "bd16/11.webp",
+     "tr": "Eyvah, Bay Tembelhayvan! Orada ciyaklayan bir kuş var!\nHavada bu gürültü varken hiç uyuyamazsın!",
+     "trMakine": true
+    },
+    {
+     "text": "Try climb one more branch, Mr Sloth! they all said.\nAnd that branch was just the right one for his bed.",
+     "img": "bd16/12.webp",
+     "tr": "Bir dala daha tırmanmayı dene, Bay Tembelhayvan! dedi hepsi.\nVe o dal tam da onun yatağı için gereken daldı.",
+     "trMakine": true
+    },
+    {
+     "text": "The bird and the snake, the giraffe and each bee\nwere happy to have Mr Sloth in their tree.",
+     "img": "bd16/13.webp",
+     "tr": "Kuş da yılan da, zürafa da her bir arı da\nBay Tembelhayvan ağaçlarında olduğu için çok mutluydu.",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Paul Kennedy",
+    "illustrator": "Graham Paterson",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "Sleepy Mr Sloth",
+    "sourceUrl": "https://bookdash.org/books/sleepy-mr-sloth/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/sleepy-mr-sloth/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Nick Mulgrew",
+    "editor": "Arthur Attwell",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd17",
+   "level": 2,
+   "title": "Thato’s Birthday Surprise",
+   "pages": [
+    {
+     "text": "Thato’s Birthday Surprise",
+     "img": "bd17/01.webp",
+     "tr": "Thato'nun Doğum Günü Sürprizi",
+     "trMakine": true
+    },
+    {
+     "text": "It is one week until Thato’s birthday.\nThat’s seven whole days!",
+     "img": "bd17/02.webp",
+     "tr": "Thato'nun doğum gününe bir hafta var.\nTam yedi gün!",
+     "trMakine": true
+    },
+    {
+     "text": "His mama says: “Your birthday present will be a BIG surprise!”\nThato wonders: what will it be?",
+     "img": "bd17/03.webp",
+     "tr": "Annesi diyor ki: “Doğum günü hediyen KOCAMAN bir sürpriz olacak!”\nThato merak ediyor: Acaba ne olacak?",
+     "trMakine": true
+    },
+    {
+     "text": "On Monday Thato thinks:\n“Maybe I will get giant wings so I can fly high in the sky like a bird...”",
+     "img": "bd17/04.webp",
+     "tr": "Pazartesi Thato düşünüyor:\n“Belki kocaman kanatlarım olur da bir kuş gibi gökyüzünde yükseklerde uçarım...”",
+     "trMakine": true
+    },
+    {
+     "text": "On Tuesday Thato thinks:\n“Maybe I will have a birthday cake as big as a house!”",
+     "img": "bd17/05.webp",
+     "tr": "Salı Thato düşünüyor:\n“Belki ev kadar büyük bir doğum günü pastam olur!”",
+     "trMakine": true
+    },
+    {
+     "text": "On Wednesday Thato thinks:\n“Maybe I will get a rocket ship to whizz up to the moon.",
+     "img": "bd17/06.webp",
+     "tr": "Çarşamba Thato düşünüyor:\n“Belki aya vınlayarak gideceğim bir roketim olur.",
+     "trMakine": true
+    },
+    {
+     "text": "On Thursday Thato thinks:\n“Maybe I will get fins so I can swim under the water like a fish.”",
+     "img": "bd17/07.webp",
+     "tr": "Perşembe Thato düşünüyor:\n“Belki yüzgeçlerim olur da bir balık gibi suyun altında yüzerim.”",
+     "trMakine": true
+    },
+    {
+     "text": "On Friday Thato thinks:\n“Maybe I will get magic soccer boots and score a thousand goals!”",
+     "img": "bd17/08.webp",
+     "tr": "Cuma Thato düşünüyor:\n“Belki sihirli futbol ayakkabılarım olur ve bin gol atarım!”",
+     "trMakine": true
+    },
+    {
+     "text": "On Saturday Thato thinks:\n“Maybe I will get a key that opens a box filled with treasure!”",
+     "img": "bd17/09.webp",
+     "tr": "Cumartesi Thato düşünüyor:\n“Belki hazine dolu bir sandığı açan bir anahtarım olur!”",
+     "trMakine": true
+    },
+    {
+     "text": "On Sunday it is Thato’s birthday.\nMama smiles and says: “Come and see your surprise!”",
+     "img": "bd17/10.webp",
+     "tr": "Pazar günü Thato'nun doğum günü.\nAnnesi gülümseyip diyor ki: “Gel de sürprizini gör!”",
+     "trMakine": true
+    },
+    {
+     "text": "It is the best present ever.\nThato’s big brother Kudzai has come to visit all the way from the big city!",
+     "img": "bd17/11.webp",
+     "tr": "Bu şimdiye kadarki en güzel hediye.\nThato'nun ağabeyi Kudzai ta büyük şehirden ziyarete gelmiş!",
+     "trMakine": true
+    },
+    {
+     "text": "Thato smiles and smiles and his big brother lifts him up in the air and hugs him.\nKudzai asks: “What do you want to do for your birthday, little brother?”",
+     "img": "bd17/12.webp",
+     "tr": "Thato gülümsedikçe gülümsüyor, ağabeyi onu havaya kaldırıp sarılıyor.\nKudzai soruyor: “Doğum gününde ne yapmak istersin, küçük kardeşim?”",
+     "trMakine": true
+    },
+    {
+     "text": "And Thato knows exactly what they will do the whole day long.",
+     "img": "bd17/13.webp",
+     "tr": "Thato da bütün gün ne yapacaklarını çok iyi biliyor.",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Corinne Rosmarin",
+    "illustrator": "Brad Cuzen",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "Thato’s Birthday Surprise",
+    "sourceUrl": "https://bookdash.org/books/thatos-birthday-surprise/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/thatos-birthday-surprise/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Jodi Houareau",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd18",
+   "level": 2,
+   "title": "Walking Together",
+   "pages": [
+    {
+     "text": "Walking Together",
+     "img": "bd18/01.webp",
+     "tr": "Birlikte Yürüyoruz",
+     "trMakine": true
+    },
+    {
+     "text": "When we go walking and the road is long, we’ll walk together singing a song.",
+     "img": "bd18/02.webp",
+     "tr": "Yürüyüşe çıktığımızda yol uzunsa, şarkı söyleyerek birlikte yürürüz.",
+     "trMakine": true
+    },
+    {
+     "text": "I am with you and you are with me.\nA journey is fun with our family.",
+     "img": "bd18/03.webp",
+     "tr": "Ben seninleyim, sen de benimlesin.\nAilemizle yolculuk çok eğlenceli.",
+     "trMakine": true
+    },
+    {
+     "text": "I’ll keep you cosy like a mother hen.\nShe keeps her chicks warm under her wing.",
+     "img": "bd18/04.webp",
+     "tr": "Seni bir anne tavuk gibi sıcacık tutacağım.\nO da civcivlerini kanatlarının altında sıcak tutar.",
+     "trMakine": true
+    },
+    {
+     "text": "If the rain starts to fall down from the sky, like that good hat I’ll keep your face dry.",
+     "img": "bd18/05.webp",
+     "tr": "Gökyüzünden yağmur yağmaya başlarsa, o güzel şapka gibi yüzünü kuru tutacağım.",
+     "trMakine": true
+    },
+    {
+     "text": "If storm clouds get angry and grumble and moan, be brave, why cry?\nYou’re not alone.",
+     "img": "bd18/06.webp",
+     "tr": "Fırtına bulutları kızıp homurdanır ve inlerse, cesur ol, neden ağlayasın?\nYalnız değilsin.",
+     "trMakine": true
+    },
+    {
+     "text": "We’re walking together so we never get bored.\nLook up! Look around!\nSee where we’ve explored!",
+     "img": "bd18/07.webp",
+     "tr": "Birlikte yürüyoruz, bu yüzden hiç sıkılmıyoruz.\nYukarı bak! Etrafına bak!\nBak nerelere gittik!",
+     "trMakine": true
+    },
+    {
+     "text": "If you see something that’s funny to see, I don’t want to miss it.\nPlease share it with me!",
+     "img": "bd18/08.webp",
+     "tr": "Görülecek komik bir şey görürsen, onu kaçırmak istemem.\nLütfen bana da göster!",
+     "trMakine": true
+    },
+    {
+     "text": "If your feet start to hurt from the distance we’ve passed, don’t worry, we’ve made it!\nHere’s the clinic at last.",
+     "img": "bd18/09.webp",
+     "tr": "Bu kadar yol yürüdükten sonra ayakların acırsa, merak etme, vardık!\nİşte sonunda sağlık ocağı.",
+     "trMakine": true
+    },
+    {
+     "text": "We all need to check our throat, lungs and ears.\nGet strong as you grow, it’s no reason for tears.",
+     "img": "bd18/10.webp",
+     "tr": "Hepimizin boğazını, ciğerlerini ve kulaklarını kontrol ettirmesi gerek.\nBüyüdükçe güçlen, ağlamak için bir neden yok.",
+     "trMakine": true
+    },
+    {
+     "text": "Do you think it’s scary?\nHere, hold my hand.\nShe’ll check your blood pressure with this clever armband.",
+     "img": "bd18/11.webp",
+     "ar": 1.52,
+     "tr": "Sence korkutucu mu?\nAl, elimi tut.\nBu akıllı kol bandıyla tansiyonunu ölçecek.",
+     "trMakine": true
+    },
+    {
+     "text": "They give us our medicine, tell us what we should know, to keep us all healthy.\nNow back home we go.",
+     "img": "bd18/12.webp",
+     "tr": "Bize ilacımızı veriyorlar, hepimizin sağlıklı kalması için bilmemiz gerekenleri anlatıyorlar.\nŞimdi eve dönüyoruz.",
+     "trMakine": true
+    },
+    {
+     "text": "It’s okay to be tired, there’s so much we’ve seen.\nNow it’s your bedtime.\nSleep well and sweet dreams.",
+     "img": "bd18/13.webp",
+     "ar": 1.63,
+     "tr": "Yorulmak normal, ne çok şey gördük.\nŞimdi uyku vakti.\nİyi uykular, tatlı rüyalar.",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Jade Mathieson Duckitt",
+    "illustrator": "Louwrisa Blaauw",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "Walking Together",
+    "sourceUrl": "https://bookdash.org/books/walking-together/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/walking-together/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Bianca de Jong",
+    "editor": "Elise Varga",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd19",
+   "level": 3,
+   "title": "Why Is Nita Upside Down?",
+   "pages": [
+    {
+     "text": "Why Is Nita Upside Down?",
+     "img": "bd19/01.webp",
+     "tr": "Nita Neden Baş Aşağı?",
+     "trMakine": true
+    },
+    {
+     "text": "Nita’s hanging upside down, her long hair tickling at the ground.\nThe trees, the grass, the everything is all the wrong way round.",
+     "img": "bd19/02.webp",
+     "tr": "Nita baş aşağı sallanıyor, uzun saçları yeri gıdıklıyor.\nAğaçlar, çimenler, her şey ters dönmüş duruyor.",
+     "trMakine": true
+    },
+    {
+     "text": "Her feet, they poke into the sky. Little Navi’s walking by.\nHe says ‘I’ve seen you here before. You’re upside down again! What for?’",
+     "img": "bd19/03.webp",
+     "tr": "Ayakları gökyüzüne uzanıyor. Küçük Navi oradan geçiyor.\nDiyor ki ‘Seni burada daha önce görmüştüm. Yine baş aşağısın! Neden?’",
+     "trMakine": true
+    },
+    {
+     "text": "His feet swim lightly in the air. She tries to hide behind her hair.\n‘It’s h-h-h-hard to t-t-talk’, she says to him. ‘I’m not the same. I don’t fit in.",
+     "img": "bd19/04.webp",
+     "tr": "Ayakları havada hafifçe yüzüyor. Nita saçlarının arkasına saklanmaya çalışıyor.\n‘K-k-k-konuşmak z-z-zor,’ diyor ona. ‘Ben aynı değilim. Uyum sağlayamıyorum.’",
+     "trMakine": true
+    },
+    {
+     "text": "Navi takes her by the hand. He wants to help her understand.\nThey climb to Navi’s look-out spot. From up here they can see a lot.\nThey perch and have a quiet stare at children playing here and there.",
+     "img": "bd19/05.webp",
+     "tr": "Navi onun elinden tutuyor. Anlamasına yardım etmek istiyor.\nNavi'nin gözetleme yerine tırmanıyorlar. Buradan her yer görünüyor.\nTünüyorlar ve orada burada oynayan çocukları sessizce izliyorlar.",
+     "trMakine": true
+    },
+    {
+     "text": "Those kids are not the same at all.\nAbe’s round.\nChi's freckled.",
+     "img": "bd19/06.webp",
+     "ar": 2.0,
+     "tr": "O çocuklar hiç aynı değil.\nAbe tombul.\nChi çilli.",
+     "trMakine": true
+    },
+    {
+     "text": "Lala’s extra tall.",
+     "img": "bd19/07.webp",
+     "tr": "Lala çok uzun.",
+     "trMakine": true
+    },
+    {
+     "text": "Bambam’s wild and must be free, while Lulu's reading quietly.",
+     "img": "bd19/08.webp",
+     "ar": 2.0,
+     "tr": "Bambam vahşi ve özgür olmalı, Lulu ise sessizce kitap okuyor.",
+     "trMakine": true
+    },
+    {
+     "text": "Look at Freya's crazy hair.",
+     "img": "bd19/09.webp",
+     "tr": "Freya'nın çılgın saçlarına bak.",
+     "trMakine": true
+    },
+    {
+     "text": "And Sid wears glasses everywhere.",
+     "img": "bd19/10.webp",
+     "tr": "Sid de her yerde gözlük takıyor.",
+     "trMakine": true
+    },
+    {
+     "text": "And me, I am just skin and bone.\nAnd you are you. You’re not alone.\nEach human’s sort of strange, you see. That makes you just the same, like me.\nThis world is really one big game. To play, we can’t all be the same.",
+     "img": "bd19/11.webp",
+     "tr": "Bana gelince, ben bir deri bir kemiğim.\nSen de sensin. Yalnız değilsin.\nHer insan biraz tuhaftır, görüyor musun? İşte bu seni de benim gibi yapar.\nBu dünya aslında büyük bir oyun. Oynamak için hepimiz aynı olamayız.",
+     "trMakine": true
+    },
+    {
+     "text": "Nita feels the right way round, thanks to the new friend she's found.\nUpside down was never fun.\nNow she plays with everyone.",
+     "img": "bd19/12.webp",
+     "tr": "Nita yeni bulduğu arkadaşı sayesinde kendini doğru yönde hissediyor.\nBaş aşağı olmak hiç eğlenceli değildi.\nŞimdi herkesle oynuyor.",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Roxana Bouwer",
+    "illustrator": "Sarah Bouwer",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "Why is Nita Upside Down?",
+    "sourceUrl": "https://bookdash.org/books/why-is-nita-upside-down/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/why-is-nita-upside-down/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Emma Hearne",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd20",
+   "level": 3,
+   "title": "Amazing Daisy!",
+   "pages": [
+    {
+     "text": "Amazing Daisy!",
+     "img": "bd20/01.webp",
+     "tr": "Muhteşem Daisy!",
+     "trMakine": true
+    },
+    {
+     "text": "Once upon a time on a little farm near a little village there lived a little chicken called Daisy.",
+     "img": "bd20/02.webp",
+     "ar": 2.0,
+     "tr": "Bir zamanlar, küçük bir köyün yakınındaki küçük bir çiftlikte Daisy adında küçük bir tavuk yaşarmış.",
+     "trMakine": true
+    },
+    {
+     "text": "“When I grow up, I want to fly high, high into the sky,” Daisy said.\nBut all the other chickens laughed at her.",
+     "img": "bd20/03.webp",
+     "ar": 2.0,
+     "tr": "“Büyüyünce gökyüzüne yükseklere, çok yükseklere uçmak istiyorum,” dedi Daisy.\nAma öteki tavukların hepsi ona güldü.",
+     "trMakine": true
+    },
+    {
+     "text": "“You are so weird,” they said. “We won’t play with you anymore.”\n“Daisy, we can all flap our wings but it’s very difficult for chickens to fly,” Mama told her.",
+     "img": "bd20/04.webp",
+     "ar": 2.0,
+     "tr": "“Sen çok tuhafsın,” dediler. “Artık seninle oynamayacağız.”\n“Daisy, hepimiz kanat çırpabiliriz ama tavukların uçması çok zordur,” dedi annesi.",
+     "trMakine": true
+    },
+    {
+     "text": "Daisy wouldn’t give up.\nEvery day she practised by herself, flapping her wings.\nFlap, flap, flap, she would flap her wings but she couldn’t lift off the ground.",
+     "img": "bd20/05.webp",
+     "ar": 2.0,
+     "tr": "Daisy pes etmedi.\nHer gün tek başına kanat çırparak çalıştı.\nPır, pır, pır, kanatlarını çırpardı ama yerden havalanamazdı.",
+     "trMakine": true
+    },
+    {
+     "text": "While she practised, she imagined herself flying high into the sky and looking at the chickens below.\nShe imagined herself flying past the sparrows and past the swallows.\n“Wow!” the birds would say. “A chicken that can fly!”",
+     "img": "bd20/06.webp",
+     "ar": 2.0,
+     "tr": "Çalışırken kendini gökyüzünde yükseklerde uçarken, aşağıdaki tavuklara bakarken hayal etti.\nSerçelerin ve kırlangıçların yanından uçup geçtiğini hayal etti.\n“Vay!” derdi kuşlar. “Uçabilen bir tavuk!”",
+     "trMakine": true
+    },
+    {
+     "text": "So ... Flap, flap, flap, every day Daisy would flap her wings.\nShe would lift off the ground but fall down again.",
+     "img": "bd20/07.webp",
+     "ar": 2.0,
+     "tr": "Ve ... Pır, pır, pır, Daisy her gün kanatlarını çırptı.\nYerden havalanıyor ama yine düşüyordu.",
+     "trMakine": true
+    },
+    {
+     "text": "“I’m never going to fly!” Daisy cried to Mama. “The others are right.”\n“Daisy, you are different from the other chickens. They don’t want to fly but you do! You can do it,” Mama said.",
+     "img": "bd20/08.webp",
+     "ar": 2.0,
+     "tr": "“Asla uçamayacağım!” diye ağladı Daisy annesine. “Ötekiler haklı.”\n“Daisy, sen öteki tavuklardan farklısın. Onlar uçmak istemiyor ama sen istiyorsun! Yapabilirsin,” dedi annesi.",
+     "trMakine": true
+    },
+    {
+     "text": "The following day Daisy climbed to the top of the chicken coop and flap, flap, flap, she flapped her wings.\nShe flew into the air and flapped her wings ...\nand flapped her wings ...\nand flapped her wings\nand ...",
+     "img": "bd20/09.webp",
+     "ar": 2.0,
+     "tr": "Ertesi gün Daisy kümesin tepesine tırmandı ve pır, pır, pır, kanatlarını çırptı.\nHavaya uçtu ve kanatlarını çırptı ...\nve kanatlarını çırptı ...\nve kanatlarını çırptı\nve ...",
+     "trMakine": true
+    },
+    {
+     "text": "BAM! The other chickens laughed out loud. “Ha ha ha! We told you! Chickens can’t fly!”",
+     "img": "bd20/10.webp",
+     "ar": 2.0,
+     "tr": "GÜM! Öteki tavuklar kahkahalarla güldü. “Ha ha ha! Biz söylemiştik! Tavuklar uçamaz!”",
+     "trMakine": true
+    },
+    {
+     "text": "But the next day Daisy climbed even higher, right up to the top of the rondavel.\nFlap, flap, flap, Daisy flapped her wings.\nShe flew into the air and flapped her wings ... and flapped her wings ... and flapped her wings and ...",
+     "img": "bd20/11.webp",
+     "ar": 2.0,
+     "tr": "Ama ertesi gün Daisy daha da yükseğe, yuvarlak kulübenin tepesine tırmandı.\nPır, pır, pır, Daisy kanatlarını çırptı.\nHavaya uçtu ve kanatlarını çırptı ... ve kanatlarını çırptı ... ve kanatlarını çırptı ve ...",
+     "trMakine": true
+    },
+    {
+     "text": "She kept flying!\nThe wind beneath her wings grew stronger and she flew higher and higher!\nThe sparrows and the swallows said, “Amazing! A flying chicken!”",
+     "img": "bd20/12.webp",
+     "ar": 2.0,
+     "tr": "Uçmaya devam etti!\nKanatlarının altındaki rüzgâr güçlendi ve Daisy gittikçe daha yükseğe uçtu!\nSerçeler ve kırlangıçlar “Muhteşem! Uçan bir tavuk!” dedi.",
+     "trMakine": true
+    },
+    {
+     "text": "And the other chickens wanted to be just like her.\nThey said, “Oh Daisy, you’re amazing!”",
+     "img": "bd20/13.webp",
+     "ar": 2.0,
+     "tr": "Öteki tavuklar da onun gibi olmak istedi.\n“Ah Daisy, sen muhteşemsin!” dediler.",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Nozizwe Herero",
+    "illustrator": "Siya Masuku",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "Amazing Daisy!",
+    "sourceUrl": "https://bookdash.org/books/amazing-daisy/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/amazing-daisy/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Leona Ingram",
+    "editor": "Ester Levinrad",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
+  },
+  {
+   "id": "bd21",
+   "level": 3,
+   "title": "Tortoise finds his home",
+   "pages": [
+    {
+     "text": "Tortoise finds his home",
+     "img": "bd21/01.webp",
+     "tr": "Kaplumbağa evini buluyor",
+     "trMakine": true
+    },
+    {
+     "text": "One day Tortoise was walking through the veld.\nHe was searching and searching. He gazed into the distance and squinted at the grass.\n“Are you looking for something?” Snail asked.\n“Yes, I’m looking for my house. Have you seen it?”",
+     "img": "bd21/02.webp",
+     "ar": 2.0,
+     "tr": "Bir gün Kaplumbağa kırlarda yürüyordu.\nArıyor da arıyordu. Uzaklara baktı, gözlerini kısıp çimenlere baktı.\n“Bir şey mi arıyorsun?” diye sordu Salyangoz.\n“Evet, evimi arıyorum. Gördün mü?”",
+     "trMakine": true
+    },
+    {
+     "text": "“No, I haven’t, but I’ll help you look!”\nShe climbed onto Tortoise’s shell. Tortoise walked on with Snail on his back.\nThey looked and looked, but there was no sign of a house.",
+     "img": "bd21/03.webp",
+     "ar": 2.0,
+     "tr": "“Hayır, görmedim ama aramana yardım ederim!”\nSalyangoz Kaplumbağa'nın kabuğuna tırmandı. Kaplumbağa sırtında Salyangoz'la yürümeye devam etti.\nBaktılar da baktılar ama evden hiçbir iz yoktu.",
+     "trMakine": true
+    },
+    {
+     "text": "“Are you looking for something?” asked Sparrow.\n“Yes, we're looking for Tortoise's house. Have you seen it?”\n“No, I haven’t, but I’ll help you look!”",
+     "img": "bd21/04.webp",
+     "ar": 2.0,
+     "tr": "“Bir şey mi arıyorsunuz?” diye sordu Serçe.\n“Evet, Kaplumbağa'nın evini arıyoruz. Gördün mü?”\n“Hayır, görmedim ama aramanıza yardım ederim!”",
+     "trMakine": true
+    },
+    {
+     "text": "Sparrow flapped his wings and he whizzed away.\n“You’re going too fast!” called Tortoise.\n“Alright, then I’ll hop on too.”\nTortoise walked on with Snail and Sparrow perched on his shell. They looked and looked, but there was no sign of a house.",
+     "img": "bd21/05.webp",
+     "ar": 2.0,
+     "tr": "Serçe kanatlarını çırpıp vınlayarak uzaklaştı.\n“Çok hızlı gidiyorsun!” diye seslendi Kaplumbağa.\n“Peki, o zaman ben de bineyim.”\nKaplumbağa, kabuğunun üstünde Salyangoz ve Serçe'yle yürümeye devam etti. Baktılar da baktılar ama evden hiçbir iz yoktu.",
+     "trMakine": true
+    },
+    {
+     "text": "“Are you looking for something?” asked Ladybird.\n“Yes, we’re looking for Tortoise’s house. Have you seen it?”",
+     "img": "bd21/06.webp",
+     "ar": 2.0,
+     "tr": "“Bir şey mi arıyorsunuz?” diye sordu Uğur Böceği.\n“Evet, Kaplumbağa'nın evini arıyoruz. Gördün mü?”",
+     "trMakine": true
+    },
+    {
+     "text": "“No, I haven’t, but I’ll help you look!”\nLadybird hopped onto Tortoise’s shell. Tortoise walked on with Snail and Sparrow and Ladybird sitting on his back.\nThey looked and looked, but there was no sign of a house.\nA breeze started to blow.",
+     "img": "bd21/07.webp",
+     "tr": "“Hayır, görmedim ama aramanıza yardım ederim!”\nUğur Böceği Kaplumbağa'nın kabuğuna atladı. Kaplumbağa, sırtında Salyangoz, Serçe ve Uğur Böceği'yle yürümeye devam etti.\nBaktılar da baktılar ama evden hiçbir iz yoktu.\nHafif bir rüzgâr esmeye başladı.",
+     "trMakine": true
+    },
+    {
+     "text": "“Are you looking for something?” asked Mouse.\n“Yes, Mouse, I’m looking for my house. Have you seen it?”\n“No, I haven’t, but I’ll help you look!”",
+     "img": "bd21/08.webp",
+     "ar": 2.0,
+     "tr": "“Bir şey mi arıyorsunuz?” diye sordu Fare.\n“Evet Fare, evimi arıyorum. Gördün mü?”\n“Hayır, görmedim ama aramana yardım ederim!”",
+     "trMakine": true
+    },
+    {
+     "text": "Mouse jumped onto Tortoise’s back.\nTortoise walked on with Snail and Sparrow and Ladybird and Mouse on his back.\nThey looked and looked, but there was no sign of a house.\nThe wind swept the leaves off the ground and swirled them around Tortoise.",
+     "img": "bd21/09.webp",
+     "ar": 2.0,
+     "tr": "Fare Kaplumbağa'nın sırtına atladı.\nKaplumbağa, sırtında Salyangoz, Serçe, Uğur Böceği ve Fare'yle yürümeye devam etti.\nBaktılar da baktılar ama evden hiçbir iz yoktu.\nRüzgâr yaprakları yerden kaldırıp Kaplumbağa'nın etrafında döndürdü.",
+     "trMakine": true
+    },
+    {
+     "text": "The wind got stronger and stronger. The sky turned dark.\n“Oh, where is my house?” Tortoise sighed.\nThunder roared in the hills. Lightning flashed in the distance. Drip, drip came the rain.\n“Oh, where is Tortoise’s house?” asked Snail and Sparrow and Ladybird and Mouse.",
+     "img": "bd21/10.webp",
+     "tr": "Rüzgâr gittikçe güçlendi. Gökyüzü karardı.\n“Ah, evim nerede?” diye iç çekti Kaplumbağa.\nTepelerde gök gürledi. Uzakta şimşek çaktı. Damla damla yağmur geldi.\n“Ah, Kaplumbağa'nın evi nerede?” diye sordu Salyangoz, Serçe, Uğur Böceği ve Fare.",
+     "trMakine": true
+    },
+    {
+     "text": "The wind whirled and whipped and blew Snail and Sparrow and Ladybird and Mouse right off Tortoise’s back.",
+     "img": "bd21/11.webp",
+     "ar": 2.0,
+     "tr": "Rüzgâr döndü, savurdu ve Salyangoz'u, Serçe'yi, Uğur Böceği'ni ve Fare'yi Kaplumbağa'nın sırtından uçurdu.",
+     "trMakine": true
+    },
+    {
+     "text": "“Eek!” squeaked Tortoise with a fright, and he shrank back into his shell.\nIt was warm and cosy inside.\n“Oh, here is my house!”",
+     "img": "bd21/12.webp",
+     "ar": 2.0,
+     "tr": "“İii!” diye ciyakladı Kaplumbağa korkuyla ve kabuğunun içine çekildi.\nİçerisi sıcacık ve rahattı.\n“Ah, işte evim burada!”",
+     "trMakine": true
+    },
+    {
+     "text": "“Oh, here is Tortoise’s house!”",
+     "img": "bd21/13.webp",
+     "tr": "“Ah, işte Kaplumbağa'nın evi burada!”",
+     "trMakine": true
+    }
+   ],
+   "credit": {
+    "author": "Maya Fowler",
+    "illustrator": "Katrin Coetzer",
+    "translator": null,
+    "source": "Book Dash",
+    "sourceTitle": "Tortoise finds his home",
+    "sourceUrl": "https://bookdash.org/books/tortoise-finds-his-home/",
+    "repoUrl": "https://github.com/bookdash/bookdash-books/tree/gh-pages/tortoise-finds-his-home/en",
+    "license": "CC BY 4.0",
+    "licenses": {
+     "text": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "images": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    },
+    "attribution": "Originally published by Book Dash under a Creative Commons CC BY 4.0 license.",
+    "changes": "Resimler WebP biçimine çevrilip küçültüldü, sözsüz sayfalar çıkarıldı, Türkçe çeviri eklendi.",
+    "designer": "Damian Gibbs",
+    "trNote": "Türkçesi yapay zekâ (Claude) çevirisidir; Book Dash'in Türkçe sürümü yok. Aile içi kullanım için eklendi, özgün metin değildir."
+   }
   }
  ],
  "skipped": [
@@ -1377,6 +5491,22 @@
    "level": 2,
    "title": "Andiswa Soccer Star",
    "reason": "metin lisansı https://creativecommons.org/licenses/by-nc/3.0/; resim lisansı https://creativecommons.org/licenses/by-nc/3.0/"
+  }
+ ],
+ "sources": [
+  {
+   "name": "Book Dash",
+   "url": "https://bookdash.org/",
+   "repo": "https://github.com/bookdash/bookdash-books",
+   "license": "CC BY 4.0",
+   "note": "Book Dash picture books (CC BY 4.0). Images converted to WebP and resized; wordless pages removed; English text unchanged except spacing/quote fixes. Turkish ('tr', trMakine) is an AI translation (Claude)."
+  },
+  {
+   "name": "African Storybook",
+   "url": "https://africanstorybook.org/",
+   "terms": "https://africanstorybook.org/terms.php",
+   "license": "CC BY 4.0",
+   "note": "Stories read from the African Storybook web reader (CC BY 4.0 only). Images converted to WebP and resized; pages without picture or text removed; English text unchanged except spacing. Turkish ('tr', trMakine) is an AI translation (Claude)."
   }
  ]
 }

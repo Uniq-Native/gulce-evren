@@ -27,6 +27,8 @@ Türkçe metin (sesli okumada İngilizcenin altında, küçük ve soluk):
   --tr medyayı yeniden indirmez; yeni hikâye indirirken (seviye ile) Türkçe de kendiliğinden eklenir.
 
 Çıktı: okuma/content/<id>/NN.webp ve okuma/content/hikayeler.json
+Aynı dosyada Book Dash (bdNN, scripts/okuma-bookdash.py) ve African Storybook (asNN, scripts/okuma-asb.py) kitapları da
+durur; bu betik onlara dokunmaz ("sources" listesi ve kayıtları korunur).
 """
 import html
 import io
@@ -311,7 +313,7 @@ def main(argv):
             print(f"  {sid} {st['title']}: {len(pages)} sayfa ({' / '.join(versions)})")
             add_tr(stories[sid], translate)
 
-    write_index(index_path, stories, skipped)
+    write_index(index_path, stories, skipped, data.get("sources"))
     return 0
 
 
@@ -322,14 +324,16 @@ def only_tr(translate):
     skipped = {s["id"]: s for s in data.get("skipped", [])}
     tot = [0, 0, 0]
     for s in stories.values():
+        if not s["id"].isdigit():  # Book Dash / African Storybook: Türkçesi kendi betiğinde
+            continue
         for i, v in enumerate(add_tr(s, translate)):
             tot[i] += v
-    write_index(index_path, stories, skipped)
+    write_index(index_path, stories, skipped, data.get("sources"))
     print(f"Türkçe: {tot[0]} sayfa Global Storybooks, {tot[1]} sayfa makine çevirisi, {tot[2]} sayfa eksik")
     return 0
 
 
-def write_index(index_path, stories, skipped):
+def write_index(index_path, stories, skipped, sources=None):
     order = lambda s: (s["level"], s["id"])  # noqa: E731
     out = {
         "schema": 1,
@@ -342,11 +346,14 @@ def write_index(index_path, stories, skipped):
             "turkish": SITE + "/stories/tr/",
             "turkishNote": "Turkish text ('tr') from the Global Storybooks Turkish edition (CC BY, translator in credit.trTranslator). Pages marked trMakine were machine-translated with " + CEVIRI_MODEL + ".",
         },
+        "sources": sources or [],
         "stories": sorted(stories.values(), key=order),
         "skipped": sorted(skipped.values(), key=order),
     }
     index_path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", "utf-8")
     total = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file())
+    if not out["sources"]:
+        del out["sources"]
     print(f"\n{len(out['stories'])} hikâye, {len(out['skipped'])} atlandı. okuma/content toplam {total / 1048576:.1f} MB")
 
 

@@ -5,6 +5,8 @@
    yoksa yeni sürüm eski dosyayı önbelleğe alabilir.
    Captain Nova Konuşma Atölyesi: Worker (workers.dev: token, süre sayacı, durum, ayar, sohbet analizi) ve Gemini Live (WebSocket)
    başka kökendir; aşağıdaki fetch dinleyicisi başka kökenli ve GET olmayan istekleri hiç ele almaz, önbelleğe asla girmezler.
+   Okuma köşesi kitapları (Global Storybooks, Book Dash, African Storybook; okuma/content/<id>/) SHELL'de değil: yalnız
+   hikayeler.json kabukta, resimler açılınca önbelleğe girer.
    Okuma köşesinde hikâye açılınca başlayan Nova ile sesli okuma aynı konusma/ dosyalarını (canli.js, talimat.js, oturum.js, ses-worklet.js) kullanır.
    Nova ile Dersler (dersler/) aynı oturum motorunu kullanır; Kelime Kâşifi ve veli ekranı dersler/logic.js'i de yükler.
    Hikâye atölyesi (hikaye/) de aynı oturum motorunu kullanır; resim bankası SHELL'de değil, açılınca önbelleğe girer.
