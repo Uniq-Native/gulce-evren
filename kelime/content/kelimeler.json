@@ -3,6 +3,21 @@
   "about": "Kelime Kâşifi kelime bankası. Novakid ders notlarından (Ekim-Aralık 2026). Yeni ders gelince ilgili gruba kelime ya da yeni grup eklenir; en yeni ders en üstte. Novakid gruplarından sonra Cambridge Young Learners (A1 Movers, A2 Flyers) konu paketleri gelir (source: yle-movers / yle-flyers); bunlar yalnız Novakid'in yeni kelimesi bitince sete girer, yeni Novakid dersi onların üstüne eklenir.",
   "groups": [
     {
+      "id": "emergencies", "title": "Emergencies", "titleTr": "Acil durumlar", "lesson": "2026-12-12",
+      "words": [
+        { "id": "emergency", "en": "emergency", "tr": "acil durum", "ex": "Call 112 in an emergency.", "cefr": "A2" },
+        { "id": "police-car", "en": "police car", "tr": "polis arabası", "ex": "The police car has a loud siren." },
+        { "id": "paramedic", "en": "paramedic", "tr": "sağlık görevlisi (paramedik)", "ex": "The paramedic helps the injured man." },
+        { "id": "accident", "en": "accident", "tr": "kaza", "ex": "There was a car accident on our street.", "cefr": "A2" },
+        { "id": "injured", "en": "injured", "tr": "yaralı", "ex": "The injured boy waits for the ambulance." },
+        { "id": "smoke", "en": "smoke", "tr": "duman", "ex": "I can see black smoke from the kitchen.", "cefr": "A1" },
+        { "id": "flood", "en": "flood", "tr": "sel", "ex": "The flood filled the streets with water.", "cefr": "A2" },
+        { "id": "earthquake", "en": "earthquake", "tr": "deprem", "ex": "In an earthquake, get under a strong table.", "cefr": "A2" },
+        { "id": "rescue", "en": "rescue", "tr": "kurtarmak", "ex": "Firefighters rescue the cat from the tree.", "cefr": "B1" },
+        { "id": "safe", "en": "safe", "tr": "güvende, güvenli", "ex": "Stay calm and keep safe.", "cefr": "A2" }
+      ]
+    },
+    {
       "id": "creative-tech", "title": "Creative technology", "titleTr": "Yaratıcı teknoloji", "lesson": "2026-12-10",
       "words": [
         { "id": "printer", "en": "printer", "tr": "yazıcı (3D yazıcı)", "ex": "The 3D printer makes a small toy.", "cefr": "A2" },
