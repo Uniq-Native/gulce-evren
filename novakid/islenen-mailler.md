@@ -1,6 +1,6 @@
 # Novakid öğretmen notları: işlenen mailler
 
-Kelime Kâşifi'nin Novakid gruplarının hangi ders notundan geldiğinin kaydı. Kaynak: Novakid'in "Öğretmeninizden bir not var" mailleri (24 Ağu – 13 Ara 2026). Tarih dersin tarihidir (maildeki "… tarihinde Gülce ile işlediğimiz ders" satırı), mailin gönderildiği gün değil. Öğretmenler yalnız ilk adıyla yazılır; mail kimliği ve bağlantı yazılmaz.
+Kelime Kâşifi'nin Novakid gruplarının hangi ders notundan geldiğinin kaydı. Kaynak: Novakid'in "Öğretmeninizden bir not var" mailleri (24 Ağu – 14 Ara 2026). Tarih dersin tarihidir (maildeki "… tarihinde Gülce ile işlediğimiz ders" satırı), mailin gönderildiği gün değil. Öğretmenler yalnız ilk adıyla yazılır; mail kimliği ve bağlantı yazılmaz.
 
 "Grup" sütunu `kelime/content/kelimeler.json`'daki grubun kimliğidir. "—" olan dersler gramer ya da okuma dersidir; kelime grubu çıkmadı (nedeni "Not" sütununda).
 
@@ -35,5 +35,6 @@ Kelime Kâşifi'nin Novakid gruplarının hangi ders notundan geldiğinin kaydı
 | 2026-12-08 | Lucy | Lunaparklar ve oyuncaklar | `lunapark` | grup zaten vardı |
 | 2026-12-10 | Ilda | Yaratıcı teknoloji | `creative-tech` | grup zaten vardı |
 | 2026-12-12 | Ilda | Acil durumlar: acil durum türleri, acil servisler, operatörün soruları, güvenlik önerileri | `emergencies` | yeni grup (10 kelime); ambulance, fire engine, firefighter, police officer, hospital bankada var |
+| 2026-12-14 | Lucy | Hindistan gezisi: baharatlar (zerdeçal, safran, acı biber) ve yemekleri tanımlayan sıfatlar | `india-spices` | yeni grup (10 kelime); delicious, smell, taste, pepper bankada var |
 
 Tarihsiz kalan grup: `festival` (Festivals and films). Notlarda bu karışımla birebir eşleşen bir ders yok; 11-09 dersi ayrı bir festival grubu olarak eklendi.
