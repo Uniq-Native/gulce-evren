@@ -49,11 +49,16 @@ h2 { font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: va
 .stem { display: flex; justify-content: center; }
 .stem svg { width: 100%; max-height: 40vh; height: auto; }
 .stem.memo svg { max-height: 52vh; }
-.opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(8px, 1.6vw, 16px); }
-@media (max-width: 640px) { .opts { grid-template-columns: repeat(2, 1fr); } }
+/* Şıklar sınavdaki gibi 2×2 (A B üstte, C D altta), büyük kutular, harfli */
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1.6vw, 16px); width: min(100%, 760px); margin: 0 auto; }
 .opt { position: relative; padding: 10px; border-radius: 16px; display: grid; place-items: center; min-height: 96px; }
 .opt svg { width: 100%; max-height: 22vh; height: auto; }
-.opt .L { position: absolute; top: 6px; left: 10px; font-size: 14px; font-weight: 800; color: var(--faint); }
+.opt .L { position: absolute; top: 6px; left: 12px; font-size: 18px; font-weight: 800; color: var(--muted); }
+.alistirma { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 15px; color: var(--muted); cursor: pointer; }
+.alistirma input { width: 22px; height: 22px; accent-color: var(--nova); }
+/* görsel hafıza "bak" aşaması: yazı yerine göz işareti (geri sayım sağ üstte) */
+.stem.memo { position: relative; }
+.stem.memo::before { content: "👁"; position: absolute; top: 0; left: 4px; font-size: clamp(26px, 4vh, 40px); line-height: 1; }
 .opt.picked { outline: 4px solid var(--nova); outline-offset: 2px; }
 .opt.right { background: rgba(168,232,106,.22); outline: 4px solid var(--lime); outline-offset: 2px; }
 .opt.wrong { background: rgba(255,138,107,.2); outline: 4px solid var(--coral); outline-offset: 2px; }
@@ -81,10 +86,15 @@ h2 { font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: va
 #quiz .qtop { position: static; padding-bottom: clamp(4px, 1vh, 8px); }
 #quiz .qtop .progress { margin-bottom: clamp(4px, 1vh, 10px); }
 #quiz .ask { font-size: clamp(17px, min(2.6vw, 3vh), 24px); }
-#quiz .stem svg { max-height: 30vh; }
-#quiz .stem.memo svg { max-height: 44vh; }
-#quiz .opt { min-height: clamp(56px, 10vh, 96px); padding: clamp(4px, 1vh, 10px); }
-#quiz .opt svg { max-height: 16vh; }
+#quiz .stem svg { max-height: 28vh; }
+#quiz .stem.memo svg { max-height: 56vh; }
+#quiz .opts { width: min(100%, 760px, 80vh); }
+#quiz .opt { min-height: clamp(56px, 10vh, 96px); padding: clamp(6px, 1.2vh, 12px) clamp(8px, 1.4vh, 14px); }
+#quiz .opt svg { max-height: 15vh; }
+@media (orientation: portrait) and (min-width: 641px) {
+  #quiz .stem svg { max-height: 32vh; }
+  #quiz .opt svg { max-height: 19vh; }
+}
 #quiz .clock { min-width: clamp(40px, 6vh, 52px); height: clamp(40px, 6vh, 52px); font-size: clamp(18px, 3vh, 24px); }
 #quiz .feedback { margin-top: clamp(6px, 1.4vh, 12px); }
 #done .score b { font-size: clamp(36px, min(7vw, 8vh), 64px); }
@@ -94,7 +104,7 @@ h2 { font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: va
 @media (max-width: 640px) {
   #quiz .stem svg { max-height: 25vh; }
   #quiz .stem.memo svg { max-height: 40vh; }
-  #quiz .opt svg { max-height: 11vh; }
+  #quiz .opt svg { max-height: 14vh; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   #quiz .qcard { gap: 4px; }

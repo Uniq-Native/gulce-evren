@@ -1,4 +1,4 @@
-/* Küp yüz/yön modeli (saf hesaplama + izometrik SVG çizimi). BİLSEM "Küp çevirme" soruları ve Şekil Atölyesi "Küp çevir" oyunu kullanır.
+/* Küp yüz/yön modeli (saf hesaplama + açınım katlama + izometrik SVG çizimi). BİLSEM "Küp çevirme" ve "Küp açınımı" soruları ve Şekil Atölyesi "Küp çevir" oyunu kullanır.
    - Dünya ekseni: x sağa, y yukarı, z bize doğru (öne). Görünen yüzler: U (üst), F (ön, resimde solda), R (sağ).
    - Küpün duruşu 3x3 tamsayı dönme matrisi (satır sıralı 9 sayı): gövde yönünü dünya yönüne götürür. 24 duruş vardır.
    - Gövde yüzleri U D F B R L (duruş birim matrisken dünyadaki yerleri). Her yüzdeki sembolün "yukarısı" GOVDE_UST'te:
@@ -67,6 +67,33 @@
     return o;
   }
 
+  /* ---------------- açınım katlama ----------------
+     Açınım çizimde (x sağa, y aşağı) karelerdir; renkli yüzü bize bakar. İlk kare küpün ön yüzü (F) olur, öteki kareler
+     arkaya katlanır: sağdaki kare sağ yüz (R), üstteki üst yüz (U) olur. Katlama küpü kâğıdın arkasında yuvarlamaktır:
+     sağa yuvarlanınca küpün sağ yüzü kâğıda (öne) gelir. Dönen: her kareye düşen gövde yüzü (cells sırasıyla) ya da null
+     (6 kare değil, bağlı değil ya da iki kare aynı yüze düşüyor: küp olmaz). Renk yüzü dışarıda kalır, ayna düzeni korunur. */
+  var KATLA_ADIM = [[1, 0, ters(RY)], [-1, 0, RY], [0, -1, RX], [0, 1, ters(RX)]];
+  function katla(cells) {
+    if (!cells || cells.length !== 6) return null;
+    var yer = {}, yuz = [], tutulan = {};
+    cells.forEach(function (c, i) { yer[c[0] + "," + c[1]] = i; });
+    if (Object.keys(yer).length !== 6) return null;
+    var kuyruk = [[0, I]];
+    yuz[0] = govdeYuzu(I, "F");
+    while (kuyruk.length) {
+      var s = kuyruk.shift(), c = cells[s[0]];
+      KATLA_ADIM.forEach(function (a) {
+        var j = yer[(c[0] + a[0]) + "," + (c[1] + a[1])];
+        if (j === undefined || yuz[j]) return;
+        var M = carp(a[2], s[1]);
+        yuz[j] = govdeYuzu(M, "F");
+        kuyruk.push([j, M]);
+      });
+    }
+    for (var i = 0; i < 6; i++) { if (!yuz[i] || tutulan[yuz[i]]) return null; tutulan[yuz[i]] = 1; }
+    return yuz;
+  }
+
   /* ---------------- izometrik çizim ---------------- */
   var C30 = Math.cos(Math.PI / 6), S30 = 0.5;
   function r1(n) { return Math.round(n * 10) / 10; }
@@ -98,6 +125,6 @@
     YON: YON, YUZLER: YUZLER, KARSI: KARSI, GOVDE_UST: GOVDE_UST, TABAN: TABAN, GORUNEN: GORUNEN, I: I,
     RX: RX, RY: RY, RZ: RZ, HAMLE: HAMLE, DONMELER: DONMELER,
     carp: carp, uygula: uygula, devrik: devrik, anahtar: anahtar, us: us, yonAdi: yonAdi,
-    govdeYuzu: govdeYuzu, gorunum: gorunum, izoKup: izoKup, izoBoyut: izoBoyut
+    govdeYuzu: govdeYuzu, gorunum: gorunum, katla: katla, izoKup: izoKup, izoBoyut: izoBoyut
   };
 });

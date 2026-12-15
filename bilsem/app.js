@@ -2,6 +2,9 @@
    Tam deneme (40), kısa deneme (20) ve tür çalışması (6, süresiz, geri bildirimli).
    Deneme akışı tablet sınavına benzer: her sorunun süresi var, son 10 saniye sağ üstte sayılır,
    süre bitince soru boş sayılır ve sonraki gelir, geri dönülmez. Sonuç en sonda görülür.
+   Gerçek sınavdaki gibi soru yazısı (kök) ekranda yok: soru yalnız şekil ve şıklarla gelir; kök metin aria-label olarak durur.
+   Tür çalışmasında "Alıştırma" anahtarı (varsayılan kapalı) açılırsa kök metin görünür; denemede hiç görünmez.
+   Görsel hafızada "bak" aşaması göz işareti ve geri sayımla anlatılır.
    İlerleme: localStorage "gulce.bilsem" (shared/bulut.js açıksa buluta da yazılır, veli ekranında görünür). */
 (function () {
   "use strict";
@@ -11,12 +14,13 @@
   var TYPE_TEXT = {
     oruntu: "Sıradaki şekli bul.", matris: "Tablodaki boş kutu.", analoji: "Şekil nasıl dönüştü?", farkli: "Diğerlerine benzemeyeni bul.",
     sayi: "Sayıların kuralını yakala.", kodlama: "Şekilleri sayıya çevir.", ayna: "Aynada ve suda nasıl görünür?",
-    kup: "Görünmeyenleri de say.", "kup-cevir": "Dönen küpün sıradaki hâli.", hafiza: "Bak, aklında tut, hatırla."
+    kup: "Görünmeyenleri de say.", "kup-cevir": "Dönen küpün sıradaki hâli.", "kup-acinim": "Küp açılınca nasıl görünür?", hafiza: "Bak, aklında tut, hatırla."
   };
 
   /* ---------------- kayıt ---------------- */
   var data = G.store.get("gulce.bilsem", null) || {};
-  if (!Array.isArray(data.sessions)) data.sessions = [];   // {date, time, mode, total, correct, blank, secs, byType:{tür:[doğru, toplam]}}
+  if (!Array.isArray(data.sessions)) data.sessions = [];
+  data.alistirma = data.alistirma === true;   // tür çalışmasında soru yazısını göster (varsayılan kapalı)   // {date, time, mode, total, correct, blank, secs, byType:{tür:[doğru, toplam]}}
   delete data.voice;   // sesli okuma kaldırıldı: soruları Gülce kendisi okuyor
   function save() { if (data.sessions.length > 200) data.sessions = data.sessions.slice(-200); G.store.set("gulce.bilsem", data); }
 
@@ -52,6 +56,7 @@
     var best = exams.reduce(function (b, s) { return !b || pct(s.correct, s.total) > pct(b.correct, b.total) ? s : b; }, null);
     $("stBest").textContent = best ? "%" + pct(best.correct, best.total) : "-";
 
+    var al = $("alistirma"); al.checked = data.alistirma;
     var box = $("types"); box.textContent = "";
     L.TYPES.forEach(function (t) {
       var b = el("button", "key type");
@@ -93,10 +98,11 @@
     show("quiz");
 
     setTimeout(function () { if (run) ask(); }, mode === "calis" ? 0 : 3500);
-    if (mode !== "calis") { $("qAsk").textContent = "Deneme başlıyor…"; $("qStem").textContent = ""; $("qOpts").textContent = ""; $("qCount").textContent = ""; }
+    if (mode !== "calis") { $("qAsk").textContent = "Deneme başlıyor…"; $("qAsk").hidden = false; $("qStem").textContent = ""; $("qOpts").textContent = ""; $("qCount").textContent = ""; }
   }
   function stopTimer() { if (timer) { clearInterval(timer); timer = null; } $("clock").hidden = true; }
-  function countdown(secs, onEnd, bar) {
+  /* bar: süre çubuğu ve son 10 saniye; saat: sayaç baştan görünür (görsel hafıza bakma süresi) */
+  function countdown(secs, onEnd, bar, saat) {
     stopTimer();
     var end = Date.now() + secs * 1000, tb = $("timeBar");
     tb.style.transition = "none"; tb.style.transform = "scaleX(1)";
@@ -104,7 +110,7 @@
       var left = Math.max(0, end - Date.now()), s = Math.ceil(left / 1000);
       if (bar) tb.style.transform = "scaleX(" + (left / (secs * 1000)) + ")";
       var c = $("clock");
-      if (bar && s <= 10) { c.hidden = false; c.textContent = s; }
+      if ((bar && s <= 10) || saat) { c.hidden = false; c.textContent = s; }
       if (left <= 0) { stopTimer(); onEnd(); }
     }, 200);
   }
@@ -117,19 +123,25 @@
     $("feedback").hidden = true;
     $("skipBtn").disabled = false;
     if (q.memo) {
-      /* görsel hafıza: önce bak, sonra soru */
-      $("qAsk").textContent = q.memoAsk;
-      var st = $("qStem"); st.innerHTML = q.memo; st.classList.add("memo");
+      /* görsel hafıza: önce bak (göz işareti + geri sayım), sonra soru */
+      kok(q.memoAsk, exam);
+      var st = $("qStem"); st.innerHTML = q.memo; st.classList.add("memo"); st.hidden = false;
       $("qOpts").textContent = ""; $("skipBtn").disabled = true;
       run.busy = true;
-      countdown(q.memoSecs, function () { st.classList.remove("memo"); render(q, exam); }, false);
+      countdown(q.memoSecs, function () { st.classList.remove("memo"); render(q, exam); }, false, true);
       return;
     }
     render(q, exam);
   }
+  /* Soru kökü: ekranda yalnız alıştırma açıkken (tür çalışması), her zaman aria-label olarak */
+  function kok(text, exam) {
+    var goster = !exam && data.alistirma, a = $("qAsk");
+    a.textContent = goster ? text : ""; a.hidden = !goster;
+    $("qCard").setAttribute("aria-label", text);
+  }
   function render(q, exam) {
     run.busy = false;
-    $("qAsk").textContent = q.ask;
+    kok(q.ask, exam);
     var st = $("qStem"); st.classList.remove("memo");
     if (q.stem) { st.innerHTML = q.stem; st.hidden = false; } else { st.textContent = ""; st.hidden = true; }
     var box = $("qOpts"); box.textContent = "";
@@ -238,6 +250,7 @@
   $("backBtn").onclick = function () { run = null; renderHome(); show("home"); };
   $("fullBtn").onclick = function () { start("tam"); };
   $("shortBtn").onclick = function () { start("kisa"); };
+  $("alistirma").onchange = function () { data.alistirma = this.checked; save(); };
 
   renderHome();
   G.registerSW("../sw.js");
