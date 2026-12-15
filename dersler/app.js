@@ -90,7 +90,11 @@
   function show(id) {
     ["secim", "ders"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
     window.scrollTo(0, 0);
+    if (id === "secim") Geri.ayarla(null);
   }
+  /* Üst geri düğmesi (shared/geri.js): ders → "‹ Dersler", deney → "‹ Ders"; Android geri tuşu da aynı yere gider */
+  var Geri = window.GulceGeri || { ayarla: function () {} };
+  function dersGeri() { Geri.ayarla("Dersler", dersKapat, 1); }
 
   /* ---------------- ders ekranı ---------------- */
   function dersAc(d) {
@@ -105,7 +109,7 @@
     $("ornekNav").hidden = true;
     novaNot("");
     show("ders");
-    if (history.state !== "ders") history.pushState("ders", "");
+    dersGeri();
     novaBaslat();
   }
 
@@ -310,16 +314,23 @@
 
   /* ---------------- Deneyle: PhET simülasyonu ---------------- */
   var acikSim = null;
+  /* iframe'in src'sini değiştirmek tarayıcı geçmişine kayıt ekler (geri tuşu önce iframe'i geri alırdı).
+     Bunun yerine her açılış ve kapanışta yeni bir iframe konur: ilk yüklemesi geçmişe girmez. */
+  function cerceveKoy(src) {
+    var eski = $("deneyCerceve"), yeni = eski.cloneNode(false);
+    yeni.src = src;
+    eski.parentNode.replaceChild(yeni, eski);
+  }
   function deneyAc() {
     var sim = ders && simDers[ders.id];
     if (!sim) return;
     acikSim = sim;
     $("deneyBaslik").textContent = sim.title;
     $("deneyKunye").textContent = deneyler.attribution + ". " + deneyler.changesTr;
-    $("deneyCerceve").src = sim.file + "?yotta=false";
+    cerceveKoy(sim.file + "?yotta=false");
+    $("deney").style.top = Math.ceil(document.querySelector(".bar").getBoundingClientRect().bottom + 4) + "px";
     $("deney").hidden = false;
-    if (history.state !== "deney") history.pushState("deney", "");
-    $("deneyGeri").focus();
+    Geri.ayarla("Ders", deneyKapat, 2);
     if (novaAktif()) K.bilgi("Note: " + G.KID + " opened a PhET simulation for this lesson. " + sim.nova +
       " She is exploring it now. When she talks, ask one short, simple question about what she sees, then go on with the lesson.");
   }
@@ -327,11 +338,11 @@
     if (!acikSim) return;
     acikSim = null;
     $("deney").hidden = true;
-    $("deneyCerceve").src = "about:blank";
+    cerceveKoy("about:blank");
+    if (ders) dersGeri();
     if (novaAktif()) K.bilgi("Note: " + G.KID + " closed the simulation and is back in the lesson.");
   }
   $("deneyleBtn").addEventListener("click", deneyAc);
-  $("deneyGeri").addEventListener("click", function () { if (history.state === "deney") history.back(); else deneyKapat(); });
 
   function dersKapat() {
     deneyKapat();
@@ -340,10 +351,7 @@
     try { speechSynthesis.cancel(); } catch (e) {}
     renderSecim(); show("secim");
   }
-  $("geriBtn").addEventListener("click", function () { if (history.state === "ders") history.back(); else dersKapat(); });
-  $("listeBtn").addEventListener("click", function () { if (history.state === "ders") history.back(); else dersKapat(); });
   $("bitirBtn").addEventListener("click", function () { if (K) K.bitir("dugme"); });
-  addEventListener("popstate", function () { if (acikSim) { deneyKapat(); return; } if (ders) dersKapat(); });
 
   function burst() {
     var b = $("burst"); b.textContent = "";

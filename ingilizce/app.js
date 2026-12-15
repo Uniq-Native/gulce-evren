@@ -239,9 +239,12 @@
   /* ---------------- set akışı ---------------- */
   var run = null, cur = null, mic = null;
 
+  /* Üst geri düğmesi (shared/geri.js): soru ve bitiş ekranından bölümün ana ekranına; Android geri tuşu da aynı */
+  var Geri = window.GulceGeri || { ayarla: function () {} };
   function show(id) {
     ["home", "quiz", "done"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
     scrollTo(0, 0);
+    Geri.ayarla(id === "home" ? null : "İngilizce", id === "quiz" ? araVer : anaEkranaDon, 1);
   }
   function startRun() {
     if (data.run && data.run.date === G.today() && data.run.queue.length) run = data.run;
@@ -480,7 +483,9 @@
   /* ---------------- olaylar ---------------- */
   $("startBtn").onclick = startRun;
   $("nextBtn").onclick = next;
-  $("backBtn").onclick = function () { renderHome(); show("home"); };
+  /* Sorunun ortasında geri: mikrofon ve ses durur; set kaydı (data.run) kalır, Başla'da kaldığı yerden sürer */
+  function araVer() { if (mic) { mic.cancel(); mic = null; } try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} renderHome(); show("home"); }
+  function anaEkranaDon() { renderHome(); show("home"); }
 
   loadContent().then(function () {
     $("loading").hidden = true;

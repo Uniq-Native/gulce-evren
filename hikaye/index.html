@@ -16,6 +16,7 @@
 <script src="../shared/bulut-ayar.js"></script>
 <script src="../shared/bulut.js"></script>
 <script src="../shared/gulce.js"></script>
+<script src="../shared/geri.js"></script>
 <script src="../shared/nova.js"></script>
 <script src="../konusma/canli.js"></script>
 <script src="../konusma/talimat.js"></script>
@@ -48,7 +49,6 @@
 <!-- ATÖLYE: bir kitabın sayfaları (kaydırmadan sığar) -->
 <section id="atolye" class="screen fit" aria-label="Hikâye atölyesi">
   <div class="atop">
-    <button class="key small" id="rafaBtn" type="button">‹ Raf</button>
     <input class="baslik" id="baslikGir" type="text" maxlength="60" placeholder="Kitabının adı" aria-label="Kitabın adı" autocomplete="off" spellcheck="true">
     <span class="nova-kalan" id="novaKalan" title="Bugün kalan Nova süresi" hidden></span>
     <button class="key small nova-btn" id="novaBtn" type="button">🚀 Nova'yı çağır</button>
@@ -94,7 +94,6 @@
 <!-- OKUYUCU -->
 <section id="okuyucu" class="screen fit" aria-label="Kitap">
   <div class="atop">
-    <button class="key small" id="okuRafBtn" type="button">‹ Raf</button>
     <b class="oku-baslik" id="okuBaslik"></b>
     <button class="key small" id="okuDuzenle" type="button">✎ Düzenle</button>
     <button class="key small" id="sesliBtn" type="button" aria-pressed="false">🔊 Sesli oku</button>
@@ -153,7 +152,6 @@
     <div class="big" id="partyTitle">Kitabın rafta!</div>
     <div class="muted" id="partySub"></div>
     <div class="partybtns">
-      <button class="key" id="partyRaf" type="button">Rafa dön</button>
       <button class="key primary" id="partyOku" type="button">Kitabımı oku</button>
       <button class="key ai" id="partyCiz" type="button" hidden>✨ Resimleri Nova çizsin</button>
     </div>

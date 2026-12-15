@@ -16,6 +16,7 @@
 <script src="../shared/bulut-ayar.js"></script>
 <script src="../shared/bulut.js"></script>
 <script src="../shared/gulce.js"></script>
+<script src="../shared/geri.js"></script>
 <script src="logic.js"></script>
 </head>
 <body>
@@ -47,7 +48,6 @@
 <!-- ETKİNLİK (durum, eşleştirme, termometre ortak çerçevesi) -->
 <section id="etkinlik" class="screen fit" aria-label="Etkinlik">
   <div class="otop">
-    <button class="key small" id="etkinlikGeri" type="button">‹ Pusula</button>
     <b class="obaslik" id="eBaslik"></b>
     <div class="adim" id="eAdim" aria-hidden="true"></div>
     <span class="chip" id="eSayac"></span>
@@ -58,7 +58,6 @@
 <!-- NEFES MOLASI -->
 <section id="nefes" class="screen fit" aria-label="Nefes molası">
   <div class="otop">
-    <button class="key small" id="nefesGeri" type="button">‹ Pusula</button>
     <b class="obaslik">Nefes molası</b>
     <span class="chip" id="nKalan"></span>
   </div>
@@ -95,7 +94,6 @@
 <!-- DUYGU KELİMELERİ -->
 <section id="kelimeler" class="screen fit" aria-label="Duygu kelimeleri">
   <div class="otop">
-    <button class="key small" id="kelimeGeri" type="button">‹ Pusula</button>
     <b class="obaslik">Duygu kelimeleri</b>
     <span class="muted small k-ipucu">Dokun, İngilizcesini dinle</span>
   </div>
@@ -111,7 +109,6 @@
     <div class="muted" id="bitisAlt"></div>
     <div class="bitis-dugmeler">
       <button class="key" id="bitisNefes" type="button" hidden>Nefes molası</button>
-      <button class="key primary" id="bitisMenu" type="button">Pusulaya dön</button>
     </div>
   </div>
 </div>

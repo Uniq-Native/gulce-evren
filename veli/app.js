@@ -706,7 +706,12 @@
     box.appendChild(g);
   }
   var okurK = null, okurNo = 0, okurSesli = false;
-  function okurAc(k) { okurK = k; okurNo = 0; $("okurBaslik").textContent = k.baslik; $("okur").hidden = false; okurCiz(); }
+  /* Üst geri düğmesi (shared/geri.js, "Uygulamaya dön"ün solunda): kitap okuyucusu açıkken "‹ Veli ekranı";
+     Android geri tuşu da okuyucuyu kapatır, sayfadan çıkmaz. */
+  var Geri = window.GulceGeri || { ayarla: function () {} };
+  if (window.GulceGeri) GulceGeri.kur(".ust .don");
+  function okurKapat() { $("okur").hidden = true; try { speechSynthesis.cancel(); } catch (e) {} Geri.ayarla(null); }
+  function okurAc(k) { okurK = k; okurNo = 0; $("okurBaslik").textContent = k.baslik; $("okur").hidden = false; okurCiz(); Geri.ayarla("Veli ekranı", okurKapat, 1); }
   function okurCiz() {
     var k = okurK, n = k.sayfalar.length, HK = window.GulceHikaye, res = $("okurResim"), met = $("okurMetin");
     met.textContent = "";
@@ -739,7 +744,6 @@
   }
   $("okurGeri").addEventListener("click", function () { okurNo = Math.max(0, okurNo - 1); okurCiz(); });
   $("okurIleri").addEventListener("click", function () { okurNo = Math.min(okurK.sayfalar.length + 1, okurNo + 1); okurCiz(); });
-  $("okurKapat").addEventListener("click", function () { $("okur").hidden = true; try { speechSynthesis.cancel(); } catch (e) {} });
   $("okurSesli").addEventListener("click", function () {
     okurSesli = !okurSesli; this.setAttribute("aria-pressed", String(okurSesli)); this.textContent = okurSesli ? "🔊 Sesli okuyor" : "🔊 Sesli oku";
     if (okurSesli) okurOku(); else try { speechSynthesis.cancel(); } catch (e) {}

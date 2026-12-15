@@ -192,3 +192,5 @@ html, body { overflow-x: hidden; }
   .lgrid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .partycard, .burst span, .tg-ip, .pn-ip, .tamam .tg-parca, .tamam .pn-parca rect, .sm-bos.parla, .cv-ok.cv-ip { animation: none !important; } .cv-kup { transition: none; } }
+/* Kutlama açıkken üst şerit (geri ve Ana sayfa) üstte ve dokunulabilir kalır */
+body:has(#party:not([hidden])) > .bar { position: relative; z-index: 1001; }

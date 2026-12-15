@@ -222,9 +222,12 @@
   /* ---------------- set akışı ---------------- */
   var run = null, cur = null, mic = null;
 
+  /* Üst geri düğmesi (shared/geri.js): soru ve bitiş ekranından bölümün ana ekranına; Android geri tuşu da aynı */
+  var Geri = window.GulceGeri || { ayarla: function () {} };
   function show(id) {
     ["home", "quiz", "done"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
     scrollTo(0, 0);
+    Geri.ayarla(id === "home" ? null : "Bölme Atölyesi", id === "quiz" ? araVer : anaEkranaDon, 1);
   }
   function startDaily() {
     if (data.run && data.run.date === G.today() && data.run.queue.length) run = data.run;
@@ -602,12 +605,12 @@
   /* ---------------- olaylar ---------------- */
   $("startBtn").onclick = startDaily;
   $("nextBtn").onclick = next;
-  $("quitBtn").onclick = function () {
+  function araVer() {
     stopMic();
     if (run && run.mode === "daily") { data.run = run; save(); }
     run = null; renderHome(); show("home");
-  };
-  $("backBtn").onclick = function () { renderHome(); show("home"); };
+  }
+  function anaEkranaDon() { renderHome(); show("home"); }
 
   renderHome();
   G.registerSW("../sw.js");

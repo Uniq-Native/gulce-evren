@@ -155,7 +155,7 @@ ok(/veda: T\.NOT\.dersVeda, sessiz: T\.NOT\.sessiz/.test(app), "veda ve sessizli
 ok(/Nova geliyor/.test(app) && /novaEngeli/.test(app), "Nova geliyor… ve gelemezse not");
 const sir = ["bulut-ayar.js", "shared/bulut.js", "shared/gulce.js", "shared/nova.js", "konusma/canli.js", "konusma/talimat.js", "konusma/oturum.js", 'src="logic.js"', 'src="app.js"'].map((x) => html.indexOf(x));
 ok(sir.every((x, i) => x > 0 && (i === 0 || x > sir[i - 1])), "betik sırası");
-for (const id of ["secim", "ders", "siradaki", "sekmeMath", "sekmeScience", "kartlar", "terimler", "hedefler", "soz", "novaBar", "bitirBtn", "geriBtn", "party", "homeLink"]) ok(html.includes('id="' + id + '"'), "sayfada #" + id);
+for (const id of ["secim", "ders", "siradaki", "sekmeMath", "sekmeScience", "kartlar", "terimler", "hedefler", "soz", "novaBar", "bitirBtn", "party", "homeLink"]) ok(html.includes('id="' + id + '"'), "sayfada #" + id);
 ok(/id="ders" class="screen fit"/.test(html) && !/id="secim" class="screen fit/.test(html), "ders ekranı sığar (fit), liste kayar");
 ok(/worklet: "\.\.\/konusma\/ses-worklet\.js"/.test(app), "ses işçisi konusma/'dan");
 ok(/min-aspect-ratio: 1\/1/.test(css) && /max-aspect-ratio: 1\/1/.test(css), "yatay ve dikey düzen");
@@ -222,10 +222,10 @@ ok(simBayt < 30 * 1048576, "simler toplamı 30 MB'tan küçük: " + (simBayt / 1
 }
 ok(sw.includes('"dersler/content/deneyler.json"'), "sw.js SHELL: deneyler.json");
 ok(/\\\/dersler\\\/phet\\\/\[a-z-\]\+_en\\\.html\$\/\.test\(path\)/.test(sw) && /anahtar\.search = ""/.test(sw), "sw.js: simler ilk açılışta önbelleğe (sorgusuz anahtar)");
-ok(/id="deneyleBtn"/.test(html) && /id="deney" [^>]*hidden/.test(html) && /id="deneyGeri"/.test(html) && /id="deneyKunye"/.test(html), "sayfada Deneyle düğmesi, tam ekran katman, geri düğmesi, künye");
+ok(/id="deneyleBtn"/.test(html) && /id="deney" [^>]*hidden/.test(html) && !/id="deneyGeri"/.test(html) && /id="deneyKunye"/.test(html), "sayfada Deneyle düğmesi, tam ekran katman, künye (geri üst şeritte)");
 ok(/<iframe id="deneyCerceve"[^>]*sandbox="allow-scripts allow-same-origin"/.test(html) && !/allow-popups|allow-top-navigation/.test(html), "iframe açılır pencere ve üst gezinme izni yok");
-ok(/fetch\("content\/deneyler\.json"/.test(app) && /sim\.file \+ "\?yotta=false"/.test(app) && /deneyler\.attribution/.test(app), "sim yerelden, künyeyle açılır");
-ok(/history\.pushState\("deney"/.test(app) && /if \(acikSim\) \{ deneyKapat\(\); return; \}/.test(app) && /"about:blank"/.test(app), "geri tuşu simi kapatır, ders açık kalır; kapanınca sim durur");
+ok(/fetch\("content\/deneyler\.json"/.test(app) && /sim\.file \+ "\?yotta=false"/.test(app) && /cloneNode\(false\)/.test(app) && /deneyler\.attribution/.test(app), "sim yerelden, künyeyle açılır");
+ok(/Geri\.ayarla\("Ders", deneyKapat, 2\)/.test(app) && /if \(ders\) dersGeri\(\)/.test(app) && /"about:blank"/.test(app), "geri (düğme ve tuş) simi kapatır, ders açık kalır; kapanınca sim durur");
 ok(/if \(novaAktif\(\)\) K\.bilgi\("Note: "/.test(app), "Nova açıksa sim notu sessiz bağlam olarak gider");
 ok(/PhET/.test(readme) && readme.includes(dny.attribution) && /phet-indir\.py/.test(readme), "README: PhET künyesi, lisans ve betik");
 

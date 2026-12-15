@@ -31,7 +31,10 @@
   function goster(id) {
     Array.prototype.forEach.call(document.querySelectorAll(".ekran"), function (s) { s.classList.toggle("on", s.id === id); });
     aktifEkran = id;
+    if (geriEkran) geriEkran(id);
   }
+  /* Üst geri düğmesi (shared/geri.js), yalnız tablet tarafında: tabletBaslat ekran → geri eşlemesini kurar */
+  var Geri = window.GulceGeri || { ayarla: function () {} }, geriEkran = null;
 
   /* ---------------- ses (Web Audio) ---------------- */
   var sesAcik = true, actx = null;
@@ -509,6 +512,23 @@
       sonGoster(oda.oyuncular, oda.puan, oda.dogru, function () { yerel.sil(); ev = null; kurulum(); }, function () { yerel.sil().then(function () { location.href = G.withKid("../"); }); });
     }
     addEventListener("pagehide", function () { if (ev && ev.oda && ev.oda.durum !== "bitti") { ev.bitir(); } });
+
+    /* Geri: kurulum → "‹ Oyun seçimi"; davet, oyun ve sonuç → "‹ Oyun ayarları". Oyunun ortasında önce sorar;
+       iki cihazlı odayı Vazgeç gibi kapatır. Android geri tuşu da aynı yere gider. */
+    function oyundanCik() {
+      if (!confirm("Oyundan çıkılsın mı? Bu oyun kaydedilmez.")) return;
+      zamanDurdur(); calmaZaman.forEach(clearTimeout); try { speechSynthesis.cancel(); } catch (e) {}
+      yoklamaDurdur(); if (ev) { var e2 = ev; ev = null; e2.bitir().then(function () { return e2.sil(); }); }
+      oyun = null; kurulum();
+    }
+    function sondanDon() { if (ev) { ev.sil(); ev = null; } kurulum(); }
+    geriEkran = function (id) {
+      if (id === "kurulum") Geri.ayarla("Oyun seçimi", giris, 1);
+      else if (id === "davet") Geri.ayarla("Oyun ayarları", function () { $("davetIptal").onclick(); }, 2);
+      else if (id === "sira" || id === "soru") Geri.ayarla("Oyun ayarları", oyundanCik, 2);
+      else if (id === "son") Geri.ayarla("Oyun ayarları", sondanDon, 2);
+      else Geri.ayarla(null);
+    };
 
     giris();
     icerikP.then(cipCiz);

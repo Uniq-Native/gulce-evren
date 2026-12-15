@@ -47,24 +47,22 @@
   /* ---------------- ekranlar ---------------- */
   var EKRANLAR = ["home", "serbest", "notaSec", "nota", "kulak", "kSoru", "simon", "ritim", "metronom", "ritimOyun", "sarkilar", "sarki", "sonuc"];
   var girdi = null;          // aktif ekranın nota girişi: function(midi, kaynak "ekran"|"mic")
-  var geriHedef = null;
+  /* Üst geri düğmesi (shared/geri.js): bir önceki ekranın adı; Android geri tuşu da aynı yere gider */
+  var GERI_AD = { home: "Piyano Stüdyosu", notaSec: "Kademeler", kulak: "Kulak eğitimi", ritim: "Ritim", sarkilar: "Şarkılar" };
+  function geriGit(h) {
+    aktBitir(); S.hepsiniSustur();
+    if (h === "home") anaEkran(); else if (h === "notaSec") notaSecEkrani(); else if (h === "kulak") kulakMenu();
+    else if (h === "ritim") ritimMenu(); else if (h === "sarkilar") sarkiListesi(); else anaEkran();
+  }
   function goster(id, geri) {
     EKRANLAR.forEach(function (s) { $(s).classList.toggle("on", s === id); });
-    geriHedef = geri || null;
-    $("geriBtn").hidden = !geri;
-    $("geriBtn").textContent = "‹ " + ({ home: "Stüdyo", notaSec: "Kademeler", kulak: "Kulak eğitimi", ritim: "Ritim", sarkilar: "Şarkılar" }[geri] || "Geri");
+    GulceGeri.ayarla(geri ? GERI_AD[geri] || "Piyano Stüdyosu" : null, function () { geriGit(geri); }, geri === "home" ? 1 : 2);
     if (id !== "sarki") sarkiDur();
     if (id !== "metronom") metronomDur();
     if (id !== "ritimOyun") ritimDur();
     girdi = null;
     requestAnimationFrame(function () { window.dispatchEvent(new Event("resize")); });
   }
-  $("geriBtn").addEventListener("click", function () {
-    var h = geriHedef;
-    aktBitir(); S.hepsiniSustur();
-    if (h === "home") anaEkran(); else if (h === "notaSec") notaSecEkrani(); else if (h === "kulak") kulakMenu();
-    else if (h === "ritim") ritimMenu(); else if (h === "sarkilar") sarkiListesi(); else anaEkran();
-  });
 
   /* ---------------- klavyeler ---------------- */
   function klavye(kapId, bas, son, opts) {

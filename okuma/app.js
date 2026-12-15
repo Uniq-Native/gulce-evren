@@ -214,7 +214,10 @@
     ["shelf", "reader"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
     document.body.classList.toggle("reading", id === "reader");
     window.scrollTo(0, 0);
+    Geri.ayarla(id === "shelf" ? null : "Kitap rafı", function () { $("party").hidden = true; if (story) closeStory(); }, 1);
   }
+  /* Üst geri düğmesi (shared/geri.js): okuyucudan rafa; Android geri tuşu da aynı. closeStory Nova'yı kapatır. */
+  var Geri = window.GulceGeri || { ayarla: function () {} };
 
   /* ---------------- okuyucu ---------------- */
   function openStory(s, page) {
@@ -226,7 +229,6 @@
     fin.appendChild(el("div", "crh", "Hikâyenin künyesi"));
     fin.appendChild(creditBlock(s, false));
     show("reader");
-    if (history.state !== "okuyucu") history.pushState("okuyucu", "");
     go(page || 0, 0);
   }
 
@@ -291,8 +293,6 @@
     if (novaAktif()) K.bitir("dugme");
     story = null; nv = null; show("shelf"); renderShelf();
   }
-  $("backBtn").addEventListener("click", function () { if (history.state === "okuyucu") history.back(); else closeStory(); });
-  addEventListener("popstate", function () { $("party").hidden = true; if (story) closeStory(); });
 
 
   /* ---------------- Nova ile sesli oku ---------------- */
@@ -505,7 +505,6 @@
     badge();
   });
   $("againBtn").addEventListener("click", function () { $("party").hidden = true; startedAt = Date.now(); nv = null; go(0, -1); novaBaslat(); });
-  $("shelfBtn").addEventListener("click", function () { $("party").hidden = true; if (history.state === "okuyucu") history.back(); else closeStory(); });
 
   function burst() {
     var b = $("burst"); b.textContent = "";

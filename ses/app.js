@@ -112,9 +112,12 @@
 
   /* ---------------- set akışı ---------------- */
   var run = null, cur = null, timer = null;
+  /* Üst geri düğmesi (shared/geri.js): soru ve bitiş ekranından bölümün ana ekranına; Android geri tuşu da aynı */
+  var Geri = window.GulceGeri || { ayarla: function () {} };
   function show(id) {
     ["home", "quiz", "done"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
     scrollTo(0, 0);
+    Geri.ayarla(id === "home" ? null : "Ses oyunları", id === "quiz" ? araVer : anaEkranaDon, 1);
   }
   function startRun() {
     var today = G.today();
@@ -308,8 +311,8 @@
   /* ---------------- olaylar ---------------- */
   $("startBtn").onclick = startRun;
   $("nextBtn").onclick = next;
-  $("pauseBtn").onclick = function () { clearTimer(); try { speechSynthesis.cancel(); } catch (e) {} renderHome(); show("home"); };
-  $("backBtn").onclick = function () { renderHome(); show("home"); };
+  function araVer() { clearTimer(); try { speechSynthesis.cancel(); } catch (e) {} renderHome(); show("home"); }
+  function anaEkranaDon() { renderHome(); show("home"); }
 
   loadAll().then(function () { $("loading").hidden = true; renderHome(); })
     .catch(function () { $("loading").textContent = "Oyunlar yüklenemedi. İnternete bağlanıp tekrar aç."; });

@@ -16,6 +16,7 @@
 <script src="../shared/bulut-ayar.js"></script>
 <script src="../shared/bulut.js"></script>
 <script src="../shared/gulce.js"></script>
+<script src="../shared/geri.js"></script>
 <script src="../shared/kup3b.js"></script>
 <script src="logic.js"></script>
 <script src="tangram.js"></script>
@@ -46,7 +47,6 @@
 <!-- BULMACA LİSTESİ (kayabilir) -->
 <section id="liste" class="screen">
   <div class="ltop">
-    <button class="key small" id="listeGeri" type="button">‹ Atölye</button>
     <h2 id="listeBaslik"></h2>
     <span class="chip" id="listeSayi"></span>
   </div>
@@ -56,7 +56,6 @@
 <!-- OYUN (kaydırmadan sığar) -->
 <section id="oyun" class="screen fit" aria-label="Bulmaca">
   <div class="otop">
-    <button class="key small" id="oyunGeri" type="button">‹ Liste</button>
     <div class="obaslik"><b id="oAd"></b> <span class="chip" id="oChip"></span></div>
     <span class="mesaj" id="mesaj" role="status" aria-live="polite"></span>
     <button class="key small ipucu" id="ipucuBtn" type="button"><span aria-hidden="true">💡</span> İpucu <i id="ipucuSay"></i></button>
@@ -73,7 +72,6 @@
     <div class="muted" id="partySub"></div>
     <div class="partynot" id="partyNot" hidden></div>
     <div class="partybtns">
-      <button class="key" id="partyListe" type="button">Listeye dön</button>
       <button class="key primary" id="partySonraki" type="button">Sonraki ›</button>
     </div>
   </div>
