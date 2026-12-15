@@ -173,7 +173,7 @@ const KITAP = { baslik: "Mavi Uzayda", dil: "tr", sayfalar: [
   "Ay'da Mavi Kedi yeni bir arkadaş buldu ve çok güldü."] };
 {
   ok(M.RESIM_MODEL === "gemini-3.1-flash-lite-image" && M.KART_MODEL === M.ANALIZ_MODEL, "resim modeli ve kart modeli");
-  ok(M.RESIM_SINIR.gulce === 40 && M.RESIM_SINIR.veli === 12 && M.RESIM_SINIR.veli < M.RESIM_SINIR.gulce, "günlük resim sınırı: Gülce 40, veli 12 (küçük)");
+  ok(M.RESIM_SINIR.gulce >= 500 && M.RESIM_SINIR.veli >= 500, "günlük resim sınırı kalktı (yalnız 500 emniyet)");
   // soyadı süzgeci
   ok(M.adSoyadSil("Ayşe Yılmaz parka gitti.") === "Ayşe parka gitti.", "soyadı düşer");
   ok(M.adSoyadSil("Ali Veli Can geldi") === "Ali Veli geldi" && M.adSoyadSil("Komşusu Zeynep Demir geldi") === "Komşusu Zeynep geldi", "soyadı dizinin son kelimesi (cümle başındaki kelime ad sanılmaz)");
@@ -230,7 +230,7 @@ const KITAP = { baslik: "Mavi Uzayda", dil: "tr", sayfalar: [
   ok(M.resimYaniti({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: "Sorry" }] } }] }) === null && M.resimYaniti({}) === null, "resimsiz yanıt null");
   ok(M.resimYaniti({ candidates: [{ content: { parts: [{ inlineData: { mimeType: "image/svg+xml", data: "PHN2Zz4=" } }] } }] }) === null, "SVG kabul edilmez");
   // sınır
-  ok(M.resimKalan("gulce", 39).kalan === 1 && M.resimKalan("gulce", 40).kalan === 0 && M.resimKalan("veli", 12).kalan === 0 && M.resimKalan("x", 0).kalan === 0, "resim kalanı");
+  ok(M.resimKalan("gulce", M.RESIM_SINIR.gulce - 1).kalan === 1 && M.resimKalan("gulce", M.RESIM_SINIR.gulce).kalan === 0 && M.resimKalan("veli", M.RESIM_SINIR.veli).kalan === 0 && M.resimKalan("x", 0).kalan === 0, "resim kalanı");
   ok(/^kart:[0-9a-f]{32}$/.test(await M.kartAnahtari(kd)) && (await M.kartAnahtari(kd)) === (await M.kartAnahtari(M.resimDogrula({ kitap: KITAP, no: 3 }, 100))) &&
     (await M.kartAnahtari(kd)) !== (await M.kartAnahtari(M.resimDogrula({ kitap: { ...KITAP, baslik: "Başka" }, no: 1 }, 100))), "kart anahtarı: kitap metninin özeti (sayfadan bağımsız, metin değişince değişir)");
   // kartYap / resimYap (sahte fetch)
@@ -377,7 +377,7 @@ const gun = M.gunAnahtari();
   let r = await cagir("POST", "/resim", null, { kitap: KITAP, no: 1 });
   ok(r.s === 401, "kimliksiz /resim 401");
   r = await cagir("POST", "/resim", "gulce", { kitap: KITAP, no: 1, prompt: "a gun" });
-  ok(r.s === 200 && r.j.resim === "data:image/jpeg;base64,SlBFRw==" && r.j.kalan === 39 && r.j.model === "gemini-3.1-flash-lite-image", "/resim: resim dataURL'si ve kalan");
+  ok(r.s === 200 && r.j.resim === "data:image/jpeg;base64,SlBFRw==" && r.j.kalan === M.RESIM_SINIR.gulce - 1 && r.j.model === "gemini-3.1-flash-lite-image", "/resim: resim dataURL'si ve kalan");
   ok(kartCagrisi() === 1 && resimCagrisi() === 1, "ilk sayfada kart üretilir");
   const kartK = [...kv.m.keys()].find((k) => k.startsWith("kart:"));
   ok(kartK && kv.ttl.get(kartK) === M.KART_TTL && !kv.m.get(kartK).includes("Mavi"), "kart KV'de süreli ve adsız");
@@ -390,20 +390,20 @@ const gun = M.gunAnahtari();
   ok(r.s === 400, "olmayan sayfa 400");
   sahteResimKipi = "engel";
   r = await cagir("POST", "/resim", "gulce", { kitap: KITAP, no: 3 });
-  ok(r.s === 422 && r.j.hata === "engel" && r.j.kalan === 37, "güvenlik engeli 422 (sayaç yine artar)");
+  ok(r.s === 422 && r.j.hata === "engel" && r.j.kalan === M.RESIM_SINIR.gulce - 3, "güvenlik engeli 422 (sayaç yine artar)");
   sahteResimKipi = "ok";
-  kv.m.set("resim:gulce:" + gun, "40");
+  kv.m.set("resim:gulce:" + gun, String(M.RESIM_SINIR.gulce));
   const once = resimCagrisi();
   r = await cagir("POST", "/resim", "gulce", { kitap: KITAP, no: 1 });
-  ok(r.s === 429 && r.j.hata === "resim-sinir" && r.j.kalan === 0 && resimCagrisi() === once, "Gülce günde 40 resim: aşımda 429, model çağrılmaz");
+  ok(r.s === 429 && r.j.hata === "resim-sinir" && r.j.kalan === 0 && resimCagrisi() === once, "Gülce emniyet sınırında: aşımda 429, model çağrılmaz");
   r = await cagir("POST", "/resim", "veli", { kitap: KITAP, no: 1 });
-  ok(r.s === 200 && r.j.kalan === 11, "veli sayacı ayrı (12)");
-  kv.m.set("resim:veli:" + gun, "12");
+  ok(r.s === 200 && r.j.kalan === M.RESIM_SINIR.veli - 1, "veli sayacı ayrı");
+  kv.m.set("resim:veli:" + gun, String(M.RESIM_SINIR.veli));
   r = await cagir("POST", "/resim", "veli", { kitap: KITAP, no: 1 });
-  ok(r.s === 429, "veli günde 12 resim");
-  ok(kv.ttl.get("resim:gulce:" + gun) > 0 || kv.m.get("resim:gulce:" + gun) === "40", "resim sayacı");
+  ok(r.s === 429, "veli emniyet sınırı");
+  ok(kv.ttl.get("resim:gulce:" + gun) > 0 || kv.m.get("resim:gulce:" + gun) === String(M.RESIM_SINIR.gulce), "resim sayacı");
   r = await cagir("GET", "/durum", "gulce");
-  ok(r.j.gulce.resim.kalan === 0 && r.j.gulce.resim.sinir === 40 && r.j.veli.resim.sinir === 12, "/durum resim sınırını da gösterir");
+  ok(r.j.gulce.resim.kalan === 0 && r.j.gulce.resim.sinir === M.RESIM_SINIR.gulce && r.j.veli.resim.sinir === M.RESIM_SINIR.veli, "/durum resim sınırını da gösterir");
   ok(![...kv.m.values()].some((v) => v.includes("SlBFRw")), "resim KV'de saklanmaz");
 }
 globalThis.fetch = gercekFetch;
