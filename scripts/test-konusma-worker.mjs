@@ -183,7 +183,7 @@ const KITAP = { baslik: "Mavi Uzayda", dil: "tr", sayfalar: [
   ok(!d.hata && d.no === 2 && d.sayfalar.length === 4 && Object.keys(d).sort().join() === "baslik,dil,no,referans,sayfalar", "gövdeden yalnız kitap, sayfa no ve referans okunur (prompt/stil/model alanları yok sayılır)");
   ok(!d.sayfalar[1].includes("Yılmaz") && d.sayfalar[1].includes("Ayşe"), "sayfa metninde soyadı süzülür");
   ok(M.resimDogrula({ kitap: { ...KITAP, sayfalar: ["a".repeat(900)] }, no: 1 }, 1000).sayfalar[0].length === M.RESIM_METIN_UST, "sayfa metni 240 karakterle kesilir");
-  ok(M.resimDogrula({ kitap: { ...KITAP, sayfalar: Array(10).fill("x y") }, no: 8 }, 100).hata === "sayfa", "6'dan fazla sayfa alınmaz (7. sayfa yok)");
+  ok(M.resimDogrula({ kitap: { ...KITAP, sayfalar: Array(60).fill("x y") }, no: 55 }, 100).hata === "sayfa", "üst sınırdan (50) fazla sayfa alınmaz");
   ok(M.resimDogrula({ kitap: KITAP, no: 0 }, 100).durum === 400 && M.resimDogrula({ kitap: KITAP, no: 9 }, 100).durum === 400 && M.resimDogrula({ kitap: KITAP, no: "x" }, 100).durum === 400, "geçersiz sayfa 400");
   ok(M.resimDogrula({ kitap: { ...KITAP, sayfalar: ["", "b"] }, no: 1 }, 100).hata === "sayfa", "boş sayfa çizilmez");
   ok(M.resimDogrula({ no: 1 }, 100).durum === 400 && M.resimDogrula(null, 100).durum === 400, "kitapsız gövde 400");
@@ -417,4 +417,10 @@ ok(!/AIza[0-9A-Za-z_-]{20,}/.test(kaynak), "kaynakta API anahtarı yok");
 ok(readFileSync(join(root, ".github/workflows/kontrol.yml"), "utf8").includes("node scripts/test-konusma-worker.mjs"), "CI'da test-konusma-worker");
 
 if (fails) { console.error(fails + " / " + checks + " kontrol başarısız"); process.exit(1); }
+{ // sayfa sınırı kalktı (15 Ara): Worker hikâyenin bütün sayfalarını kabul eder, hikaye/logic.js ile aynı üst sınır
+  const hl = readFileSync(join(root, "hikaye/logic.js"), "utf8").match(/SAYFA_EN_COK = (\d+)/);
+  ok(hl && M.RESIM_SAYFA_UST === Number(hl[1]), "Worker sayfa üst sınırı hikâyeninkiyle aynı");
+  const d = M.resimDogrula({ kitap: { baslik: "B", dil: "tr", sayfalar: Array.from({ length: 12 }, (_, i) => "Sayfa " + (i + 1) + " burada.") }, no: 12 }, 100);
+  ok(!d.hata && d.no === 12 && d.sayfalar.length === 12, "12. sayfa resmi istenebilir");
+}
 console.log("konuşma Worker'ı: " + checks + " kontrol geçti");
