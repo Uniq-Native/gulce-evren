@@ -4,6 +4,8 @@
    - Kayıt "gulce.dunya" (Gulce.store): { countries: {id: {box, right, wrong, last, damga?}}, kitalar: {id: {right, wrong}},
      sessions: [{date, time, oyun, kademe, total, correct, secs}] }. box 0-5: doğru cevap +1, yanlış -1.
      box DAMGA_KUTU'ya (3) ilk çıktığında ülke pasaporta damga olur (damga: "YYYY-MM-DD"); damga bir kez verilince kalır.
+     gezi (Keşfet modu, sonradan eklendi; eski kayıtta yoksa boş): { ulkeler: {id: gün}, kitalar: {kıta ya da okyanus id: gün},
+     bolgeler: {Türkiye bölgesi id: gün} }. Haritada ilk dokunulduğu gün yazılır, sonra değişmez; pasaportta "görüldü" olur.
    - Oyunlar: kita (kıta ve okyanus haritada), harita (ülkeyi haritada bul), bayrak, baskent, ingilizce.
    - Kademeler: 1 Türkiye ve komşuları + büyük ülkeler, 2 Avrupa, 3 dünya. Bir kademe, öncekinin yarısı damgalanınca açılır. */
 (function (root, factory) {
@@ -132,8 +134,19 @@
   }
 
   /* ---------------- kayıt ---------------- */
+  var GEZI_TUR = { ulke: "ulkeler", kita: "kitalar", bolge: "bolgeler" };
+  var GEZI_ID_RE = /^[a-z]{2,12}$/;
+  function geziOku(g) {
+    g = obj(g);
+    var out = { ulkeler: {}, kitalar: {}, bolgeler: {} };
+    Object.keys(out).forEach(function (alan) {
+      var m = obj(g[alan]);
+      Object.keys(m).forEach(function (id) { if (GEZI_ID_RE.test(id) && typeof m[id] === "string" && GUN_RE.test(m[id])) out[alan][id] = m[id]; });
+    });
+    return out;
+  }
   function kayitOku(ham) {
-    var h = obj(ham), out = { countries: {}, kitalar: {}, sessions: [] };
+    var h = obj(ham), out = { countries: {}, kitalar: {}, sessions: [], gezi: geziOku(h.gezi) };
     var c = obj(h.countries);
     Object.keys(c).forEach(function (id) {
       var x = obj(c[id]);
@@ -164,6 +177,46 @@
   function oturumEkle(kayit, s) {
     kayit.sessions.push(s);
     if (kayit.sessions.length > OTURUM_SINIRI) kayit.sessions = kayit.sessions.slice(-OTURUM_SINIRI);
+  }
+
+  /* ---------------- Keşfet: gezilen yerler ---------------- */
+  /* Haritada dokunulan yer "görüldü" olur. tur: "ulke" | "kita" (kıta ya da okyanus) | "bolge". Dönen: ilk kez mi */
+  function geziIsle(kayit, tur, id, gun) {
+    var alan = GEZI_TUR[tur];
+    if (!alan || !GEZI_ID_RE.test(String(id || ""))) return false;
+    var g = kayit.gezi || (kayit.gezi = { ulkeler: {}, kitalar: {}, bolgeler: {} });
+    var m = g[alan] || (g[alan] = {});
+    if (m[id]) return false;
+    m[id] = gun && GUN_RE.test(gun) ? gun : "1970-01-01";
+    return true;
+  }
+  /* Sayaç: yalnız oyundaki ülkeler (tartışmalı yerler sayılmaz), 7 kıta, 5 okyanus, 7 bölge */
+  function geziOzet(veri, kayit) {
+    var g = geziOku(kayit && kayit.gezi), m = harita(veri && veri.ulkeler);
+    var kita = 0, okyanus = 0;
+    Object.keys(g.kitalar).forEach(function (id) { if (kitaAdi(id)) kita++; else if (okyanusAdi(id)) okyanus++; });
+    return {
+      ulke: Object.keys(g.ulkeler).filter(function (id) { return sorulur(m[id]); }).length,
+      kita: kita, okyanus: okyanus, bolge: Object.keys(g.bolgeler).length
+    };
+  }
+  /* Pasaportta "görüldü": gezilmiş ama damgası olmayan ülkeler, en yeni önce */
+  function gorulenler(veri, kayit) {
+    var m = harita(veri.ulkeler), g = geziOku(kayit.gezi);
+    return Object.keys(g.ulkeler).filter(function (id) { return sorulur(m[id]) && !(kayit.countries[id] && kayit.countries[id].damga); })
+      .map(function (id) { return { id: id, tarih: g.ulkeler[id], ulke: m[id] }; })
+      .sort(function (a, b) { return b.tarih.localeCompare(a.tarih) || a.ulke.tr.localeCompare(b.ulke.tr, "tr"); });
+  }
+  /* İki kıtada olan ülkede dokunulan noktanın kıtası (yaklaşık sınırlar: Trakya, Ural, Ural Nehri, Süveyş). Tek kıtalıda ilk kıta. */
+  function kitaNoktada(u, lon, lat) {
+    if (!u || !dizi(u.kita).length) return null;
+    var k = u.kita;
+    if (k.length < 2 || !isFinite(lon) || !isFinite(lat)) return k[0];
+    if (u.id === "tr") return lat > 40.6 && lon < 29.05 ? "eu" : "as";
+    if (u.id === "ru") return lon < 60 ? "eu" : "as";
+    if (u.id === "kz") return lon < 51.5 ? "eu" : "as";
+    if (u.id === "eg") return lon > 32.4 && lat > 27.6 ? "as" : "af";
+    return k[0];
   }
 
   /* ---------------- ülke listesi ---------------- */
@@ -294,7 +347,7 @@
     KITALAR: KITALAR, OKYANUSLAR: OKYANUSLAR, OKYANUS_MERKEZ: OKYANUS_MERKEZ, KITA_MERKEZ: KITA_MERKEZ, DENIZLER: DENIZLER,
     izdusum: izdusum, tersIzdusum: tersIzdusum, haritaya: haritaya, haritadan: haritadan, suBul: suBul,
     tamlayan: tamlayan, belirtme: belirtme,
-    kayitOku: kayitOku, cevapIsle: cevapIsle, kitaIsle: kitaIsle, oturumEkle: oturumEkle,
+    kayitOku: kayitOku, cevapIsle: cevapIsle, geziIsle: geziIsle, geziOzet: geziOzet, gorulenler: gorulenler, kitaNoktada: kitaNoktada, kitaIsle: kitaIsle, oturumEkle: oturumEkle,
     sorulur: sorulur, uygun: uygun, harita: harita, kademeler: kademeler, enUstAcik: enUstAcik,
     turSec: turSec, secenekler: secenekler, kitaTuru: kitaTuru, kitaAdi: kitaAdi, okyanusAdi: okyanusAdi, kitadaMi: kitadaMi,
     damgalar: damgalar, kitaDagilimi: kitaDagilimi, bilgiMetni: bilgiMetni, ozet: ozet, karistir: karistir

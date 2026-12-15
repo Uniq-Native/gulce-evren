@@ -1,0 +1,1005 @@
+{
+ "schema": 1,
+ "not": "Dünya Kâşifi Keşfet modu: soru sormadan gezilen, anlatan harita. kitalar/okyanuslar: 2-3 kısa çocuk cümlesi. ulkeler: dil ve 1-2 ilginç bilgi (ülke kimliği ulkeler.json ile aynı; bilgisi olmayan ülkede yalnız bayrak, ad, başkent, kıta gösterilir). bolgeler ve iller: Türkiye'nin 7 coğrafi bölgesi; her il plaka koduyla bir bölgeye bağlı (yaygın okul ataması), il sınırları content/turkiye.json'da (Natural Earth, kamu malı). Siyaset, din, savaş ve korkutucu konu yok; tartışmalı yerlerde yalnız ad ve kıta.",
+ "kitalar": {
+  "as": [
+   "Dünyanın en büyük ve en kalabalık kıtasıdır.",
+   "Dünyanın en yüksek dağı Everest buradadır.",
+   "Pandalar ve kaplanlar Asya'da yaşar; 50'ye yakın ülke vardır."
+  ],
+  "eu": [
+   "Küçük ama kalabalık bir kıtadır; 40'tan fazla ülke vardır.",
+   "Alp Dağları ve Tuna Nehri buradadır.",
+   "Eyfel Kulesi de Pisa Kulesi de Avrupa'dadır."
+  ],
+  "af": [
+   "İkinci büyük kıtadır; 54 ülke vardır.",
+   "Dünyanın en büyük sıcak çölü Sahra buradadır.",
+   "Filler, zürafalar ve aslanlar savanlarda yaşar."
+  ],
+  "na": [
+   "Kanada, Amerika Birleşik Devletleri ve Meksika bu kıtadadır.",
+   "Büyük Kanyon ve Niagara Şelalesi buradadır.",
+   "Bizonlar ve boz ayılar Kuzey Amerika'da yaşar."
+  ],
+  "sa": [
+   "12 ülke vardır; en büyüğü Brezilya'dır.",
+   "Dünyanın en büyük yağmur ormanı Amazon buradadır.",
+   "And Dağları'nda lamalar ve alpakalar yaşar."
+  ],
+  "oc": [
+   "Avustralya ile binlerce küçük adadan oluşur.",
+   "Kangurular ve koalalar burada yaşar.",
+   "En küçük kıtadır; 14 ülke vardır."
+  ],
+  "an": [
+   "Dünyanın en soğuk kıtasıdır; neredeyse her yeri buzla kaplıdır.",
+   "Hiç ülke yoktur; yalnız bilim insanları bir süre kalır.",
+   "Penguenler ve foklar kıyılarında yaşar."
+  ]
+ },
+ "okyanuslar": {
+  "pasifik": [
+   "Dünyanın en büyük ve en derin okyanusudur.",
+   "Bütün kıtaları içine koysan yine sığarlar!",
+   "En derin yeri Mariana Çukuru'dur."
+  ],
+  "atlas": [
+   "İkinci büyük okyanustur.",
+   "Avrupa ve Afrika'yı Amerika kıtalarından ayırır."
+  ],
+  "hint": [
+   "Üçüncü büyük okyanustur.",
+   "Afrika, Asya ve Avustralya arasındadır; suları sıcaktır."
+  ],
+  "arktik": [
+   "En küçük ve en soğuk okyanustur.",
+   "Üstü çoğu zaman buzla kaplıdır; kutup ayıları buzda avlanır."
+  ],
+  "guney": [
+   "Antarktika'nın çevresini saran okyanustur.",
+   "Penguenler ve dev balinalar bu soğuk sularda yaşar."
+  ]
+ },
+ "ulkeler": {
+  "tr": {
+   "dil": "Türkçe",
+   "bilgiler": [
+    "Üç yanı denizlerle çevrilidir: Karadeniz, Ege Denizi ve Akdeniz.",
+    "En yüksek dağı Ağrı Dağı'dır."
+   ]
+  },
+  "kktc": {
+   "dil": "Türkçe",
+   "bilgiler": [
+    "Kıbrıs, Akdeniz'in üçüncü büyük adasıdır."
+   ]
+  },
+  "gr": {
+   "dil": "Yunanca",
+   "bilgiler": [
+    "Binlerce adası vardır; en büyüğü Girit'tir.",
+    "Toprağının büyük bölümü dağlıktır."
+   ]
+  },
+  "bg": {
+   "dil": "Bulgarca",
+   "bilgiler": [
+    "Kiril alfabesiyle yazılır.",
+    "Karadeniz kıyısında uzun kumsalları vardır."
+   ]
+  },
+  "ge": {
+   "dil": "Gürcüce",
+   "bilgiler": [
+    "Kıvrımlı harfleri olan kendine özgü bir alfabesi vardır."
+   ]
+  },
+  "az": {
+   "dil": "Azerbaycan Türkçesi",
+   "bilgiler": [
+    "Dili Türkçeye çok yakındır; birbirimizi kolayca anlarız.",
+    "Bakü, Hazar Denizi kıyısında bir liman şehridir."
+   ]
+  },
+  "ir": {
+   "dil": "Farsça",
+   "bilgiler": [
+    "Eskiden Pers diye anılırdı.",
+    "Dünyada en çok safran yetiştiren ülkedir."
+   ]
+  },
+  "ru": {
+   "dil": "Rusça",
+   "bilgiler": [
+    "Ülke o kadar geniştir ki 11 saat dilimi vardır.",
+    "Dünyanın en uzun demir yolu hattı Trans-Sibirya buradadır."
+   ]
+  },
+  "cn": {
+   "dil": "Çince",
+   "bilgiler": [
+    "Kâğıt ilk kez Çin'de yapıldı.",
+    "Dünyanın en kalabalık ülkelerinden biridir."
+   ]
+  },
+  "us": {
+   "dil": "İngilizce",
+   "bilgiler": [
+    "Büyük Kanyon (Grand Canyon) buradadır.",
+    "Ay'a ayak basan ilk insanlar bu ülkenin astronotlarıydı."
+   ]
+  },
+  "ca": {
+   "dil": "İngilizce ve Fransızca",
+   "bilgiler": [
+    "Yüzölçümü dünyanın ikinci büyük ülkesidir.",
+    "Niagara Şelalesi'ni ABD ile paylaşır."
+   ]
+  },
+  "mx": {
+   "dil": "İspanyolca",
+   "bilgiler": [
+    "Mısır ilk kez burada yetiştirildi.",
+    "Dünyada en çok İspanyolca konuşan ülkedir."
+   ]
+  },
+  "br": {
+   "dil": "Portekizce",
+   "bilgiler": [
+    "Güney Amerika'nın en büyük ülkesidir.",
+    "Rengârenk karnavallarıyla ünlüdür; en ünlüsü Rio de Janeiro'dadır."
+   ]
+  },
+  "ar": {
+   "dil": "İspanyolca",
+   "bilgiler": [
+    "Tango dansının doğduğu yerlerdendir.",
+    "Güneydeki Patagonya kıyılarında penguenler yaşar."
+   ]
+  },
+  "pe": {
+   "dil": "İspanyolca",
+   "bilgiler": [
+    "Lamalar ve alpakalar And Dağları'nda yaşar."
+   ]
+  },
+  "cl": {
+   "dil": "İspanyolca",
+   "bilgiler": [
+    "Atacama Çölü dünyanın en kurak yerlerindendir.",
+    "Paskalya Adası'ndaki dev taş heykeller Şili'nindir."
+   ]
+  },
+  "co": {
+   "dil": "İspanyolca",
+   "bilgiler": [
+    "Kuş türü en çok olan ülkedir."
+   ]
+  },
+  "ve": {
+   "dil": "İspanyolca",
+   "bilgiler": [
+    "Bayrağında sekiz yıldız vardır."
+   ]
+  },
+  "ec": {
+   "dil": "İspanyolca",
+   "bilgiler": [
+    "Galapagos Adaları'nda dev kaplumbağalar yaşar.",
+    "Başkenti Kito, Ekvator çizgisine çok yakındır."
+   ]
+  },
+  "uy": {
+   "dil": "İspanyolca",
+   "bilgiler": [
+    "Ülkede insanlardan çok inek vardır."
+   ]
+  },
+  "cu": {
+   "dil": "İspanyolca",
+   "bilgiler": [
+    "Sokaklarında rengârenk eski arabalar hâlâ dolaşır."
+   ]
+  },
+  "au": {
+   "dil": "İngilizce",
+   "bilgiler": [
+    "Büyük Set Resifi, dünyanın en büyük mercan resifidir.",
+    "Sidney Opera Binası buradadır."
+   ]
+  },
+  "nz": {
+   "dil": "İngilizce ve Maorice",
+   "bilgiler": [
+    "Koyun sayısı insan sayısından fazladır."
+   ]
+  },
+  "in": {
+   "dil": "Hintçe ve İngilizce",
+   "bilgiler": [
+    "Dünyanın en kalabalık ülkesidir.",
+    "Bengal kaplanı bu ülkenin simgesidir."
+   ]
+  },
+  "pk": {
+   "dil": "Urduca ve İngilizce",
+   "bilgiler": [
+    "\"Urdu\" sözcüğü Türkçedeki \"ordu\" ile aynı kökten gelir.",
+    "Kriket burada çok sevilen bir spordur."
+   ]
+  },
+  "np": {
+   "dil": "Nepalce",
+   "bilgiler": [
+    "Bayrağı dikdörtgen değildir; üst üste iki üçgen biçimindedir."
+   ]
+  },
+  "kz": {
+   "dil": "Kazakça ve Rusça",
+   "bilgiler": [
+    "Uzaya giden ilk insan Yuri Gagarin, Kazakistan'daki Baykonur'dan fırlatıldı.",
+    "Elmanın anavatanı sayılır."
+   ]
+  },
+  "uz": {
+   "dil": "Özbekçe",
+   "bilgiler": [
+    "Özbekçe, Türkçeyle akraba bir dildir."
+   ]
+  },
+  "kg": {
+   "dil": "Kırgızca ve Rusça",
+   "bilgiler": [
+    "Manas Destanı dünyanın en uzun destanlarındandır."
+   ]
+  },
+  "mn": {
+   "dil": "Moğolca",
+   "bilgiler": [
+    "Bazı aileler ger denen yuvarlak çadırlarda yaşar.",
+    "Dünyada nüfusu en seyrek ülkedir."
+   ]
+  },
+  "jp": {
+   "dil": "Japonca",
+   "bilgiler": [
+    "\"Güneşin doğduğu ülke\" diye anılır.",
+    "Şinkansen denen hızlı trenleriyle ünlüdür."
+   ]
+  },
+  "kr": {
+   "dil": "Korece",
+   "bilgiler": [
+    "Hangıl denen kendine özgü bir alfabesi vardır."
+   ]
+  },
+  "th": {
+   "dil": "Tayca",
+   "bilgiler": [
+    "Fil, ülkenin simgesidir."
+   ]
+  },
+  "vn": {
+   "dil": "Vietnamca",
+   "bilgiler": [
+    "Dünyada en çok pirinç üreten ülkelerdendir."
+   ]
+  },
+  "my": {
+   "dil": "Malayca",
+   "bilgiler": [
+    "Orangutanlar Borneo adasındaki ormanlarında yaşar."
+   ]
+  },
+  "id": {
+   "dil": "Endonezce",
+   "bilgiler": [
+    "Dünyanın en büyük kertenkelesi Komodo ejderi burada yaşar."
+   ]
+  },
+  "ph": {
+   "dil": "Filipince ve İngilizce",
+   "bilgiler": [
+    "7.000'den fazla adadan oluşur."
+   ]
+  },
+  "sa": {
+   "dil": "Arapça",
+   "bilgiler": [
+    "Ülkenin büyük bölümü çöldür; hiç kalıcı nehri yoktur."
+   ]
+  },
+  "ae": {
+   "dil": "Arapça",
+   "bilgiler": [
+    "Çöl ülkesi olmasına rağmen kapalı bir kayak pisti vardır."
+   ]
+  },
+  "jo": {
+   "dil": "Arapça",
+   "bilgiler": [
+    "Lut Gölü'nün suyu çok tuzludur; insan batmadan su üstünde kalır."
+   ]
+  },
+  "eg": {
+   "dil": "Arapça",
+   "bilgiler": [
+    "Eski Mısırlılar hiyeroglif denen resimli bir yazı kullanırdı.",
+    "Nil, dünyanın en uzun nehirlerinden biridir."
+   ]
+  },
+  "ma": {
+   "dil": "Arapça ve Berberice",
+   "bilgiler": [
+    "Avrupa'ya en yakın Afrika ülkesidir; arada dar Cebelitarık Boğazı vardır."
+   ]
+  },
+  "dz": {
+   "dil": "Arapça ve Berberice",
+   "bilgiler": [
+    "Akdeniz kıyısından Sahra Çölü'nün ortasına kadar uzanır."
+   ]
+  },
+  "ke": {
+   "dil": "Svahili ve İngilizce",
+   "bilgiler": [
+    "Her yıl milyonlarca antilop (gnu) Masai Mara'dan geçerek göç eder."
+   ]
+  },
+  "tz": {
+   "dil": "Svahili ve İngilizce",
+   "bilgiler": [
+    "Hayvanlarıyla ünlü Serengeti Milli Parkı buradadır."
+   ]
+  },
+  "et": {
+   "dil": "Amharca",
+   "bilgiler": [
+    "Kendine özgü bir takvimi vardır; yıl 13 aydır."
+   ]
+  },
+  "ng": {
+   "dil": "İngilizce",
+   "bilgiler": [
+    "Yüzlerce farklı dil konuşulur."
+   ]
+  },
+  "za": {
+   "dil": "Zuluca, Hosaca, Afrikanca, İngilizce ve başka diller",
+   "bilgiler": [
+    "Afrika'nın en güney ucu buradadır.",
+    "Cape Town yakınındaki bir kumsalda penguenler yaşar."
+   ]
+  },
+  "mg": {
+   "dil": "Malgaşça ve Fransızca",
+   "bilgiler": [
+    "Kalın gövdeli baobab ağaçlarıyla ünlüdür."
+   ]
+  },
+  "de": {
+   "dil": "Almanca",
+   "bilgiler": [
+    "Avrupa Birliği'nin en kalabalık ülkesidir.",
+    "Gutenberg matbaasını burada geliştirdi."
+   ]
+  },
+  "fr": {
+   "dil": "Fransızca",
+   "bilgiler": [
+    "Mona Lisa tablosu Paris'teki Louvre Müzesi'ndedir.",
+    "Dünyada en çok turist gelen ülkelerdendir."
+   ]
+  },
+  "gb": {
+   "dil": "İngilizce",
+   "bilgiler": [
+    "Bir ada ülkesidir; Manş Tüneli ile Fransa'ya bağlanır.",
+    "Futbolun bugünkü kuralları burada yazıldı."
+   ]
+  },
+  "ie": {
+   "dil": "İrlandaca ve İngilizce",
+   "bilgiler": [
+    "Ülkenin simgelerinden biri arp denen bir çalgıdır."
+   ]
+  },
+  "it": {
+   "dil": "İtalyanca",
+   "bilgiler": [
+    "Venedik'te sokak yerine kanallar vardır; insanlar gondolla gezer.",
+    "Pisa Kulesi eğik durur."
+   ]
+  },
+  "es": {
+   "dil": "İspanyolca",
+   "bilgiler": [
+    "İspanyolca dünyada en çok konuşulan dillerdendir.",
+    "Kanarya Adaları da İspanya'nındır."
+   ]
+  },
+  "pt": {
+   "dil": "Portekizce",
+   "bilgiler": [
+    "Şişe mantarı en çok burada üretilir; mantar meşesinin kabuğundan yapılır."
+   ]
+  },
+  "nl": {
+   "dil": "Felemenkçe (Hollandaca)",
+   "bilgiler": [
+    "Bisiklet sayısı insan sayısından fazladır."
+   ]
+  },
+  "be": {
+   "dil": "Felemenkçe, Fransızca ve Almanca",
+   "bilgiler": [
+    "Şirinler çizgi romanı burada doğdu."
+   ]
+  },
+  "ch": {
+   "dil": "Almanca, Fransızca, İtalyanca ve Romanşça",
+   "bilgiler": [
+    "Dört resmî dili vardır.",
+    "Fondü denen erimiş peynir yemeğiyle ünlüdür."
+   ]
+  },
+  "at": {
+   "dil": "Almanca",
+   "bilgiler": [
+    "Toprağının büyük bölümü Alp Dağları'ndadır."
+   ]
+  },
+  "pl": {
+   "dil": "Lehçe",
+   "bilgiler": [
+    "Besteci Chopin burada doğdu."
+   ]
+  },
+  "cz": {
+   "dil": "Çekçe",
+   "bilgiler": [
+    "Prag'daki astronomik saat 600 yılı aşkın süredir çalışır."
+   ]
+  },
+  "hu": {
+   "dil": "Macarca",
+   "bilgiler": [
+    "Rubik küpünü bulan Ernő Rubik Macardır."
+   ]
+  },
+  "ro": {
+   "dil": "Rumence",
+   "bilgiler": [
+    "Tuna Deltası'nda pelikanlar yaşar."
+   ]
+  },
+  "hr": {
+   "dil": "Hırvatça",
+   "bilgiler": [
+    "Benekli Dalmaçyalı köpeklerin adı buradaki Dalmaçya bölgesinden gelir."
+   ]
+  },
+  "dk": {
+   "dil": "Danca",
+   "bilgiler": [
+    "Masalcı Andersen Danimarkalıdır; Küçük Deniz Kızı heykeli Kopenhag'dadır."
+   ]
+  },
+  "no": {
+   "dil": "Norveççe",
+   "bilgiler": [
+    "Yazın kuzeyinde güneş gece yarısı bile batmaz."
+   ]
+  },
+  "se": {
+   "dil": "İsveççe",
+   "bilgiler": [
+    "Pippi Uzunçorap'ın yazarı Astrid Lindgren İsveçlidir."
+   ]
+  },
+  "fi": {
+   "dil": "Fince ve İsveççe",
+   "bilgiler": [
+    "Noel Baba Köyü, Rovaniemi şehrindedir.",
+    "Sauna burada çok yaygındır."
+   ]
+  },
+  "is": {
+   "dil": "İzlandaca",
+   "bilgiler": [
+    "Evlerin çoğu yerin altından gelen sıcak suyla ısıtılır.",
+    "Yazın gece bile hava aydınlık kalır."
+   ]
+  }
+ },
+ "bolgeler": [
+  {
+   "id": "marmara",
+   "ad": "Marmara Bölgesi",
+   "renk": "#6FC8FF",
+   "cumle": "Türkiye'nin en kalabalık bölgesidir. Marmara Denizi bu bölgenin ortasındadır.",
+   "sehirler": [
+    "İstanbul",
+    "Bursa",
+    "Kocaeli",
+    "Tekirdağ",
+    "Balıkesir"
+   ],
+   "yerler": [
+    "İstanbul Boğazı",
+    "Truva antik kenti (Çanakkale)",
+    "Uludağ (Bursa)"
+   ],
+   "etiket": [
+    28.9,
+    40.25
+   ],
+   "kisa": "Marmara"
+  },
+  {
+   "id": "ege",
+   "ad": "Ege Bölgesi",
+   "renk": "#5EE6C8",
+   "cumle": "Kıyıları girintili çıkıntılıdır. Zeytin ve incir çok yetişir.",
+   "sehirler": [
+    "İzmir",
+    "Manisa",
+    "Aydın",
+    "Denizli",
+    "Muğla"
+   ],
+   "yerler": [
+    "Pamukkale travertenleri (Denizli)",
+    "Efes antik kenti (İzmir)",
+    "Bodrum Kalesi (Muğla)"
+   ],
+   "etiket": [
+    28.4,
+    38.6
+   ],
+   "kisa": "Ege"
+  },
+  {
+   "id": "akdeniz",
+   "ad": "Akdeniz Bölgesi",
+   "renk": "#FF8A6B",
+   "cumle": "Yazları sıcak, kışları ılık geçer. Portakal ve limon yetişir.",
+   "sehirler": [
+    "Antalya",
+    "Adana",
+    "Mersin",
+    "Hatay",
+    "Isparta"
+   ],
+   "yerler": [
+    "Toros Dağları",
+    "Düden Şelalesi (Antalya)",
+    "Kız Kalesi (Mersin)"
+   ],
+   "etiket": [
+    31.6,
+    36.9
+   ],
+   "kisa": "Akdeniz"
+  },
+  {
+   "id": "icanadolu",
+   "ad": "İç Anadolu Bölgesi",
+   "renk": "#FFD166",
+   "cumle": "Başkent Ankara bu bölgededir. Geniş buğday tarlaları vardır.",
+   "sehirler": [
+    "Ankara",
+    "Konya",
+    "Kayseri",
+    "Eskişehir",
+    "Sivas"
+   ],
+   "yerler": [
+    "Kapadokya peri bacaları (Nevşehir)",
+    "Tuz Gölü",
+    "Erciyes Dağı (Kayseri)"
+   ],
+   "etiket": [
+    33.4,
+    39.0
+   ],
+   "kisa": "İç Anadolu"
+  },
+  {
+   "id": "karadeniz",
+   "ad": "Karadeniz Bölgesi",
+   "renk": "#A8E86A",
+   "cumle": "Türkiye'nin en çok yağmur alan bölgesidir. Çay ve fındık yetişir.",
+   "sehirler": [
+    "Samsun",
+    "Trabzon",
+    "Ordu",
+    "Zonguldak",
+    "Rize"
+   ],
+   "yerler": [
+    "Uzungöl (Trabzon)",
+    "Ayder Yaylası (Rize)",
+    "Amasra (Bartın)"
+   ],
+   "etiket": [
+    36.0,
+    40.95
+   ],
+   "kisa": "Karadeniz"
+  },
+  {
+   "id": "doguanadolu",
+   "ad": "Doğu Anadolu Bölgesi",
+   "renk": "#D7A8FF",
+   "cumle": "Türkiye'nin en yüksek ve en soğuk bölgesidir. Kışları uzun ve karlıdır.",
+   "sehirler": [
+    "Erzurum",
+    "Van",
+    "Malatya",
+    "Elazığ",
+    "Kars"
+   ],
+   "yerler": [
+    "Ağrı Dağı",
+    "Van Gölü",
+    "Palandöken Dağı (Erzurum)"
+   ],
+   "etiket": [
+    41.6,
+    39.4
+   ],
+   "kisa": "Doğu Anadolu"
+  },
+  {
+   "id": "guneydogu",
+   "ad": "Güneydoğu Anadolu Bölgesi",
+   "renk": "#F4A259",
+   "cumle": "Yüzölçümü en küçük bölgemizdir. Antep fıstığı ve pamuk yetişir.",
+   "sehirler": [
+    "Gaziantep",
+    "Şanlıurfa",
+    "Diyarbakır",
+    "Mardin",
+    "Batman"
+   ],
+   "yerler": [
+    "Göbeklitepe (Şanlıurfa)",
+    "Nemrut Dağı heykelleri (Adıyaman)",
+    "Zeugma Mozaik Müzesi (Gaziantep)"
+   ],
+   "etiket": [
+    39.6,
+    37.45
+   ],
+   "kisa": "Güneydoğu"
+  }
+ ],
+ "iller": {
+  "01": {
+   "ad": "Adana",
+   "bolge": "akdeniz"
+  },
+  "02": {
+   "ad": "Adıyaman",
+   "bolge": "guneydogu"
+  },
+  "03": {
+   "ad": "Afyonkarahisar",
+   "bolge": "ege"
+  },
+  "04": {
+   "ad": "Ağrı",
+   "bolge": "doguanadolu"
+  },
+  "05": {
+   "ad": "Amasya",
+   "bolge": "karadeniz"
+  },
+  "06": {
+   "ad": "Ankara",
+   "bolge": "icanadolu"
+  },
+  "07": {
+   "ad": "Antalya",
+   "bolge": "akdeniz"
+  },
+  "08": {
+   "ad": "Artvin",
+   "bolge": "karadeniz"
+  },
+  "09": {
+   "ad": "Aydın",
+   "bolge": "ege"
+  },
+  "10": {
+   "ad": "Balıkesir",
+   "bolge": "marmara"
+  },
+  "11": {
+   "ad": "Bilecik",
+   "bolge": "marmara"
+  },
+  "12": {
+   "ad": "Bingöl",
+   "bolge": "doguanadolu"
+  },
+  "13": {
+   "ad": "Bitlis",
+   "bolge": "doguanadolu"
+  },
+  "14": {
+   "ad": "Bolu",
+   "bolge": "karadeniz"
+  },
+  "15": {
+   "ad": "Burdur",
+   "bolge": "akdeniz"
+  },
+  "16": {
+   "ad": "Bursa",
+   "bolge": "marmara"
+  },
+  "17": {
+   "ad": "Çanakkale",
+   "bolge": "marmara"
+  },
+  "18": {
+   "ad": "Çankırı",
+   "bolge": "icanadolu"
+  },
+  "19": {
+   "ad": "Çorum",
+   "bolge": "karadeniz"
+  },
+  "20": {
+   "ad": "Denizli",
+   "bolge": "ege"
+  },
+  "21": {
+   "ad": "Diyarbakır",
+   "bolge": "guneydogu"
+  },
+  "22": {
+   "ad": "Edirne",
+   "bolge": "marmara"
+  },
+  "23": {
+   "ad": "Elazığ",
+   "bolge": "doguanadolu"
+  },
+  "24": {
+   "ad": "Erzincan",
+   "bolge": "doguanadolu"
+  },
+  "25": {
+   "ad": "Erzurum",
+   "bolge": "doguanadolu"
+  },
+  "26": {
+   "ad": "Eskişehir",
+   "bolge": "icanadolu"
+  },
+  "27": {
+   "ad": "Gaziantep",
+   "bolge": "guneydogu"
+  },
+  "28": {
+   "ad": "Giresun",
+   "bolge": "karadeniz"
+  },
+  "29": {
+   "ad": "Gümüşhane",
+   "bolge": "karadeniz"
+  },
+  "30": {
+   "ad": "Hakkari",
+   "bolge": "doguanadolu"
+  },
+  "31": {
+   "ad": "Hatay",
+   "bolge": "akdeniz"
+  },
+  "32": {
+   "ad": "Isparta",
+   "bolge": "akdeniz"
+  },
+  "33": {
+   "ad": "Mersin",
+   "bolge": "akdeniz"
+  },
+  "34": {
+   "ad": "İstanbul",
+   "bolge": "marmara"
+  },
+  "35": {
+   "ad": "İzmir",
+   "bolge": "ege"
+  },
+  "36": {
+   "ad": "Kars",
+   "bolge": "doguanadolu"
+  },
+  "37": {
+   "ad": "Kastamonu",
+   "bolge": "karadeniz"
+  },
+  "38": {
+   "ad": "Kayseri",
+   "bolge": "icanadolu"
+  },
+  "39": {
+   "ad": "Kırklareli",
+   "bolge": "marmara"
+  },
+  "40": {
+   "ad": "Kırşehir",
+   "bolge": "icanadolu"
+  },
+  "41": {
+   "ad": "Kocaeli",
+   "bolge": "marmara"
+  },
+  "42": {
+   "ad": "Konya",
+   "bolge": "icanadolu"
+  },
+  "43": {
+   "ad": "Kütahya",
+   "bolge": "ege"
+  },
+  "44": {
+   "ad": "Malatya",
+   "bolge": "doguanadolu"
+  },
+  "45": {
+   "ad": "Manisa",
+   "bolge": "ege"
+  },
+  "46": {
+   "ad": "Kahramanmaraş",
+   "bolge": "akdeniz"
+  },
+  "47": {
+   "ad": "Mardin",
+   "bolge": "guneydogu"
+  },
+  "48": {
+   "ad": "Muğla",
+   "bolge": "ege"
+  },
+  "49": {
+   "ad": "Muş",
+   "bolge": "doguanadolu"
+  },
+  "50": {
+   "ad": "Nevşehir",
+   "bolge": "icanadolu"
+  },
+  "51": {
+   "ad": "Niğde",
+   "bolge": "icanadolu"
+  },
+  "52": {
+   "ad": "Ordu",
+   "bolge": "karadeniz"
+  },
+  "53": {
+   "ad": "Rize",
+   "bolge": "karadeniz"
+  },
+  "54": {
+   "ad": "Sakarya",
+   "bolge": "marmara"
+  },
+  "55": {
+   "ad": "Samsun",
+   "bolge": "karadeniz"
+  },
+  "56": {
+   "ad": "Siirt",
+   "bolge": "guneydogu"
+  },
+  "57": {
+   "ad": "Sinop",
+   "bolge": "karadeniz"
+  },
+  "58": {
+   "ad": "Sivas",
+   "bolge": "icanadolu"
+  },
+  "59": {
+   "ad": "Tekirdağ",
+   "bolge": "marmara"
+  },
+  "60": {
+   "ad": "Tokat",
+   "bolge": "karadeniz"
+  },
+  "61": {
+   "ad": "Trabzon",
+   "bolge": "karadeniz"
+  },
+  "62": {
+   "ad": "Tunceli",
+   "bolge": "doguanadolu"
+  },
+  "63": {
+   "ad": "Şanlıurfa",
+   "bolge": "guneydogu"
+  },
+  "64": {
+   "ad": "Uşak",
+   "bolge": "ege"
+  },
+  "65": {
+   "ad": "Van",
+   "bolge": "doguanadolu"
+  },
+  "66": {
+   "ad": "Yozgat",
+   "bolge": "icanadolu"
+  },
+  "67": {
+   "ad": "Zonguldak",
+   "bolge": "karadeniz"
+  },
+  "68": {
+   "ad": "Aksaray",
+   "bolge": "icanadolu"
+  },
+  "69": {
+   "ad": "Bayburt",
+   "bolge": "karadeniz"
+  },
+  "70": {
+   "ad": "Karaman",
+   "bolge": "icanadolu"
+  },
+  "71": {
+   "ad": "Kırıkkale",
+   "bolge": "icanadolu"
+  },
+  "72": {
+   "ad": "Batman",
+   "bolge": "guneydogu"
+  },
+  "73": {
+   "ad": "Şırnak",
+   "bolge": "guneydogu"
+  },
+  "74": {
+   "ad": "Bartın",
+   "bolge": "karadeniz"
+  },
+  "75": {
+   "ad": "Ardahan",
+   "bolge": "doguanadolu"
+  },
+  "76": {
+   "ad": "Iğdır",
+   "bolge": "doguanadolu"
+  },
+  "77": {
+   "ad": "Yalova",
+   "bolge": "marmara"
+  },
+  "78": {
+   "ad": "Karabük",
+   "bolge": "karadeniz"
+  },
+  "79": {
+   "ad": "Kilis",
+   "bolge": "guneydogu"
+  },
+  "80": {
+   "ad": "Osmaniye",
+   "bolge": "akdeniz"
+  },
+  "81": {
+   "ad": "Düzce",
+   "bolge": "karadeniz"
+  }
+ }
+}

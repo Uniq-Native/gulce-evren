@@ -100,6 +100,29 @@
   <div class="damgalar kay" id="damgalar"></div>
 </section>
 
+<!-- KEŞFET: soru yok, dokun ve öğren -->
+<section id="kesfet" class="screen fit">
+  <div class="kesfet-ust">
+    <div class="sekmeler" id="kesfetSekme" role="tablist" aria-label="Harita katmanı">
+      <button class="sekme sec" type="button" role="tab" data-k="kita" aria-selected="true">🌍 <span class="uzun">Kıtalar ve okyanuslar</span><span class="kisa">Kıtalar</span></button>
+      <button class="sekme" type="button" role="tab" data-k="ulke" aria-selected="false">🚩 <span>Ülkeler</span></button>
+      <button class="sekme" type="button" role="tab" data-k="turkiye" aria-selected="false">⭐ <span>Türkiye</span></button>
+    </div>
+    <span class="gezi-sayac" id="geziSayac" aria-live="polite"></span>
+  </div>
+  <div class="kesfet-govde">
+    <div class="harita-kap" id="kesfetKap">
+      <div class="zoom">
+        <button type="button" id="kzArti" aria-label="Yakınlaştır">+</button>
+        <button type="button" id="kzEksi" aria-label="Uzaklaştır">−</button>
+        <button type="button" id="kzSifir" aria-label="Başa dön">⤢</button>
+      </div>
+      <div class="ipucu" id="kIpucu"></div>
+    </div>
+    <aside class="panel bilgi-panel" id="kesfetPanel" aria-live="polite"></aside>
+  </div>
+</section>
+
 <div class="kart-arka" id="kartArka" hidden>
   <div class="panel ulke-kart" role="dialog" aria-modal="true" aria-labelledby="kAd">
     <button class="kapat" id="kKapat" type="button" aria-label="Kapat">×</button>
@@ -109,6 +132,7 @@
     <dl>
       <dt>Başkent</dt><dd id="kBaskent"></dd>
       <dt>Kıta</dt><dd id="kKita"></dd>
+      <dt id="kDilEt">Dil</dt><dd id="kDil"></dd>
     </dl>
     <p class="kbilgi" id="kBilgi"></p>
     <div class="kdamga" id="kDamga"></div>
@@ -116,7 +140,7 @@
 </div>
 
 <div class="loading" id="loading">Yükleniyor…</div>
-<p class="credit">Harita: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (kamu malı). Bayraklar: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a>, MIT lisansı.</p>
+<p class="credit">Harita ve Türkiye il sınırları: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (kamu malı). Bayraklar: <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a>, MIT lisansı.</p>
 <script src="app.js"></script>
 <script src="../shared/uyanik.js"></script>
 </body>

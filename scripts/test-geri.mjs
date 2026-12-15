@@ -16,7 +16,7 @@ const EKRANLAR = {
   bolme: [["quiz", "Bölme Atölyesi"], ["done", "Bölme Atölyesi"]],
   carpim: [["gamePlay", "Oyun menüsü"], ["gameDone", "Oyun menüsü"]],
   dersler: [["ders", "Dersler"], ["deney", "Ders"]],
-  dunya: [["oyun", "Dünya Kâşifi"], ["bitti", "Dünya Kâşifi"], ["pasaport", "Dünya Kâşifi"]],
+  dunya: [["oyun", "Dünya Kâşifi"], ["bitti", "Dünya Kâşifi"], ["pasaport", "Dünya Kâşifi"], ["kesfet", "Dünya Kâşifi"]],
   duygu: [["etkinlik", "Duygu Pusulası"], ["nefes", "Duygu Pusulası"], ["kelimeler", "Duygu Pusulası"]],
   hikaye: [["atolye", "Kitap rafı"], ["okuyucu", "Kitap rafı"]],
   ingilizce: [["quiz", "İngilizce"], ["done", "İngilizce"]],

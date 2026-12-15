@@ -1,6 +1,8 @@
 /* Dünya Kâşifi haritası: harita.json yollarından SVG, dokunmatik yakınlaştırma (iki parmak), kaydırma (tek parmak),
    fare tekerleği ve +/− düğmeleri. Dokunuş (kaydırma değilse) onTap'e gider: {id} ülke ya da {lon, lat} deniz.
-   window.DunyaHarita.olustur(kap, harita, secenekler) → { svg, sinif(id, cls, acik), temizle(), odakla(kutu), sifirla(), yakin(id, x, y) } */
+   window.DunyaHarita.olustur(kap, harita, secenekler) → { svg, sinif(id, cls, acik), temizle(), odakla(kutu), sifirla(), yakin(id, x, y) }
+   Keşfet: katman(yollar, carpan) ülkelerin üstüne ayrı bir yol katmanı (Türkiye illeri) ekler; o katmanın bir yoluna
+   dokunulunca onTap {katman: anahtar} alır (ör. il plaka kodu). */
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
@@ -138,6 +140,8 @@
       var p = noktaya(cx, cy); if (!p) return;
       var el = document.elementFromPoint(cx, cy);
       var id = el && el.getAttribute && el.getAttribute("data-id");
+      var kat = el && el.getAttribute && el.getAttribute("data-katman");
+      if (kat) { ops.onTap({ katman: kat, x: p[0], y: p[1], cx: cx, cy: cy }); return; }
       if (el && el.classList && el.classList.contains("diger")) { ops.onTap({ kara: true, x: p[0], y: p[1], cx: cx, cy: cy }); return; }
       if (id) { ops.onTap({ id: id, x: p[0], y: p[1], cx: cx, cy: cy }); return; }
       var ll = L.haritadan(h, p[0], p[1]);
@@ -171,6 +175,19 @@
       isaret.appendChild(c);
       return c;
     }
+    /* Ülkelerin üstüne ek yol katmanı: yollar {anahtar: d}, koordinatlar harita biriminin carpan katı. Dönen: {g, yollar} */
+    function katman(ky, carpan) {
+      var kg = document.createElementNS(NS, "g"), kyol = {};
+      kg.setAttribute("class", "katman");
+      if (carpan && carpan !== 1) kg.setAttribute("transform", "scale(" + (1 / carpan) + ")");
+      Object.keys(ky).forEach(function (k) {
+        var p = document.createElementNS(NS, "path");
+        p.setAttribute("d", ky[k]); p.setAttribute("fill-rule", "evenodd"); p.setAttribute("data-katman", k);
+        kg.appendChild(p); kyol[k] = p;
+      });
+      svg.insertBefore(kg, isaret);
+      return { g: kg, yollar: kyol };
+    }
     /* Ülkeyi öne al (vurgu çizgisi komşuların altında kalmasın) */
     function oneAl(id) { var p = yollar[id]; if (p) g.appendChild(p); }
 
@@ -180,7 +197,7 @@
 
     return {
       svg: svg, sinif: sinif, temizle: temizle, odakla: odakla, sifirla: sifirla, yakin: yakin,
-      etiket: etiket, halka: halka, oneAl: oneAl,
+      etiket: etiket, halka: halka, oneAl: oneAl, katman: katman, yollar: yollar, isaret: isaret,
       yakinlas: function (k) { olcekle(k, gor.x + gor.w / 2, gor.y + gor.h / 2); uygula(); },
       boyutla: function () { gor = oranla(gor); sinirla(); uygula(); }
     };
