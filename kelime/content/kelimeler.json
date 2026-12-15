@@ -3,6 +3,20 @@
   "about": "Kelime Kâşifi kelime bankası. Novakid ders notlarından (Ekim-Aralık 2026). Yeni ders gelince ilgili gruba kelime ya da yeni grup eklenir; en yeni ders en üstte. Novakid gruplarından sonra Cambridge Young Learners (A1 Movers, A2 Flyers) konu paketleri gelir (source: yle-movers / yle-flyers); bunlar yalnız Novakid'in yeni kelimesi bitince sete girer, yeni Novakid dersi onların üstüne eklenir.",
   "groups": [
     {
+      "id": "india-forest", "title": "Forests of India", "titleTr": "Hindistan'ın ormanları", "lesson": "2026-12-15",
+      "words": [
+        { "id": "hornbill", "en": "hornbill", "tr": "boynuzgaga", "ex": "The hornbill has a very big yellow beak." },
+        { "id": "bear", "en": "bear", "tr": "ayı", "ex": "A black bear lives in the mountain forest.", "cefr": "A1" },
+        { "id": "pangolin", "en": "pangolin", "tr": "pangolin", "ex": "A pangolin rolls into a ball when it is scared." },
+        { "id": "tiger", "en": "tiger", "tr": "kaplan", "ex": "The tiger has orange fur and black stripes.", "cefr": "A1" },
+        { "id": "elephant", "en": "elephant", "tr": "fil", "ex": "The elephant drinks water with its long trunk.", "cefr": "A2" },
+        { "id": "monkey", "en": "monkey", "tr": "maymun", "ex": "A little monkey is climbing the tree.", "cefr": "A1" },
+        { "id": "snake", "en": "snake", "tr": "yılan", "ex": "A long green snake is hiding under the leaves.", "cefr": "A1" },
+        { "id": "beak", "en": "beak", "tr": "gaga", "ex": "The bird opens its beak to eat a berry." },
+        { "id": "scales", "en": "scales", "tr": "pullar", "ex": "A pangolin has hard scales all over its body.", "cefr": "A2" }
+      ]
+    },
+    {
       "id": "india-spices", "title": "Spices of India", "titleTr": "Hindistan'ın baharatları", "lesson": "2026-12-14",
       "words": [
         { "id": "spice", "en": "spice", "tr": "baharat", "ex": "India is famous for its colourful spices.", "cefr": "B1" },
