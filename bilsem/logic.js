@@ -4,25 +4,26 @@
    Türler, hazırlık kaynaklarında sık anılan tablet sınavı soru tiplerine göre seçildi
    (MEB soru içeriğini, sayısını ve süresini yayımlamıyor; 2026-2027 Kılavuzu md. 4.2/b). */
 (function (root, factory) {
-  var api = factory();
-  if (typeof module === "object" && module.exports) module.exports = api;
+  var node = typeof module === "object" && module.exports;
+  var api = factory(node ? require("../shared/kup3b.js") : root.Kup3B);
+  if (node) module.exports = api;
   else root.BilsemLogic = api;
-})(typeof self !== "undefined" ? self : this, function () {
+})(typeof self !== "undefined" ? self : this, function (K3) {
   "use strict";
 
   var COLORS = { lime: "#A8E86A", sky: "#6FC8FF", amber: "#FFD166", coral: "#FF8A6B", nova: "#B9AEFF" };
   var CNAMES = ["lime", "sky", "amber", "coral", "nova"];
   var SHAPES = ["circle", "square", "triangle", "star", "hex", "diamond"];
   var TEXT = "#EEF1FF", FRAME = "#2E3866", CELL = "#121937";
-  var TYPES = ["oruntu", "matris", "analoji", "farkli", "sayi", "kodlama", "ayna", "kup", "hafiza"];
+  var TYPES = ["oruntu", "matris", "analoji", "farkli", "sayi", "kodlama", "ayna", "kup", "kup-cevir", "hafiza"];
   var TYPE_NAME = {
     oruntu: "Örüntü", matris: "Tablo", analoji: "Şekil benzetme", farkli: "Farklı olan",
-    sayi: "Sayı dizisi", kodlama: "Şifre çözme", ayna: "Ayna ve su", kup: "Küp sayma", hafiza: "Görsel hafıza"
+    sayi: "Sayı dizisi", kodlama: "Şifre çözme", ayna: "Ayna ve su", kup: "Küp sayma", "kup-cevir": "Küp çevirme", hafiza: "Görsel hafıza"
   };
-  var TYPE_ICON = { oruntu: "🔁", matris: "▦", analoji: "⇄", farkli: "🔎", sayi: "🔢", kodlama: "🔐", ayna: "🪞", kup: "🧊", hafiza: "🧠" };
-  /* Tam deneme: 40 soru (sayı resmi değil). Kısa deneme: her türden 2. */
-  var FULL = { oruntu: 5, matris: 5, analoji: 5, farkli: 4, sayi: 5, kodlama: 4, ayna: 4, kup: 4, hafiza: 4 };
-  var SECS = { oruntu: 45, matris: 50, analoji: 45, farkli: 35, sayi: 50, kodlama: 60, ayna: 45, kup: 50, hafiza: 25 };
+  var TYPE_ICON = { oruntu: "🔁", matris: "▦", analoji: "⇄", farkli: "🔎", sayi: "🔢", kodlama: "🔐", ayna: "🪞", kup: "🧊", "kup-cevir": "🎲", hafiza: "🧠" };
+  /* Tam deneme: 40 soru (sayı resmi değil), 10 türün her birinden 4. Kısa deneme: her türden 2 (20 soru). */
+  var FULL = { oruntu: 4, matris: 4, analoji: 4, farkli: 4, sayi: 4, kodlama: 4, ayna: 4, kup: 4, "kup-cevir": 4, hafiza: 4 };
+  var SECS = { oruntu: 45, matris: 50, analoji: 45, farkli: 35, sayi: 50, kodlama: 60, ayna: 45, kup: 50, "kup-cevir": 60, hafiza: 25 };
 
   /* ---------------- rastgele ---------------- */
   function int(rng, lo, hi) { return lo + Math.floor(rng() * (hi - lo + 1)); }
@@ -460,7 +461,95 @@
       "Her sütunun yüksekliğini topla: " + h.map(function (r) { return r.filter(Boolean).join(" + "); }).filter(Boolean).join(" + ") + " = " + total + ".");
   }
 
-  /* ---------------- 9. görsel hafıza ---------------- */
+  /* ---------------- 9. küp çevirme (dönen küp dizisi) ----------------
+     Hazırlık kaynaklarında anlatılan biçim: yan yana beş kutuda aynı küp her adımda aynı yöne çeyrek tur döner
+     (topaç gibi dikey eksende ya da takla atarak), kutulardan biri soru işaretli. Yüzler düz renk (sembol yok).
+     Çeldiriciler: ayna görüntüsü (sol ile sağ yer değiştirmiş), karşılıklı iki rengin birlikte görünmesi, başka kutunun kopyası.
+     Cevabın tek olduğu kupCevirCoz ile denetlenir: 24 olası adım dönmesinden görünen kutulara uyan her biri
+     soru kutusu için aynı görünümü vermeli ve o görünümün her rengi kutulardan okunabilmeli. */
+  var KRENK = { kirmizi: "#F0483E", sari: "#FFD23F", mavi: "#2F8FEA", yesil: "#34C759", mor: "#A35BE0", turuncu: "#FF8C1A", pembe: "#FF6FB5" };
+  var KRENK_AD = { kirmizi: "kırmızı", sari: "sarı", mavi: "mavi", yesil: "yeşil", mor: "mor", turuncu: "turuncu", pembe: "pembe" };
+  var KC_KURAL = {
+    topacSag: function (g) { return "Üst yüz hep " + KRENK_AD[g.U] + ": küp topaç gibi dönüyor, renkler soldan sağa kayıyor."; },
+    topacSol: function (g) { return "Üst yüz hep " + KRENK_AD[g.U] + ": küp topaç gibi dönüyor, renkler sağdan sola kayıyor."; },
+    taklaSagaUst: function (g) { return "Sol yüz hep " + KRENK_AD[g.F] + ": küp takla atıyor, sağdaki renk üste çıkıyor."; },
+    taklaUstSag: function (g) { return "Sol yüz hep " + KRENK_AD[g.F] + ": küp takla atıyor, üstteki renk sağa iniyor."; },
+    taklaUstSol: function (g) { return "Sağ yüz hep " + KRENK_AD[g.R] + ": küp takla atıyor, üstteki renk sola iniyor."; },
+    taklaSolUst: function (g) { return "Sağ yüz hep " + KRENK_AD[g.R] + ": küp takla atıyor, soldaki renk üste çıkıyor."; }
+  };
+  function kcKey(g) { return g.U + "-" + g.F + "-" + g.R; }
+  /* Küpün R duruşundaki renkli görünümü: { U, F, R } renk adları */
+  function kcGorunum(renk, R) {
+    var v = K3.gorunum(R);
+    return { U: renk[v.U.yuz], F: renk[v.F.yuz], R: renk[v.R.yuz] };
+  }
+  function kcSvg(g, a) {
+    return svg(100, 100, K3.izoKup(50, 50, a || 38, { U: { renk: KRENK[g.U] }, F: { renk: KRENK[g.F] }, R: { renk: KRENK[g.R] } }));
+  }
+  /* kutular: 5 görünüm (soru kutusu null). Dönen: { tek, gorunum, kurallar } */
+  function kupCevirCoz(kutular, q) {
+    var tahmin = {}, kurallar = 0, belirsiz = false;
+    K3.DONMELER.forEach(function (Q) {
+      var govde = {}, kim = {}, ok = true;
+      for (var k = 0; k < kutular.length && ok; k++) {
+        if (k === q || !kutular[k]) continue;
+        var Rk = K3.us(Q, k);
+        K3.GORUNEN.forEach(function (P) {
+          var b = K3.govdeYuzu(Rk, P), c = kutular[k][P];
+          if (govde[b] !== undefined && govde[b] !== c) ok = false;
+          if (kim[c] !== undefined && kim[c] !== b) ok = false;
+          govde[b] = c; kim[c] = b;
+        });
+      }
+      if (!ok) return;
+      kurallar++;
+      var Rq = K3.us(Q, q), g = {};
+      K3.GORUNEN.forEach(function (P) { var b = K3.govdeYuzu(Rq, P); if (govde[b] === undefined) belirsiz = true; g[P] = govde[b]; });
+      tahmin[kcKey(g)] = g;
+    });
+    var ks = Object.keys(tahmin);
+    return { tek: !belirsiz && ks.length === 1, gorunum: ks.length === 1 ? tahmin[ks[0]] : null, kurallar: kurallar };
+  }
+  function kupCevir(rng, level) {
+    var kurallar = level === 1 ? ["topacSag", "topacSol"] : Object.keys(KC_KURAL);
+    var yerler = level === 1 ? [2] : level === 2 ? [1, 2, 3] : [0, 4, 1, 3];
+    for (var t = 0; t < 400; t++) {
+      var renkAd = sample(rng, Object.keys(KRENK), 6), renk = {};
+      K3.YUZLER.forEach(function (y, i) { renk[y] = renkAd[i]; });
+      var R0 = pick(rng, K3.DONMELER), kural = pick(rng, kurallar), Q = K3.HAMLE[kural];
+      var dizi = [], R = R0;
+      for (var k = 0; k < 5; k++) { dizi.push(kcGorunum(renk, R)); R = K3.carp(Q, R); }
+      var q = level === 3 && t < 200 ? pick(rng, yerler.slice(0, 2)) : pick(rng, yerler);
+      var goster = dizi.map(function (g, i) { return i === q ? null : g; });
+      var coz = kupCevirCoz(goster, q);
+      if (!coz.tek || kcKey(coz.gorunum) !== kcKey(dizi[q])) continue;
+      var ans = dizi[q], Rq = K3.carp(K3.us(Q, q), R0), adaylar = [];
+      adaylar.push({ U: ans.U, F: ans.R, R: ans.F });                                   // ayna: sol ile sağ yer değiştirmiş
+      var komsu = shuffle(rng, [q - 1, q + 1, q - 2, q + 2].filter(function (i) { return i >= 0 && i < 5; }));
+      komsu.forEach(function (i) { adaylar.push(dizi[i]); });                           // başka kutunun kopyası (ya da ters yön)
+      ["F", "R"].forEach(function (P) {                                                  // karşılıklı iki renk birlikte
+        var b = K3.govdeYuzu(Rq, P), karsi = renk[K3.KARSI[b]], g = { U: ans.U, F: ans.F, R: ans.R };
+        g[P === "F" ? "R" : "F"] = karsi; adaylar.push(g);
+      });
+      adaylar.push(kcGorunum(renk, K3.carp(K3.us(Q, -1), Rq)));
+      var secim = [ans], gor = {}; gor[kcKey(ans)] = 1;
+      var ayna = adaylar[0], digerleri = shuffle(rng, adaylar.slice(1));
+      [ayna].concat(digerleri).forEach(function (g) {
+        if (secim.length < 4 && !gor[kcKey(g)] && g.U !== g.F && g.F !== g.R && g.U !== g.R) { gor[kcKey(g)] = 1; secim.push(g); }
+      });
+      if (secim.length < 4) continue;
+      var order = shuffle(rng, [0, 1, 2, 3]), opts = order.map(function (i) { return secim[i]; });
+      var body = dizi.map(function (g, i) { return frame(i * 100, 0, 100, 100, i === q) + (i === q ? qmark(i * 100 + 50, 50, 52) : K3.izoKup(i * 100 + 50, 50, 38, { U: { renk: KRENK[g.U] }, F: { renk: KRENK[g.F] }, R: { renk: KRENK[g.R] } })); }).join("");
+      var qq = finish("kup-cevir", level, "Küp dönünce hangi yüz görünür? Soru işaretinin yerine hangisi gelmeli?", svg(500, 100, body),
+        { options: opts.map(function (g) { return kcSvg(g); }), keys: opts.map(kcKey), answer: order.indexOf(0) },
+        KC_KURAL[kural](dizi[0]));
+      qq.kural = kural; qq.dizi = dizi; qq.q = q; qq.renk = renk;
+      return qq;
+    }
+    throw new Error("küp çevirme sorusu kurulamadı");
+  }
+
+  /* ---------------- 10. görsel hafıza ---------------- */
   function hafiza(rng, level) {
     var n = level === 1 ? 3 : level === 2 ? 4 : 5;
     var sh = distinctShapes(rng, n), co = [];
@@ -495,7 +584,7 @@
   function finish(type, level, ask, stem, ch, why) {
     return { type: type, level: level, ask: ask, stem: stem, options: ch.options, keys: ch.keys, answer: ch.answer, why: why, secs: SECS[type] };
   }
-  var GEN = { oruntu: oruntu, matris: matris, analoji: analoji, farkli: farkli, sayi: sayi, kodlama: kodlama, ayna: ayna, kup: kup, hafiza: hafiza };
+  var GEN = { oruntu: oruntu, matris: matris, analoji: analoji, farkli: farkli, sayi: sayi, kodlama: kodlama, ayna: ayna, kup: kup, "kup-cevir": kupCevir, hafiza: hafiza };
   function make(type, level, rng) { return GEN[type](rng || Math.random, level || 1); }
 
   /* Deneme: türler karışık, aynı tür art arda gelmez; zorluk sona doğru artar. */
@@ -523,6 +612,7 @@
 
   return {
     TYPES: TYPES, TYPE_NAME: TYPE_NAME, TYPE_ICON: TYPE_ICON, FULL: FULL, SECS: SECS,
-    make: make, exam: exam, practice: practice, key: key, fig: fig, figSvg: figSvg
+    make: make, exam: exam, practice: practice, key: key, fig: fig, figSvg: figSvg,
+    KRENK: KRENK, kupCevirCoz: kupCevirCoz, kcGorunum: kcGorunum, kcKey: kcKey
   };
 });

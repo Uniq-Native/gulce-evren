@@ -1,5 +1,5 @@
 /* BİLSEM Deneme Uçuşu
-   Tam deneme (40), kısa deneme (18) ve tür çalışması (6, süresiz, geri bildirimli).
+   Tam deneme (40), kısa deneme (20) ve tür çalışması (6, süresiz, geri bildirimli).
    Deneme akışı tablet sınavına benzer: her sorunun süresi var, son 10 saniye sağ üstte sayılır,
    süre bitince soru boş sayılır ve sonraki gelir, geri dönülmez. Sonuç en sonda görülür.
    İlerleme: localStorage "gulce.bilsem" (shared/bulut.js açıksa buluta da yazılır, veli ekranında görünür). */
@@ -11,7 +11,7 @@
   var TYPE_TEXT = {
     oruntu: "Sıradaki şekli bul.", matris: "Tablodaki boş kutu.", analoji: "Şekil nasıl dönüştü?", farkli: "Diğerlerine benzemeyeni bul.",
     sayi: "Sayıların kuralını yakala.", kodlama: "Şekilleri sayıya çevir.", ayna: "Aynada ve suda nasıl görünür?",
-    kup: "Görünmeyenleri de say.", hafiza: "Bak, aklında tut, hatırla."
+    kup: "Görünmeyenleri de say.", "kup-cevir": "Dönen küpün sıradaki hâli.", hafiza: "Bak, aklında tut, hatırla."
   };
 
   /* ---------------- kayıt ---------------- */

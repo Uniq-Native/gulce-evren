@@ -22,13 +22,14 @@
    Nova ile Dersler "Deneyle": PhET simülasyonları (dersler/phet/, her biri 1-5 MB) SHELL'de değil; yalnız katalog
    (dersler/content/deneyler.json) kabukta. Bir sim ilk açılınca önbelleğe girer, sonra internetsiz açılır.
    Şekil Atölyesi (sekil/): bütün dosyaları ve bulmaca içerikleri kurulumda iner, internetsiz oynanır; veli kartı sekil/logic.js'i yükler.
+   Küp modeli (shared/kup3b.js) BİLSEM "Küp çevirme" soruları ile Şekil Atölyesi "Küp çevir" oyununda ortaktır; veli ekranı da yükler.
    Duygu Pusulası (duygu/): kabuk, içerik ve ARASAAC duygu resimleri (img/duygu/) kurulumda iner; nefes sesi Web Audio ile üretilir.
    Veli kartı duygu/logic.js'i yükler (yalnız haftalık sayılar).
    Piyano Stüdyosu (piyano/): kabuk ve şarkı listesi kurulumda iner; piyano örnekleri (piyano/ses/, ogg, Salamander CC BY 3.0)
    SHELL'de değil, ilk çalınışta önbelleğe girer. İnmemiş örnek yerine ses sentezlenir. Mikrofon sesi hiçbir isteğe girmez. */
-var VERSION = "gulce-v53";
+var VERSION = "gulce-v54";
 var SHELL = [
-  "./", "index.html", "modules.json", "content/bilgi.json", "shared/bilgi.js", "manifest.webmanifest", "shared/gulce.js", "shared/mic.js", "shared/ui.css", "shared/bulut.js", "shared/bulut-ayar.js", "shared/guncelle.js", "shared/nova.js",
+  "./", "index.html", "modules.json", "content/bilgi.json", "shared/bilgi.js", "manifest.webmanifest", "shared/gulce.js", "shared/mic.js", "shared/ui.css", "shared/bulut.js", "shared/bulut-ayar.js", "shared/guncelle.js", "shared/nova.js", "shared/kup3b.js",
   "icons/icon-192.png", "icons/icon-512.png",
   "img/moduller/carpim.webp", "img/moduller/bolme.webp", "img/moduller/ingilizce.webp", "img/moduller/okuma.webp", "img/moduller/hikaye.webp", "img/moduller/ses.svg", "img/moduller/dersler.svg", "img/moduller/rover.svg", "img/moduller/dunya.svg", "img/moduller/yarisma.svg", "img/moduller/sekil.svg", "img/moduller/piyano.svg",
   "carpim/", "carpim/index.html",
@@ -49,7 +50,7 @@ var SHELL = [
   "hikaye/", "hikaye/index.html", "hikaye/app.js", "hikaye/logic.js", "hikaye/depo.js", "hikaye/cizim.js", "hikaye/style.css", "hikaye/content/resimler.json",
   "dunya/", "dunya/index.html", "dunya/app.js", "dunya/logic.js", "dunya/harita.js", "dunya/style.css", "dunya/content/ulkeler.json",
   "yarisma/", "yarisma/index.html", "yarisma/app.js", "yarisma/logic.js", "yarisma/kanal.js", "yarisma/cizim.js", "yarisma/style.css", "yarisma/content/sorular.json",
-  "sekil/", "sekil/index.html", "sekil/app.js", "sekil/logic.js", "sekil/tangram.js", "sekil/pentomino.js", "sekil/simetri.js", "sekil/kup.js", "sekil/style.css",
+  "sekil/", "sekil/index.html", "sekil/app.js", "sekil/logic.js", "sekil/tangram.js", "sekil/pentomino.js", "sekil/simetri.js", "sekil/kup.js", "sekil/cevir.js", "sekil/style.css",
   "sekil/content/tangram.json", "sekil/content/pentomino.json", "sekil/content/simetri.json",
   "duygu/", "duygu/index.html", "duygu/app.js", "duygu/logic.js", "duygu/style.css", "duygu/content/duygular.json", "img/moduller/duygu.svg",
   "img/duygu/endiseli.webp", "img/duygu/gururlu.webp", "img/duygu/heyecanli.webp", "img/duygu/igrenmis.webp", "img/duygu/kiskanc.webp", "img/duygu/kizgin.webp", "img/duygu/korkmus.webp", "img/duygu/merakli.webp", "img/duygu/minnettar.webp", "img/duygu/mutlu.webp", "img/duygu/sakin.webp", "img/duygu/saskin.webp", "img/duygu/sevilmis.webp", "img/duygu/sikilmis.webp", "img/duygu/utanmis.webp", "img/duygu/uzgun.webp", "img/duygu/yalniz.webp", "img/duygu/yorgun.webp",

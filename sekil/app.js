@@ -1,5 +1,5 @@
 /* Şekil Atölyesi: menü, bulmaca listeleri, oyun ekranı çerçevesi, kutlama, kayıt.
-   - Oyunlar ayrı dosyalarda (tangram.js, pentomino.js, simetri.js, kup.js); her biri window.SekilOyunlar[ad] = { ac, kucuk } verir.
+   - Oyunlar ayrı dosyalarda (tangram.js, pentomino.js, simetri.js, kup.js, cevir.js); her biri window.SekilOyunlar[ad] = { ac, kucuk } verir.
      ac(alan, seviye, ctx) oyunu kurar, { ipucu(), kapat(), yeniden() } döndürür; ctx.bitti() ile çözümü bildirir.
    - İçerik content/tangram.json, pentomino.json, simetri.json; mantık logic.js (GulceSekil).
    - Kayıt Gulce.store "gulce.sekil" (localStorage'a doğrudan yazılmaz). Her çözülen bulmaca bir oturum (Uzay Yolculuğu yakıtı).
@@ -23,8 +23,11 @@
     tangram: { ad: "Tangram", alt: "7 parçayla gölgeyi doldur", ikon: "◭", renk: "coral" },
     pentomino: { ad: "Pentomino", alt: "Beşli kareleri kutuya sığdır", ikon: "▦", renk: "lime" },
     simetri: { ad: "Simetri", alt: "Aynadaki yarıyı boya", ikon: "◐", renk: "sky" },
-    kup: { ad: "Küp açınımı", alt: "Hangi kâğıt katlanınca küp olur?", ikon: "⬚", renk: "amber" }
+    kup: { ad: "Küp açınımı", alt: "Hangi kâğıt katlanınca küp olur?", ikon: "⬚", renk: "amber" },
+    cevir: { ad: "Küp çevir", alt: "Küpü kaydır, hedefi en kısa yoldan yakala", ikon: "🎲", renk: "sky" }
   };
+  /* Listesiz, tur tabanlı oyunlar (6 soruluk küp açınımı, 5 görevlik küp çevir) */
+  function turlu(t) { return t === "kup" || t === "cevir"; }
   var tur = null, liste = [], idx = -1, ctl = null, ipucuSay = 0, basla = 0, bitti = false;
 
   function listesi(t) {
@@ -70,7 +73,7 @@
   history.replaceState({ ekran: "menu" }, "");
   addEventListener("popstate", function (e) {
     var st = e.state || { ekran: "menu" };
-    if (st.ekran === "oyun" && st.tur && (st.tur === "kup" || listesi(st.tur)[st.idx])) { tur = st.tur; oyunAc(st.idx, false); return; }
+    if (st.ekran === "oyun" && st.tur && (turlu(st.tur) || listesi(st.tur)[st.idx])) { tur = st.tur; oyunAc(st.idx, false); return; }
     if (st.ekran === "liste" && st.tur) { tur = st.tur; git("liste", false); return; }
     git("menu", false);
   });
@@ -83,103 +86,25 @@
     var toplam = oz.tangram.cozulen + oz.pentomino.cozulen + oz.simetri.cozulen;
     $("menuBaslik").textContent = toplam ? "Harika gidiyorsun, " + G.KID + "!" : "Şekil Atölyesi'ne hoş geldin";
     $("menuAlt").textContent = toplam ? toplam + " bulmaca çözdün. Hangi atölyeye gidelim?" : "Parçaları çevir, döndür, yerleştir. Gözün ve aklın birlikte çalışsın!";
-    ["tangram", "pentomino", "simetri", "kup"].forEach(function (t) {
+    ["tangram", "pentomino", "simetri", "kup", "cevir"].forEach(function (t) {
       var T = TUR[t], b = el("button", "kart panel k-" + T.renk); b.type = "button";
       var ik = el("span", "kart-resim"); ik.setAttribute("aria-hidden", "true");
       ik.innerHTML = kartResmi(t);
       b.appendChild(ik);
       var y = el("span", "kart-yazi"); y.appendChild(el("b", null, T.ad)); y.appendChild(el("small", null, T.alt));
       b.appendChild(y);
-      var say = t === "kup" ? (oz.kup.toplam ? oz.kup.dogru + "/" + oz.kup.toplam + " doğru" : "Yeni") : oz[t].cozulen + "/" + oz[t].toplam;
+      var say = t === "kup" ? (oz.kup.toplam ? oz.kup.dogru + "/" + oz.kup.toplam + " doğru" : "Yeni") :
+        t === "cevir" ? (oz.cevir.tur ? oz.cevir.tur + " tur" : "Yeni") : oz[t].cozulen + "/" + oz[t].toplam;
       var bar = el("span", "kart-bar"), i = el("i");
-      if (t !== "kup") i.style.width = (oz[t].toplam ? Math.round(100 * oz[t].cozulen / oz[t].toplam) : 0) + "%";
-      else i.style.width = (oz.kup.toplam ? Math.round(100 * oz.kup.dogru / oz.kup.toplam) : 0) + "%";
+      if (t === "kup") i.style.width = (oz.kup.toplam ? Math.round(100 * oz.kup.dogru / oz.kup.toplam) : 0) + "%";
+      else if (t === "cevir") i.style.width = (oz.cevir.gorev ? Math.round(100 * oz.cevir.enKisa / oz.cevir.gorev) : 0) + "%";
+      else i.style.width = (oz[t].toplam ? Math.round(100 * oz[t].cozulen / oz[t].toplam) : 0) + "%";
       bar.appendChild(i);
       y.appendChild(bar);
       b.appendChild(el("span", "kart-say", say));
       b.addEventListener("click", function () {
         tur = t;
-        if (t === "kup") oyunAc(0, true); else git("liste", true);
-      });
-      box.appendChild(b);
-    });
-  }
-  /* Menü kartı resimleri (sabit SVG, dışarıdan metin girmez) */
-  function kartResmi(t) {
-    if (t === "tangram") return '<svg viewBox="0 0 100 100"><g stroke="#0A0F24" stroke-width="1.5" stroke-linejoin="round">' +
-      '<polygon points="28,30 72,30 50,8" fill="#6FC8FF"/><polygon points="28,30 72,30 28,74" fill="#FF8A6B"/><polygon points="72,30 72,74 28,74" fill="#FFD166"/>' +
-      '<polygon points="28,52 28,92 8,92" fill="#A8E86A"/><polygon points="72,52 72,92 92,92" fill="#5EE6C8"/><polygon points="38,74 62,74 50,94" fill="#FF9AD5"/></g></svg>';
-    if (t === "pentomino") return (icerik.pentomino || {}).bulmacalar || [];
-    if (t === "simetri") return (icerik.simetri || {}).seviyeler || [];
-    return [];
-  }
-
-  function badge() {
-    var n = data.sessions.filter(function (s) { return s.date === G.today(); }).length;
-    var b = $("todayBadge");
-    b.textContent = n ? "Bugün " + n + " bulmaca ✓" : "Bugün yapılmadı";
-    b.classList.toggle("on", n > 0);
-  }
-
-  /* ---------------- ses (Web Audio, dosyasız) ---------------- */
-  var AC = null;
-  function ton(frek, sure, gec, tip) {
-    try {
-      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-      var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + (gec || 0);
-      o.type = tip || "sine"; o.frequency.value = frek;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + sure);
-      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + sure + 0.02);
-    } catch (e) {}
-  }
-  function tik() { ton(880, 0.08, 0, "triangle"); }
-  function kutlamaSesi() { [523, 659, 784, 1047].forEach(function (f, i) { ton(f, 0.22, i * 0.11, "triangle"); }); }
-
-  /* ---------------- ekranlar ve geçmiş ---------------- */
-  function goster(id) {
-    ["menu", "liste", "oyun"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
-    window.scrollTo(0, 0);
-  }
-  function oyunuKapat() { if (ctl) { try { ctl.kapat(); } catch (e) {} ctl = null; } $("alan").textContent = ""; $("party").hidden = true; }
-  function git(ekran, push) {
-    if (ekran !== "oyun") oyunuKapat();
-    if (ekran === "menu") { tur = null; renderMenu(); goster("menu"); }
-    else if (ekran === "liste") { renderListe(); goster("liste"); }
-    if (push) history.pushState({ ekran: ekran, tur: tur, idx: idx }, "");
-  }
-  history.replaceState({ ekran: "menu" }, "");
-  addEventListener("popstate", function (e) {
-    var st = e.state || { ekran: "menu" };
-    if (st.ekran === "oyun" && st.tur && (st.tur === "kup" || listesi(st.tur)[st.idx])) { tur = st.tur; oyunAc(st.idx, false); return; }
-    if (st.ekran === "liste" && st.tur) { tur = st.tur; git("liste", false); return; }
-    git("menu", false);
-  });
-  function geri() { if (history.state && history.state.ekran !== "menu") history.back(); else git("menu", false); }
-
-  /* ---------------- menü ---------------- */
-  function renderMenu() {
-    var oz = S.ozet(icerik, data, G.today()), box = $("kartlar");
-    box.textContent = "";
-    var toplam = oz.tangram.cozulen + oz.pentomino.cozulen + oz.simetri.cozulen;
-    $("menuBaslik").textContent = toplam ? "Harika gidiyorsun, " + G.KID + "!" : "Şekil Atölyesi'ne hoş geldin";
-    $("menuAlt").textContent = toplam ? toplam + " bulmaca çözdün. Hangi atölyeye gidelim?" : "Parçaları çevir, döndür, yerleştir. Gözün ve aklın birlikte çalışsın!";
-    ["tangram", "pentomino", "simetri", "kup"].forEach(function (t) {
-      var T = TUR[t], b = el("button", "kart panel k-" + T.renk); b.type = "button";
-      var ik = el("span", "kart-resim"); ik.setAttribute("aria-hidden", "true");
-      ik.innerHTML = kartResmi(t);
-      b.appendChild(ik);
-      var y = el("span", "kart-yazi"); y.appendChild(el("b", null, T.ad)); y.appendChild(el("small", null, T.alt));
-      b.appendChild(y);
-      var say = t === "kup" ? (oz.kup.toplam ? oz.kup.dogru + "/" + oz.kup.toplam + " doğru" : "Yeni") : oz[t].cozulen + "/" + oz[t].toplam;
-      var bar = el("span", "kart-bar"), i = el("i");
-      if (t !== "kup") i.style.width = (oz[t].toplam ? Math.round(100 * oz[t].cozulen / oz[t].toplam) : 0) + "%";
-      else i.style.width = (oz.kup.toplam ? Math.round(100 * oz.kup.dogru / oz.kup.toplam) : 0) + "%";
-      bar.appendChild(i);
-      y.appendChild(bar);
-      b.appendChild(el("span", "kart-say", say));
-      b.addEventListener("click", function () {
-        tur = t;
-        if (t === "kup") oyunAc(0, true); else git("liste", true);
+        if (turlu(t)) oyunAc(0, true); else git("liste", true);
       });
       box.appendChild(b);
     });
@@ -195,6 +120,10 @@
     if (t === "simetri") return '<svg viewBox="0 0 100 100"><g fill="#6FC8FF"><rect x="34" y="14" width="14" height="14"/><rect x="20" y="28" width="28" height="14"/><rect x="6" y="42" width="42" height="14"/><rect x="34" y="56" width="14" height="14"/><rect x="20" y="70" width="14" height="14"/></g>' +
       '<g fill="none" stroke="#6FC8FF" stroke-width="2" stroke-dasharray="3 3"><rect x="52" y="14" width="14" height="14"/><rect x="52" y="28" width="28" height="14"/><rect x="52" y="42" width="42" height="14"/><rect x="52" y="56" width="14" height="14"/><rect x="66" y="70" width="14" height="14"/></g>' +
       '<line x1="50" y1="4" x2="50" y2="96" stroke="#FFD166" stroke-width="3"/></svg>';
+    if (t === "cevir") return '<svg viewBox="0 0 100 100"><g stroke="#0A0F24" stroke-width="2.5" stroke-linejoin="round">' +
+      '<polygon points="50,14 84,33 50,52 16,33" fill="#FFD166"/><polygon points="16,33 50,52 50,90 16,71" fill="#6FC8FF"/><polygon points="50,52 84,33 84,71 50,90" fill="#FF8A6B"/></g>' +
+      '<polygon points="50,24 54,31 62,32 56,37 58,45 50,41 42,45 44,37 38,32 46,31" fill="#0A0F24"/>' +
+      '<path d="M88 20 a14 14 0 0 0 -16 -8" fill="none" stroke="#EEF1FF" stroke-width="3" stroke-linecap="round"/><path d="M70 8 l2 5 l5 -2" fill="none" stroke="#EEF1FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     return '<svg viewBox="0 0 100 100"><g stroke="#0A0F24" stroke-width="2" fill="#FFD166"><rect x="38" y="8" width="22" height="22"/><rect x="16" y="30" width="22" height="22"/><rect x="38" y="30" width="22" height="22" fill="#FF8A6B"/><rect x="60" y="30" width="22" height="22"/><rect x="38" y="52" width="22" height="22"/><rect x="38" y="74" width="22" height="22"/></g></svg>';
   }
 
@@ -257,13 +186,13 @@
   function oyunAc(i, push) {
     oyunuKapat();
     idx = i; ipucuSay = 0; bitti = false; basla = Date.now();
-    var l = listesi(tur), s = tur === "kup" ? { id: "tur" } : l[i];
+    var l = listesi(tur), s = turlu(tur) ? { id: "tur" } : l[i];
     if (!s) { git("liste", false); return; }
-    $("oAd").textContent = tur === "kup" ? "Küp açınımı" : (tur === "tangram" ? s.ad : ad(s, i));
+    $("oAd").textContent = turlu(tur) ? TUR[tur].ad : (tur === "tangram" ? s.ad : ad(s, i));
     var chip = tur === "tangram" ? (((icerik.tangram.kademeler || []).filter(function (k) { return k.id === s.kademe; })[0] || {}).ad || "") :
-      tur === "pentomino" ? "Pentomino" : tur === "simetri" ? ({ dikey: "Dikey ayna", yatay: "Yatay ayna", capraz: "Çapraz ayna", "ters-capraz": "Ters çapraz" })[s.eksen] : "6 soru";
+      tur === "pentomino" ? "Pentomino" : tur === "simetri" ? ({ dikey: "Dikey ayna", yatay: "Yatay ayna", capraz: "Çapraz ayna", "ters-capraz": "Ters çapraz" })[s.eksen] : tur === "cevir" ? "5 görev" : "6 soru";
     $("oChip").textContent = chip;
-    $("oyunGeri").textContent = tur === "kup" ? "‹ Atölye" : "‹ Liste";
+    $("oyunGeri").textContent = turlu(tur) ? "‹ Atölye" : "‹ Liste";
     $("ipucuBtn").hidden = tur === "kup";
     ipucuYaz(); mesaj("");
     goster("oyun");
@@ -279,15 +208,19 @@
     var tarih = G.today(), saat = new Date().toTimeString().slice(0, 5), secs = (Date.now() - basla) / 1000;
     var sonuc;
     if (tur === "kup") sonuc = S.kupBitti(data, ek.dogru, ek.toplam, tarih, { time: saat, secs: secs });
+    else if (tur === "cevir") sonuc = S.cevirBitti(data, ek.gorev, ek.enKisa, ipucuSay, tarih, { time: saat, secs: secs });
     else sonuc = S.cozuldu(data, tur, s.id, ipucuSay, tarih, { time: saat, secs: secs });
     data = sonuc.kayit; save(); badge();
     kutlamaSesi();
-    setTimeout(function () { parti(s, ek, sonuc); }, tur === "kup" ? 0 : 650);
+    setTimeout(function () { parti(s, ek, sonuc); }, turlu(tur) ? 0 : 650);
   }
   function parti(s, ek, sonuc) {
-    var l = listesi(tur), son = tur === "kup" || idx >= l.length - 1;
-    $("partyResim").innerHTML = tur === "kup" ? kartResmi("kup") : OY[tur].kucuk(s, renkler, true);
-    if (tur === "kup") {
+    var l = listesi(tur), son = turlu(tur) || idx >= l.length - 1;
+    $("partyResim").innerHTML = turlu(tur) ? kartResmi(tur) : OY[tur].kucuk(s, renkler, true);
+    if (tur === "cevir") {
+      $("partyTitle").textContent = ek.enKisa === ek.gorev ? "Hepsi en kısa yoldan!" : "Tur bitti!";
+      $("partySub").textContent = ek.gorev + " görevden " + ek.enKisa + " tanesi en az hamleyle." + (ipucuSay ? " " + ipucuSay + " ipucu." : "");
+    } else if (tur === "kup") {
       $("partyTitle").textContent = ek.dogru === ek.toplam ? "Hepsi doğru!" : "Tur bitti!";
       $("partySub").textContent = ek.toplam + " sorudan " + ek.dogru + " doğru.";
     } else {
@@ -297,9 +230,9 @@
     var not = $("partyNot");
     not.hidden = !(sonuc && sonuc.ilk);
     not.textContent = "Yeni bulmaca çözüldü · uzay gemine yakıt!";
-    $("partySonraki").textContent = tur === "kup" ? "Yeni tur ›" : son ? "Listeye dön" : "Sonraki ›";
-    $("partyListe").hidden = tur !== "kup" && son;
-    $("partyListe").textContent = tur === "kup" ? "Atölyeye dön" : "Listeye dön";
+    $("partySonraki").textContent = turlu(tur) ? "Yeni tur ›" : son ? "Listeye dön" : "Sonraki ›";
+    $("partyListe").hidden = !turlu(tur) && son;
+    $("partyListe").textContent = turlu(tur) ? "Atölyeye dön" : "Listeye dön";
     var burst = $("burst"); burst.textContent = "";
     ["★", "✦", "◆", "▲", "■", "●", "★", "✦", "◆", "▲"].forEach(function (c, i) {
       var sp = el("span", null, c), a = (i / 10) * Math.PI * 2;
@@ -311,7 +244,7 @@
   }
   $("partySonraki").addEventListener("click", function () {
     $("party").hidden = true;
-    if (tur === "kup") { oyunAc(0, false); return; }
+    if (turlu(tur)) { oyunAc(0, false); return; }
     var l = listesi(tur);
     if (idx < l.length - 1) { history.replaceState({ ekran: "oyun", tur: tur, idx: idx + 1 }, ""); oyunAc(idx + 1, false); }
     else geri();

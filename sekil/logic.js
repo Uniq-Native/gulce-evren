@@ -8,15 +8,18 @@
    - Pentomino (content/pentomino.json): w×h dikdörtgen, verilen parçalar, örnek çözüm harf satırları.
    - Simetri (content/simetri.json): resim satırları (harf = renk), eksen dikey | yatay | capraz | ters-capraz, verilen taraf.
    - Küp açınımı: 35 altılı kare şekil (hexomino) içinden 11'i küpe katlanır; zar yuvarlanarak denetlenir.
+   - Küp çevir (shared/kup3b.js modeli): 3B küp kaydırınca çeyrek tur döner; görev "şunu üste getir" ya da "bu görünümü yap",
+     en az hamle sayısı 24 duruş üzerinde genişlik öncelikli aramayla bulunur.
    - Kayıt "gulce.sekil" (Gulce.store): { v:1, tangram: { id: { done, date, hint } }, pentomino: {...}, simetri: {...},
-     kup: { tur, dogru, toplam, date }, sessions: [{ date, time, tur, id, hint, secs }] }.
+     kup: { tur, dogru, toplam, date }, cevir: { tur, gorev, enKisa, date }, sessions: [{ date, time, tur, id, hint, secs }] }.
      Her çözülen bulmaca (küpte her biten tur) bir oturumdur; Uzay Yolculuğu bu günlerden yakıt sayar.
    Tarayıcıda window.GulceSekil, Node'da module.exports (scripts/test-sekil.mjs). */
 (function (root, factory) {
-  var api = factory();
-  if (typeof module === "object" && module.exports) module.exports = api;
+  var node = typeof module === "object" && module.exports;
+  var api = factory(node ? require("../shared/kup3b.js") : root.Kup3B);
+  if (node) module.exports = api;
   else root.GulceSekil = api;
-})(typeof self !== "undefined" ? self : this, function () {
+})(typeof self !== "undefined" ? self : this, function (K3) {
   "use strict";
 
   var KEY = "gulce.sekil";
@@ -340,9 +343,81 @@
     return { ters: !!ters, secenekler: sira.map(function (k) { return secenek[k]; }), cevap: sira.indexOf(3) };
   }
 
+  /* ================= KÜP ÇEVİR ================= */
+  /* Altı yüz: renk + sembol birlikte (renk körlüğü için sembol koyu, büyük). Sembol [-1,1] karede, ucu yukarı. */
+  var CEVIR_SEMBOL = {
+    yildiz: { ad: "yıldız", adi: "yıldızı", renk: "#FFD166", ciz: '<polygon points="0,-.68 .16,-.22 .65,-.21 .26,.08 .4,.55 0,.27 -.4,.55 -.26,.08 -.65,-.21 -.16,-.22"/>' },
+    daire: { ad: "daire", adi: "daireyi", renk: "#6FC8FF", ciz: '<circle r=".5"/>' },
+    ucgen: { ad: "üçgen", adi: "üçgeni", renk: "#A8E86A", ciz: '<polygon points="0,-.6 .58,.45 -.58,.45"/>' },
+    kare: { ad: "kare", adi: "kareyi", renk: "#FF8A6B", ciz: '<rect x="-.45" y="-.45" width=".9" height=".9" rx=".06"/>' },
+    ay: { ad: "ay", adi: "ayı", renk: "#B9AEFF", ciz: '<path d="M.12,-.58 A.58,.58 0 1 0 .12,.58 A.95,.95 0 0 1 .12,-.58 Z"/>' },
+    kalp: { ad: "kalp", adi: "kalbi", renk: "#FF9AD5", ciz: '<path d="M0,.55 C-.2,.36 -.62,.12 -.62,-.18 C-.62,-.44 -.4,-.56 -.24,-.56 C-.1,-.56 0,-.46 0,-.34 C0,-.46 .1,-.56 .24,-.56 C.4,-.56 .62,-.44 .62,-.18 C.62,.12 .2,.36 0,.55 Z"/>' }
+  };
+  var CEVIR_AD = ["yildiz", "daire", "ucgen", "kare", "ay", "kalp"];
+  /* Oyun hamleleri: kaydırma yönü → dünya dönmesi (resimde ön yüz solda) */
+  var CEVIR_HAMLE = { sag: K3.HAMLE.topacSag, sol: K3.HAMLE.topacSol, yukari: K3.HAMLE.taklaSolUst, asagi: K3.HAMLE.taklaUstSol };
+  var CEVIR_HAMLE_AD = { sag: "sağa", sol: "sola", yukari: "yukarı", asagi: "aşağı" };
+  function cevirSembolSvg(ad, renkli) {
+    var s = CEVIR_SEMBOL[ad];
+    return '<svg viewBox="-1 -1 2 2" aria-hidden="true">' + (renkli ? '<rect x="-1" y="-1" width="2" height="2" rx=".18" fill="' + s.renk + '"/>' : "") + '<g fill="#0A0F24">' + s.ciz + "</g></svg>";
+  }
+  /* etiket: gövde yüzü → sembol adı. Görünüm: { U, F, R } sembol adları */
+  function cevirGorunum(etiket, R) {
+    var v = K3.gorunum(R);
+    return { U: etiket[v.U.yuz], F: etiket[v.F.yuz], R: etiket[v.R.yuz] };
+  }
+  function cevirTamam(gorev, R) {
+    var g = cevirGorunum(gorev.etiket, R), h = gorev.hedef;
+    return (!h.U || g.U === h.U) && (!h.F || g.F === h.F) && (!h.R || g.R === h.R);
+  }
+  /* R'den hedefe en kısa yol: { n, yol: [hamle adı...] } (24 duruş, 4 hamle) */
+  function cevirEnKisa(gorev, R) {
+    var bas = K3.anahtar(R), onceki = {}, kuyruk = [R]; onceki[bas] = null;
+    for (var i = 0; i < kuyruk.length; i++) {
+      var M = kuyruk[i], k = K3.anahtar(M);
+      if (cevirTamam(gorev, M)) {
+        var yol = []; while (onceki[k]) { yol.unshift(onceki[k].h); k = onceki[k].k; }
+        return { n: yol.length, yol: yol };
+      }
+      Object.keys(CEVIR_HAMLE).forEach(function (h) {
+        var Y = K3.carp(CEVIR_HAMLE[h], M), yk = K3.anahtar(Y);
+        if (!(yk in onceki)) { onceki[yk] = { k: k, h: h }; kuyruk.push(Y); }
+      });
+    }
+    return null;
+  }
+  /* Bir turun beş görevi, kolaydan zora. Görev: { tip: "ust" | "ustSol" | "gorunum", etiket, hedef, R0, enAz } */
+  var CEVIR_PLAN = [["ust", 1, 1], ["ust", 2, 2], ["ustSol", 2, 3], ["gorunum", 2, 3], ["gorunum", 3, 4]];
+  function cevirTur(rnd) {
+    rnd = rnd || Math.random;
+    function sec(l) { return l[Math.floor(rnd() * l.length)]; }
+    var adlar = CEVIR_AD.slice();
+    for (var i = adlar.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = adlar[i]; adlar[i] = adlar[j]; adlar[j] = t; }
+    var etiket = {}; K3.YUZLER.forEach(function (y, i) { etiket[y] = adlar[i]; });
+    return CEVIR_PLAN.map(function (p, no) {
+      for (var d = 0; d < 300; d++) {
+        var R0 = sec(K3.DONMELER), Rh = sec(K3.DONMELER), g = cevirGorunum(etiket, Rh), hedef;
+        if (p[0] === "ust") hedef = { U: g.U };
+        else if (p[0] === "ustSol") hedef = { U: g.U, F: g.F };
+        else hedef = { U: g.U, F: g.F, R: g.R };
+        var gorev = { no: no, tip: p[0], etiket: etiket, hedef: hedef, R0: R0 };
+        if (no === 0 && hedef.U !== "yildiz") continue;   // ilk görev hep "yıldızı üste getir"
+        var e = cevirEnKisa(gorev, R0);
+        if (e && e.n >= p[1] && e.n <= p[2]) { gorev.enAz = e.n; return gorev; }
+      }
+      throw new Error("küp çevir görevi kurulamadı");
+    });
+  }
+  function cevirMetin(gorev) {
+    var h = gorev.hedef, S = CEVIR_SEMBOL;
+    if (gorev.tip === "ust") return S[h.U].ad.charAt(0).toLocaleUpperCase("tr") + S[h.U].adi.slice(1) + " üste getir.";
+    if (gorev.tip === "ustSol") return S[h.U].ad.charAt(0).toLocaleUpperCase("tr") + S[h.U].ad.slice(1) + " üstte, " + S[h.F].ad + " solda olsun.";
+    return "Küpü yandaki gibi çevir.";
+  }
+
   /* ================= KAYIT ================= */
   function oku(ham) {
-    var h = obj(ham), out = { v: 1, tangram: {}, pentomino: {}, simetri: {}, kup: { tur: 0, dogru: 0, toplam: 0, date: "" }, sessions: [] };
+    var h = obj(ham), out = { v: 1, tangram: {}, pentomino: {}, simetri: {}, kup: { tur: 0, dogru: 0, toplam: 0, date: "" }, cevir: { tur: 0, gorev: 0, enKisa: 0, date: "" }, sessions: [] };
     TURLER.forEach(function (t) {
       var m = obj(h[t]);
       Object.keys(m).forEach(function (id) {
@@ -353,6 +428,8 @@
     });
     var k = obj(h.kup);
     out.kup = { tur: sayi(k.tur), dogru: sayi(k.dogru), toplam: sayi(k.toplam), date: typeof k.date === "string" && GUN_RE.test(k.date) ? k.date : "" };
+    var cv = obj(h.cevir);
+    out.cevir = { tur: sayi(cv.tur), gorev: sayi(cv.gorev), enKisa: sayi(cv.enKisa), date: typeof cv.date === "string" && GUN_RE.test(cv.date) ? cv.date : "" };
     out.sessions = dizi(h.sessions).filter(function (s) { return s && typeof s.date === "string" && GUN_RE.test(s.date); }).slice(-OTURUM_UST);
     return out;
   }
@@ -381,6 +458,17 @@
     if (k.sessions.length > OTURUM_UST) k.sessions = k.sessions.slice(-OTURUM_UST);
     return { kayit: k };
   }
+  /* Küp çevir turu bitti: gorev görev çözüldü, enKisa tanesi en az hamleyle. Bir oturum (yakıt). dogru/toplam veli satırı için. */
+  function cevirBitti(ham, gorev, enKisa, ipucu, tarih, ek) {
+    var k = oku(ham); ek = obj(ek); gorev = sayi(gorev); enKisa = Math.min(sayi(enKisa), gorev);
+    k.cevir = { tur: k.cevir.tur + 1, gorev: k.cevir.gorev + gorev, enKisa: k.cevir.enKisa + enKisa, date: tarih };
+    var s = { date: tarih, tur: "cevir", id: "tur", hint: sayi(ipucu), dogru: enKisa, toplam: gorev };
+    if (ek.time) s.time = ek.time;
+    if (ek.secs != null) s.secs = Math.max(0, Math.round(ek.secs));
+    k.sessions.push(s);
+    if (k.sessions.length > OTURUM_UST) k.sessions = k.sessions.slice(-OTURUM_UST);
+    return { kayit: k };
+  }
   /* i. bulmaca açık mı: ilk üçü hep açık; önceki ya da kendisi çözülmüşse açık */
   function acik(liste, kayitTur, i) {
     if (i < 3) return true;
@@ -393,7 +481,7 @@
     var listeler = {
       tangram: dizi(obj(icerik.tangram).siluetler), pentomino: dizi(obj(icerik.pentomino).bulmacalar), simetri: dizi(obj(icerik.simetri).seviyeler)
     };
-    var out = { sessions: k.sessions.length, bugun: 0, ipucu: 0, kup: k.kup, sonGun: k.sessions.length ? k.sessions[k.sessions.length - 1].date : "" };
+    var out = { sessions: k.sessions.length, bugun: 0, ipucu: 0, kup: k.kup, cevir: k.cevir, sonGun: k.sessions.length ? k.sessions[k.sessions.length - 1].date : "" };
     TURLER.forEach(function (t) {
       var ids = Object.keys(k[t]);
       out[t] = { cozulen: ids.length, toplam: listeler[t].length, ipucsuz: ids.filter(function (id) { return !k[t][id].hint; }).length };
@@ -411,6 +499,8 @@
     pentoHucre: pentoHucre, pentoYonleri: pentoYonleri, pentoSigar: pentoSigar, pentoCozumHatasi: pentoCozumHatasi, pentoCozumYeri: pentoCozumYeri,
     boyut: boyut, ayna: ayna, eksenUstu: eksenUstu, verilen: verilen, simetrikMi: simetrikMi, simetriFark: simetriFark, simetriRenkleri: simetriRenkleri,
     altililar: altililar, kupOlur: kupOlur, kupSoru: kupSoru,
-    oku: oku, cozuldu: cozuldu, kupBitti: kupBitti, acik: acik, ozet: ozet
+    CEVIR_SEMBOL: CEVIR_SEMBOL, CEVIR_AD: CEVIR_AD, CEVIR_HAMLE: CEVIR_HAMLE, CEVIR_HAMLE_AD: CEVIR_HAMLE_AD, CEVIR_PLAN: CEVIR_PLAN,
+    cevirSembolSvg: cevirSembolSvg, cevirGorunum: cevirGorunum, cevirTamam: cevirTamam, cevirEnKisa: cevirEnKisa, cevirTur: cevirTur, cevirMetin: cevirMetin,
+    oku: oku, cozuldu: cozuldu, kupBitti: kupBitti, cevirBitti: cevirBitti, acik: acik, ozet: ozet
   };
 });
