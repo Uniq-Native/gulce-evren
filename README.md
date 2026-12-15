@@ -301,7 +301,7 @@ Betik seviye listesini ve hikâye sayfalarını siteden okur, resimleri 640 px'e
 
 ## Hikâye atölyesi (`hikaye/`)
 
-Gülce Captain Nova ile **Türkçe** sesli konuşarak kendi 4-6 sayfalık hikâyesini kurar; her sayfanın resmini kendisi çizer ya da açık lisanslı resim bankasından seçer. Biten hikâye kapaklı bir kitap olarak rafa girer, rafta sayfa sayfa okunur.
+Gülce Captain Nova ile **Türkçe** sesli konuşarak istediği uzunlukta (en az 4 sayfa, üst sınır yok) kendi hikâyesini kurar; her sayfanın resmini kendisi çizer ya da açık lisanslı resim bankasından seçer. Biten hikâye kapaklı bir kitap olarak rafa girer, rafta sayfa sayfa okunur.
 
 - **Akış**: Rafta "Yeni hikâye" → atölye açılır ve Nova aynı dokunuşta kendiliğinden gelir (`K.baslat()` dokunuşun içinde). Nova kısa, sıcak Türkçe cümlelerle sorar (kahraman kim, nerede, ne oluyor, nasıl çözülüyor, nasıl bitiyor), Gülce'nin fikirlerini kullanır, kendi fikrini dayatmaz. Her adımdan sonra bir sayfayı `sayfa_yaz` ile yazar; metin ekranda belirir, Nova okuyup "değiştirmek ister misin?" diye sorar. En az 4 sayfa ve bir son olunca başlığı sorar (`baslik_yaz`), sonra `hikaye_bitti` ile vedalaşır; Nova susunca oturum kapanır ve "resim zamanı" notu çıkar. Yarım hikâye rafta "Yarım kalan" olarak durur, "Nova'yı çağır" ile sürer.
 - **Elle düzenleme**: her sayfa "Değiştir" ile yazılabilir, silinebilir, "+" ile yeni sayfa eklenir; başlık üstte yazılır. Nova açıkken yapılan değişiklik modele sessiz bağlam notu olarak gider (`hikayeNotu("duzenledi")`). "Kitabı bitir" en az 4 sayfa ve başlık ister; resmi olmayan sayfa varsa sorar.

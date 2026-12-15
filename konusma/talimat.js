@@ -245,7 +245,7 @@
   }
   function dersBasNotu(ad, ders) { return NOT.dersBasla.replace(/\{ad\}/g, ad || "Gülce").replace("{baslik}", kisaMetin(ders && ders.baslik, 80)); }
 
-  /* Hikâye atölyesi: Gülce Captain Nova ile sesli konuşarak 4-6 sayfalık kendi hikâyesini kurar. Nova sorularla yönlendirir,
+  /* Hikâye atölyesi: Gülce Captain Nova ile sesli konuşarak istediği uzunlukta (en az 4 sayfa) kendi hikâyesini kurar. Nova sorularla yönlendirir,
      Gülce'nin fikirlerini kullanır, kendi fikrini dayatmaz; her sayfayı sayfa_yaz aracıyla (1-3 kısa cümle) ekrana yazdırır.
      o: {ad, dil: "tr" | "en" (konuşma ve sayfa dili; şimdilik "tr"), baslik, sayfalar: [metin] (yarım kitapta yazılmış sayfalar),
          enAz, enCok}. Araçlar hikayeAraclari: sayfa_yaz, baslik_yaz, hikaye_bitti (NON_BLOCKING, yanıtı SILENT). */
@@ -282,7 +282,7 @@
   function hikayeTalimati(o) {
     o = o || {};
     var ad = o.ad || "Gülce", dil = hikayeDili(o.dil), L = HIKAYE_DIL[dil];
-    var enAz = o.enAz || 4, enCok = o.enCok || 6;
+    var enAz = o.enAz || 4, enCok = o.enCok || 50;
     var sayfalar = (o.sayfalar || []).filter(function (t) { return t; }).slice(0, enCok);
     var simdiki = sayfalar.length ? ["", "THE STORY SO FAR (she is continuing her book)", o.baslik ? "Title: " + kisaMetin(o.baslik, 60) : "No title yet."]
       .concat(sayfalar.map(function (t, i) { return "Page " + (i + 1) + ": " + kisaMetin(t, 260); })).join("\n") : "";
@@ -295,7 +295,7 @@
       L.konus.join("\n"),
       "",
       "HOW TO MAKE THE STORY",
-      "- The book has " + enAz + " to " + enCok + " pages. It is HER story: ask questions, listen, and use her ideas and her words. Do not push your own ideas and do not tell the story for her.",
+      "- The book has at least " + enAz + " pages and NO upper limit: the story can be as long as she wants, she decides when it ends. It is HER story: ask questions, listen, and use her ideas and her words. Do not push your own ideas and do not tell the story for her.",
       "- Go step by step with questions: who the hero is, where they are, what problem or surprise happens, what they do next, and how it ends.",
       "- If she is stuck, offer two or three small choices, for example " + L.secenek + ", and let her choose. Accept every harmless idea, even silly ones (a flying fish, a dancing planet), and show that you like them.",
       "- Keep your turns short (one to three sentences). React to what she says with joy, then ask the next question.",
@@ -304,7 +304,8 @@
       "- Use tools ONLY as real function calls. Never write or say a tool name, tags like <tools>, brackets or code in your words.",
       "- When she has told enough for one page, call " + SAYFA_YAZ + " with the page number (no) and the page text (metin): " + L.sayfa + ", in her words. Quietly fix grammar, but keep her ideas and names. The app shows the text on the screen.",
       "- Right after the call, read the page text aloud once and ask " + L.sor + " If she wants a change, call " + SAYFA_YAZ + " again with the SAME page number and the new text.",
-      "- Write ONE page after each step, while you are making the story together, not at the end: page 1 after she tells who and where, then one page for the problem, one or two for what happens next, one for the ending. Never put several steps or the whole story on one page. Write the pages in order. Never write more than " + enCok + " pages.",
+      "- Write ONE page after each step, while you are making the story together, not at the end: page 1 after she tells who and where, then one page for the problem, as many pages as she wants for what happens next, then one for the ending. Never put several steps or the whole story on one page. Write the pages in order.",
+      "- Never rush to the end and never say the book is full. When the story could end, ask her: does she want to go on with a new adventure, or end the story here? If she wants more, keep going page by page.",
       "- Only when there are at least " + enAz + " pages and the story has an ending, ask her for a title. Call " + BASLIK_YAZ + " with her title (baslik). Then tell her that now she can choose or draw a picture for every page, praise her story, say a warm goodbye (" + L.veda + ") and call " + HIKAYE_BITTI + " once.",
       "- Notes from the app are in brackets, for example when she changed a page herself on the screen. Do not read notes aloud. If she changed a page, keep her text as it is.",
       simdiki,
