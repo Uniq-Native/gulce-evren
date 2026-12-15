@@ -169,10 +169,12 @@
         if (s.veda) s.vedaSes = true;
       } else if (ad === "kesildi") {
         s.oyn.port.postMessage({ temizle: true });
+        novaYazi(s, "", true);
         cagir("turKapat");
         etkinlik(s);
       } else if (ad === "turBitti") {
         s.oyn.port.postMessage({ son: true });
+        novaYazi(s, "", true);
         cagir("turKapat");
         /* Veda notundan sonra model vedalaştıysa (goodbye/bye) ses bitince kapanır */
         if (s.veda && s.vedaSes && C.vedaMi(s.turMetni)) { s.vedaTur = true; if (!s.caliyor) bitir("veda"); }
@@ -182,7 +184,7 @@
         var yanit = cagir("arac", v, s);
         if (s.o) s.o.aracYaniti(v.id, v.ad, yanit || { result: "ok" });
       } else if (ad === "girisYazi") { cagir("yazi", "ben", v); dokumEkle(s, "cocuk", v); etkinlik(s); }
-      else if (ad === "cikisYazi") { cagir("yazi", "nova", v); dokumEkle(s, "nova", v); s.turMetni += v; }
+      else if (ad === "cikisYazi") novaYazi(s, v, false);
       else if (ad === "durum") {
         if (v === "yeniden") gorunum(s, "yeniden");
         else if (v === "hazir" && s.basladi) gorunum(s, s.caliyor ? "konusuyor" : "dinliyorum");
@@ -193,6 +195,22 @@
     /* Gülce konuştu: sessizlik sayacı baştan */
     function etkinlik(s) { s.son = Date.now(); s.soruldu = 0; }
     /* Analiz için döküm: yalnız altyazı metni, sırayla; aynı konuşmacının parçaları birleşir */
+    /* Nova'nın yazısı: yazıya dökülmüş araç etiketleri ekrana/döküme gitmez; bilinen araçsa gerçek çağrı gibi işlenir
+       (yanıt gönderilmez, id yok). Her tur kendi ham yazısını tutar; ekrana yalnız yeni temiz parça gider. */
+    function novaYazi(s, v, son) {
+      s.hamTur = (s.hamTur || "") + v;
+      var adlar = ((s.kurulum && s.kurulum.araclar) || []).map(function (a) { return a && a.name; }).filter(Boolean);
+      var r = C.aracYazisi(s.hamTur, adlar, son), parca = r.metin.slice(s.yayTur || 0);
+      s.yayTur = r.metin.length;
+      if (parca) { cagir("yazi", "nova", parca); dokumEkle(s, "nova", parca); s.turMetni += parca; }
+      s.aracYazildi = s.aracYazildi || {};
+      r.cagrilar.forEach(function (a) {
+        var k = a.ad + JSON.stringify(a.args);
+        if (s.aracYazildi[k]) return;
+        s.aracYazildi[k] = true; cagir("arac", { id: null, ad: a.ad, args: a.args }, s);
+      });
+      if (son) { s.hamTur = ""; s.yayTur = 0; s.aracYazildi = {}; }
+    }
     function dokumEkle(s, kim, parca) {
       var d = s.dokum, son_ = d[d.length - 1];
       if (son_ && son_.kim === kim) son_.metin += parca; else d.push({ kim: kim, metin: parca });

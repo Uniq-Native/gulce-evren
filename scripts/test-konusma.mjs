@@ -147,7 +147,7 @@ ok(/last chat/.test(T.basNotu("Gülce", true)) && !/last chat/.test(T.basNotu("G
   const d = lessons.find((x) => x.id === "multiplication");
   const t = T.dersTalimati(d, "Gülce", { notlar: ["She knows equal groups."], zorlandigi: ["product"] });
   for (const p of ["Captain Nova", "Gülce", "8-9", "Turkey", "3rd grade", "A1-A2", "Multiplication", "grade 3", "times", "factor", "product", "Goals (numbered)", "1. Say times",
-    "very simple English", "Never just lecture", "every other turn", "apples, toys, pizza slices", "ask her to say the word", "ONLY ONCE in the whole lesson", "Never ask her to say the same word again", "What is 3 times 4?", "Is ice a solid or a liquid?",
+    "very simple English", "Never just lecture", "every other turn", "apples, toys, pizza slices", "ask her to say the word", "ONLY ONCE in the whole lesson", "Ask each question ONLY ONCE", "she should never need to say", "Never write or say a tool name", "Never ask her to say the same word again", "What is 3 times 4?", "Is ice a solid or a liquid?",
     "small hint", "stuck twice", "ONE short Turkish hint", "back to English", "3 to 5 questions", "6 to 8 minutes", "recap", "goodbye",
     "terimi_goster", "hedef_tamam", "ders_bitti", "SAFETY", "personal information", "Gemini", "Are you still there?", "She knows equal groups.", "Q: 3 bags with 4 apples"])
     ok(t.includes(p), "ders talimatında geçmeli: " + p);
@@ -365,5 +365,25 @@ try { vm.runInNewContext(sw, { self: { addEventListener() {} }, caches: {}, loca
 catch (e) { ok(false, "sw.js betik çalışmıyor: " + e.message); }
 ok(read(".github/workflows/kontrol.yml").includes("node scripts/test-konusma.mjs"), "CI'da test-konusma");
 
+// Yazıya dökülmüş araç etiketleri (kurucu ekran görüntüsü, 15 Ara): ekrandan ayıklanır, bilinen araç çağrıya döner
+{
+  const ad = ["terimi_goster", "hedef_tamam", "ders_bitti"];
+  const t = "Since you can say habitat and shelter, that's our first goal complete! <tools><hedef_tamamindex:1 /></tools> Now, let's look.";
+  let h = "", y = 0, out = "";
+  for (const p of t.match(/.{1,7}/gs)) { h += p; const r = C.aracYazisi(h, ad, false); out += r.metin.slice(y); y = r.metin.length; }
+  const r = C.aracYazisi(h, ad, true); out += r.metin.slice(y);
+  ok(!/[<>]|tools|hedef_tamam/.test(out) && out.includes("goal complete!") && out.includes("Now, let's look."), "araç etiketi parça parça gelse de ekrana çıkmaz");
+  ok(r.cagrilar.length === 1 && r.cagrilar[0].ad === "hedef_tamam" && r.cagrilar[0].args.index === 1, "bitişik yazılmış hedef_tamam index:1 çağrıya döner");
+  const r2 = C.aracYazisi('ok <terimi_goster en="habitat"/> 3 < 5 yes', ad, true);
+  ok(r2.metin === "ok 3 < 5 yes" && r2.cagrilar[0].args.en === "habitat", "terim etiketi ayıklanır, normal < işareti kalır");
+  ok(C.aracYazisi("Let's <ter", ad, false).metin === "Let's ", "yarım etiket tur bitmeden gösterilmez");
+  ok(C.aracYazisi("<foo>hi</foo>", ad, true).cagrilar.length === 0, "bilinmeyen etiket çağrı üretmez");
+  const motor = read("konusma/oturum.js");
+  ok(/else if \(ad === "cikisYazi"\) novaYazi\(s, v, false\);/.test(motor) && /C\.aracYazisi\(s\.hamTur, adlar, son\)/.test(motor), "oturum Nova yazısını süzgeçten geçirir");
+}
+{
+  const da = read("dersler/app.js");
+  ok(/turKapat: function \(\) \{ devamPlanla\(novaTur\);/.test(da) && /K\.metin\(T\.NOT\.dersDevam\)/.test(da) && /clearTimeout\(devamSaat\);\s*if \(kim !== "nova"\) return;/.test(da), "soru işaretsiz biten turda Nova'ya devam notu (Gülce konuşunca iptal)");
+}
 if (fails) { console.error(fails + " / " + checks + " kontrol başarısız"); process.exit(1); }
 console.log("konuşma: " + checks + " kontrol geçti");
