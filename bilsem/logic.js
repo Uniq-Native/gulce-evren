@@ -5,26 +5,26 @@
    (MEB soru içeriğini, sayısını ve süresini yayımlamıyor; 2026-2027 Kılavuzu md. 4.2/b). */
 (function (root, factory) {
   var node = typeof module === "object" && module.exports;
-  var api = factory(node ? require("../shared/kup3b.js") : root.Kup3B);
+  var api = factory(node ? require("../shared/kup3b.js") : root.Kup3B, node ? require("./parca.js") : root.BilsemParca);
   if (node) module.exports = api;
   else root.BilsemLogic = api;
-})(typeof self !== "undefined" ? self : this, function (K3) {
+})(typeof self !== "undefined" ? self : this, function (K3, PARCA) {
   "use strict";
 
   var COLORS = { lime: "#A8E86A", sky: "#6FC8FF", amber: "#FFD166", coral: "#FF8A6B", nova: "#B9AEFF" };
   var CNAMES = ["lime", "sky", "amber", "coral", "nova"];
   var SHAPES = ["circle", "square", "triangle", "star", "hex", "diamond"];
   var TEXT = "#EEF1FF", FRAME = "#2E3866", CELL = "#121937";
-  var TYPES = ["oruntu", "matris", "analoji", "farkli", "sayi", "kodlama", "ayna", "kup", "kup-cevir", "kup-acinim", "hafiza"];
+  var TYPES = ["oruntu", "matris", "analoji", "farkli", "sayi", "kodlama", "ayna", "kup", "kup-cevir", "kup-acinim", "hafiza", "parca"];
   var TYPE_NAME = {
     oruntu: "Örüntü", matris: "Tablo", analoji: "Şekil benzetme", farkli: "Farklı olan",
-    sayi: "Sayı dizisi", kodlama: "Şifre çözme", ayna: "Ayna ve su", kup: "Küp sayma", "kup-cevir": "Küp çevirme", "kup-acinim": "Küp açınımı", hafiza: "Görsel hafıza"
+    sayi: "Sayı dizisi", kodlama: "Şifre çözme", ayna: "Ayna ve su", kup: "Küp sayma", "kup-cevir": "Küp çevirme", "kup-acinim": "Küp açınımı", hafiza: "Görsel hafıza", parca: "Kayıp parça"
   };
-  var TYPE_ICON = { oruntu: "🔁", matris: "▦", analoji: "⇄", farkli: "🔎", sayi: "🔢", kodlama: "🔐", ayna: "🪞", kup: "🧊", "kup-cevir": "🎲", "kup-acinim": "📦", hafiza: "🧠" };
-  /* Tam deneme: 40 soru (sayı resmi değil): 11 türden yedisinden 4, farklı olan, sayı dizisi, şifre çözme ve
-     görsel hafızadan 3. Kısa deneme: her türden 2 (22 soru). */
-  var FULL = { oruntu: 4, matris: 4, analoji: 4, farkli: 3, sayi: 3, kodlama: 3, ayna: 4, kup: 4, "kup-cevir": 4, "kup-acinim": 4, hafiza: 3 };
-  var SECS = { oruntu: 45, matris: 50, analoji: 45, farkli: 35, sayi: 50, kodlama: 60, ayna: 45, kup: 50, "kup-cevir": 60, "kup-acinim": 60, hafiza: 25 };
+  var TYPE_ICON = { oruntu: "🔁", matris: "▦", analoji: "⇄", farkli: "🔎", sayi: "🔢", kodlama: "🔐", ayna: "🪞", kup: "🧊", "kup-cevir": "🎲", "kup-acinim": "📦", hafiza: "🧠", parca: "🧩" };
+  /* Tam deneme: 40 soru (sayı resmi değil): 12 türden tablo, küp çevirme, küp açınımı ve kayıp parçadan 4, diğer sekizinden 3.
+     Kısa deneme: her türden 2 (24 soru). */
+  var FULL = { oruntu: 3, matris: 4, analoji: 3, farkli: 3, sayi: 3, kodlama: 3, ayna: 3, kup: 3, "kup-cevir": 4, "kup-acinim": 4, hafiza: 3, parca: 4 };
+  var SECS = { oruntu: 45, matris: 50, analoji: 45, farkli: 35, sayi: 50, kodlama: 60, ayna: 45, kup: 50, "kup-cevir": 60, "kup-acinim": 60, hafiza: 25, parca: 55 };
 
   /* ---------------- rastgele ---------------- */
   function int(rng, lo, hi) { return lo + Math.floor(rng() * (hi - lo + 1)); }
@@ -908,7 +908,8 @@
   function finish(type, level, ask, stem, ch, why) {
     return { type: type, level: level, ask: ask, stem: stem, options: ch.options, keys: ch.keys, answer: ch.answer, why: why, secs: SECS[type] };
   }
-  var GEN = { oruntu: oruntu, matris: matris, analoji: analoji, farkli: farkli, sayi: sayi, kodlama: kodlama, ayna: ayna, kup: kup, "kup-cevir": kupCevir, "kup-acinim": kupAcinim, hafiza: hafiza };
+  var GEN = { oruntu: oruntu, matris: matris, analoji: analoji, farkli: farkli, sayi: sayi, kodlama: kodlama, ayna: ayna, kup: kup, "kup-cevir": kupCevir, "kup-acinim": kupAcinim, hafiza: hafiza,
+    parca: function (rng, level) { return PARCA.parca(rng, level, SECS.parca); } };   // bilsem/parca.js
   function make(type, level, rng) { return GEN[type](rng || Math.random, level || 1); }
 
   /* Deneme: türler karışık, aynı tür art arda gelmez; zorluk sona doğru artar. */

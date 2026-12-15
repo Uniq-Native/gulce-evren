@@ -115,3 +115,24 @@ h2 { font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: va
   #quiz .opt svg { max-height: 14vh; }
   #quiz .opt { min-height: 48px; }
 }
+
+/* Kayıp parça (bilsem/parca.js): yatay ekranda resim solda, 4 parça sağda 2×2; dikey ekranda resim üstte, parçalar altta 2×2.
+   Cevaptan sonra doğru parça resme yerleşir, yeri yanıp söner. */
+#quiz .qcard.parca .opts, .review .opts.parca { grid-template-columns: repeat(2, 1fr); }
+@media (min-aspect-ratio: 1/1) {
+  #quiz .qcard.parca { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "ask ask" "stem opts" "foot foot"; align-items: center; column-gap: clamp(12px, 3vw, 32px); }
+  #quiz .qcard.parca .ask { grid-area: ask; }
+  #quiz .qcard.parca .stem { grid-area: stem; }
+  #quiz .qcard.parca .opts { grid-area: opts; }
+  #quiz .qcard.parca .qfoot { grid-area: foot; }
+  #quiz .qcard.parca .stem svg { max-height: 58vh; }
+  #quiz .qcard.parca .opt svg { max-height: 22vh; }
+}
+@media (max-aspect-ratio: 1/1) {
+  #quiz .qcard.parca .stem svg { max-height: 36vh; }
+  #quiz .qcard.parca .opt svg { max-height: 13vh; }
+}
+#quiz .qcard.parca .ask[hidden] { display: none; }
+#quiz .qcard.parca .opt, .review .opts.parca .opt { padding-top: 26px; }   /* harf parçanın üstüne binmesin */
+.parca-yer { animation: parcaYer 1.2s ease-in-out 3; }
+@keyframes parcaYer { 50% { opacity: .25; } }

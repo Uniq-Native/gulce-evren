@@ -14,7 +14,8 @@
   var TYPE_TEXT = {
     oruntu: "Sıradaki şekli bul.", matris: "Tablodaki boş kutu.", analoji: "Şekil nasıl dönüştü?", farkli: "Diğerlerine benzemeyeni bul.",
     sayi: "Sayıların kuralını yakala.", kodlama: "Şekilleri sayıya çevir.", ayna: "Aynada ve suda nasıl görünür?",
-    kup: "Görünmeyenleri de say.", "kup-cevir": "Dönen küpün sıradaki hâli.", "kup-acinim": "Küp açılınca nasıl görünür?", hafiza: "Bak, aklında tut, hatırla."
+    kup: "Görünmeyenleri de say.", "kup-cevir": "Dönen küpün sıradaki hâli.", "kup-acinim": "Küp açılınca nasıl görünür?", hafiza: "Bak, aklında tut, hatırla.",
+    parca: "Resimden kesilen parçayı bul."
   };
 
   /* ---------------- kayıt ---------------- */
@@ -142,6 +143,7 @@
   function render(q, exam) {
     run.busy = false;
     kok(q.ask, exam);
+    $("qCard").classList.toggle("parca", q.type === "parca");   // kayıp parça: resim ve 2×2 parça yan yana
     var st = $("qStem"); st.classList.remove("memo");
     if (q.stem) { st.innerHTML = q.stem; st.hidden = false; } else { st.textContent = ""; st.hidden = true; }
     var box = $("qOpts"); box.textContent = "";
@@ -172,6 +174,7 @@
     var opts = $("qOpts").children, ok = k === q.answer;
     if (btn && !ok) btn.classList.add("wrong");
     opts[q.answer].classList.add("right");
+    if (q.solved) $("qStem").innerHTML = q.solved;   // kayıp parça: doğru parça resme yerleşir
     beep(ok);
     var fb = $("fbText"); fb.textContent = "";
     fb.appendChild(el("span", ok ? "ok" : "no", ok ? "Doğru! " : "Doğrusu " + LETTERS[q.answer] + ". "));
@@ -233,8 +236,8 @@
       var c = el("div", "panel");
       c.appendChild(el("div", "ask", (i + 1) + ". " + q.ask));
       if (q.memo) { var m = el("div", "stem"); m.innerHTML = q.memo; c.appendChild(m); }
-      if (q.stem) { var st = el("div", "stem"); st.innerHTML = q.stem; c.appendChild(st); }
-      var o = el("div", "opts");
+      if (q.stem) { var st = el("div", "stem"); st.innerHTML = q.solved || q.stem; c.appendChild(st); }
+      var o = el("div", "opts" + (q.type === "parca" ? " parca" : ""));
       q.options.forEach(function (svg, k) {
         var b = el("div", "key opt" + (k === q.answer ? " right" : k === p ? " wrong" : ""));
         b.innerHTML = svg; b.insertBefore(el("span", "L", LETTERS[k]), b.firstChild);
