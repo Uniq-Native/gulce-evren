@@ -42,7 +42,7 @@
     <button class="giris-kart aile" id="aileSec" type="button">
       <span class="giris-ikon" aria-hidden="true">🏆</span>
       <span class="giris-ad">Ailemle yarış</span>
-      <span class="giris-alt">Annen, baban, deden… Herkes kendi seviyesinde soru alır.</span>
+      <span class="giris-alt">Annen, baban, deden… Herkes aynı soruyu cevaplar, kim daha çok bilecek?</span>
     </button>
   </div>
   <p class="son-oyun muted" id="sonOyun"></p>
@@ -61,12 +61,13 @@
       <button class="anahtar" id="sureliBtn" type="button" role="switch" aria-checked="false"><span class="dugme" aria-hidden="true"></span><span><b>Süreli</b><small id="sureliYazi"></small></span></button>
       <p class="tek-rekor" id="tekRekor"></p>
     </div>
-    <div class="panel kur-kutu">
-      <h2>Konu</h2>
-      <div id="kategoriler" class="cipler izgara" role="group" aria-label="Konu"></div>
-      <h2 class="ara">Kaç soru?</h2>
-      <div id="turlar" class="cipler" role="group" aria-label="Soru sayısı"></div>
-      <p class="adil muted" id="adil">Herkes kendi seviyesinde soru alır: çocuğa çocuk sorusu, yetişkine daha zoru. Hız yarışı yok, doğru cevaba 10 puan.</p>
+    <div class="panel kur-kutu konu-kutu">
+      <h2 class="konu-bas">Konu <span class="konu-sayac" id="konuSayac" role="status" aria-live="polite"></span></h2>
+      <div id="kategoriler" class="cipler izgara" role="group" aria-label="Konu (en çok 3)"></div>
+      <div class="kur-satir">
+        <div><h2 class="ara">Kaç soru?</h2><div id="turlar" class="cipler" role="group" aria-label="Soru sayısı"></div></div>
+        <div><h2 class="ara">Zorluk</h2><div id="zorluklar" class="cipler" role="group" aria-label="Zorluk"></div></div>
+      </div>
     </div>
   </div>
   <div class="kur-alt">

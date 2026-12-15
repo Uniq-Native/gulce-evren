@@ -181,6 +181,9 @@ tr:last-child td { border-bottom: 0; }
 /* Aile yarışması kartı */
 .yr-katil { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; background: var(--nova); color: #120C3A; font-weight: 800; text-decoration: none; box-shadow: 0 3px 0 #5F51C9; }
 .yr-katil:active { transform: translateY(2px); box-shadow: 0 1px 0 #5F51C9; }
+.yr-katil.ust-katil { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin: 10px 0 14px; padding: 16px 22px; border-radius: 18px; font-size: 21px; text-align: center; }
+.yr-katil.ust-katil[hidden] { display: none; }
+.yr-katil.ust-katil small { flex-basis: 100%; font-size: 14px; font-weight: 700; opacity: .8; }
 /* Gülce'nin kitapları (salt okunur) */
 .kitaplar { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
 .vk { display: flex; flex-direction: column; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -232,6 +235,8 @@ tr:last-child td { border-bottom: 0; }
   <a class="don" href="../"><b aria-hidden="true">‹</b> Uygulamaya dön</a>
   <span class="badge" id="src">Yükleniyor</span>
 </header>
+<!-- Aile yarışmasına katıl: sayfanın üstünde, açılınca kaydırmadan görünür (veli hesabıyla girişli cihazda) -->
+<a class="yr-katil ust-katil" id="yarismaKatil" href="../yarisma/?katil=1" hidden><span aria-hidden="true">🏆</span> Aile yarışmasına katıl <small>Gülce tablette "Ailemi davet et"e dokununca</small></a>
 <p class="altbaslik"><b>Gülce'nin ilerlemesi.</b> <span id="note"></span></p>
 <main>
   <section class="panel hafta" id="haftaKart" hidden>
@@ -273,7 +278,7 @@ tr:last-child td { border-bottom: 0; }
       <section class="panel"><div class="kart-bas"><h2><img class="ikon" src="../img/moduller/rover.svg" alt="">Rover Görevleri <small>blokla kodlama</small></h2></div><div id="rover"></div></section>
       <section class="panel"><div class="kart-bas"><h2><img class="ikon" src="../img/moduller/dunya.svg" alt="">Dünya Kâşifi <small>pasaport</small></h2></div><div id="dunya"></div><p class="not">Bir ülke 3 kez doğru bilinince (yanlış cevap bir basamak geri götürür) pasaporta damga olur. Kademeler: önceki kademenin yarısı damgalanınca açılır.</p></section>
       <section class="panel"><div class="kart-bas"><h2><img class="ikon" src="../img/moduller/piyano.svg" alt="">Piyano Stüdyosu <small>pratik</small></h2></div><div id="piyano"></div><p class="not">Pratik dakikası: stüdyoda geçen süre (12 saniyeden kısa ziyaretler sayılmaz). Öğrenilen nota: nota okumada ilk denemede 3 kez doğru. Şarkı puanı: ilk denemede doğru çalınan nota yüzdesi. Mikrofon sesi kaydedilmez.</p></section>
-      <section class="panel" id="yarismaKart"><div class="kart-bas"><h2><img class="ikon" src="../img/moduller/yarisma.svg" alt="">Aile yarışması</h2><a class="yr-katil" id="yarismaKatil" href="../yarisma/?katil=1" hidden>Oyuna katıl</a></div><div id="yarisma"></div></section>
+      <section class="panel" id="yarismaKart"><div class="kart-bas"><h2><img class="ikon" src="../img/moduller/yarisma.svg" alt="">Aile yarışması</h2></div><div id="yarisma"></div></section>
       <section class="panel"><div class="kart-bas"><h2><img class="ikon" src="../img/moduller/sekil.svg" alt="">Şekil Atölyesi <small>uzamsal düşünme</small></h2></div><div id="sekil"></div><p class="not">Tangram, pentomino ve simetri bulmacaları; her çözülen bulmaca bir oturum. İpucu sayısı en iyi çözümden.</p></section>
       <section class="panel"><div class="kart-bas"><h2><img class="ikon" src="../img/moduller/duygu.svg" alt="">Duygu Pusulası <small>bu hafta</small></h2></div><div id="duygu"></div><p class="not">Yalnız sayılar görünür. Gülce'nin hangi duyguyu seçtiği bilerek kaydedilmez ve buraya gelmez; günlük "bugün nasıl hissediyorum" seçimi yalnız kendi tabletinde kalır.</p></section>
     </div>
