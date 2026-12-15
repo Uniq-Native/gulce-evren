@@ -64,20 +64,15 @@
     window.scrollTo(0, 0);
   }
   function oyunuKapat() { if (ctl) { try { ctl.kapat(); } catch (e) {} ctl = null; } $("alan").textContent = ""; $("party").hidden = true; }
-  function git(ekran, push) {
+  /* Üst geri düğmesi (shared/geri.js): liste → "‹ Şekil Atölyesi", bulmaca → "‹ Tangram listesi" (listesiz türlerde
+     "‹ Şekil Atölyesi"); Android geri tuşu da aynı yere gider. Çözülen bulmaca kaydı cozumBitti'de yazılır, geri silmez. */
+  var Geri = window.GulceGeri || { ayarla: function () {} };
+  function git(ekran) {
     if (ekran !== "oyun") oyunuKapat();
-    if (ekran === "menu") { tur = null; renderMenu(); goster("menu"); }
-    else if (ekran === "liste") { renderListe(); goster("liste"); }
-    if (push) history.pushState({ ekran: ekran, tur: tur, idx: idx }, "");
+    if (ekran === "menu") { tur = null; renderMenu(); goster("menu"); Geri.ayarla(null); }
+    else if (ekran === "liste") { renderListe(); goster("liste"); Geri.ayarla("Şekil Atölyesi", function () { git("menu"); }, 1); }
   }
-  history.replaceState({ ekran: "menu" }, "");
-  addEventListener("popstate", function (e) {
-    var st = e.state || { ekran: "menu" };
-    if (st.ekran === "oyun" && st.tur && (turlu(st.tur) || listesi(st.tur)[st.idx])) { tur = st.tur; oyunAc(st.idx, false); return; }
-    if (st.ekran === "liste" && st.tur) { tur = st.tur; git("liste", false); return; }
-    git("menu", false);
-  });
-  function geri() { if (history.state && history.state.ekran !== "menu") history.back(); else git("menu", false); }
+  function geri() { if (tur && !turlu(tur) && $("oyun").classList.contains("on")) git("liste"); else git("menu"); }
 
   /* ---------------- menü ---------------- */
   function renderMenu() {
@@ -104,7 +99,7 @@
       b.appendChild(el("span", "kart-say", say));
       b.addEventListener("click", function () {
         tur = t;
-        if (turlu(t)) oyunAc(0, true); else git("liste", true);
+        if (turlu(t)) oyunAc(0); else git("liste");
       });
       box.appendChild(b);
     });
@@ -165,7 +160,7 @@
         b.appendChild(el("span", "lv-ad", ad(s, i)));
         b.appendChild(el("span", "lv-durum", r ? (r.hint ? "✓" : "★") : acik ? "" : "🔒"));
         b.setAttribute("aria-label", ad(s, i) + (r ? ", çözüldü" : acik ? "" : ", kilitli"));
-        if (acik) b.addEventListener("click", function () { oyunAc(i, true); }); else b.disabled = true;
+        if (acik) b.addEventListener("click", function () { oyunAc(i); }); else b.disabled = true;
         izgara.appendChild(b);
       });
       bol.appendChild(izgara);
@@ -183,20 +178,19 @@
   /* ---------------- oyun ---------------- */
   function mesaj(t, cls) { var m = $("mesaj"); m.textContent = t || ""; m.className = "mesaj" + (cls ? " " + cls : ""); }
   function ipucuYaz() { $("ipucuSay").textContent = ipucuSay ? "×" + ipucuSay : ""; }
-  function oyunAc(i, push) {
+  function oyunAc(i) {
     oyunuKapat();
     idx = i; ipucuSay = 0; bitti = false; basla = Date.now();
     var l = listesi(tur), s = turlu(tur) ? { id: "tur" } : l[i];
-    if (!s) { git("liste", false); return; }
+    if (!s) { git("liste"); return; }
     $("oAd").textContent = turlu(tur) ? TUR[tur].ad : (tur === "tangram" ? s.ad : ad(s, i));
     var chip = tur === "tangram" ? (((icerik.tangram.kademeler || []).filter(function (k) { return k.id === s.kademe; })[0] || {}).ad || "") :
       tur === "pentomino" ? "Pentomino" : tur === "simetri" ? ({ dikey: "Dikey ayna", yatay: "Yatay ayna", capraz: "Çapraz ayna", "ters-capraz": "Ters çapraz" })[s.eksen] : tur === "cevir" ? "5 görev" : "6 soru";
     $("oChip").textContent = chip;
-    $("oyunGeri").textContent = turlu(tur) ? "‹ Atölye" : "‹ Liste";
     $("ipucuBtn").hidden = tur === "kup";
     ipucuYaz(); mesaj("");
     goster("oyun");
-    if (push) history.pushState({ ekran: "oyun", tur: tur, idx: i }, "");
+    if (turlu(tur)) Geri.ayarla("Şekil Atölyesi", geri, 1); else Geri.ayarla(TUR[tur].ad + " listesi", geri, 2);
     ctl = OY[tur].ac($("alan"), s, {
       S: S, renkler: renkler, tik: tik, mesaj: mesaj, kid: G.KID,
       ipucuOldu: function () { ipucuSay++; ipucuYaz(); },
@@ -231,8 +225,6 @@
     not.hidden = !(sonuc && sonuc.ilk);
     not.textContent = "Yeni bulmaca çözüldü · uzay gemine yakıt!";
     $("partySonraki").textContent = turlu(tur) ? "Yeni tur ›" : son ? "Listeye dön" : "Sonraki ›";
-    $("partyListe").hidden = !turlu(tur) && son;
-    $("partyListe").textContent = turlu(tur) ? "Atölyeye dön" : "Listeye dön";
     var burst = $("burst"); burst.textContent = "";
     ["★", "✦", "◆", "▲", "■", "●", "★", "✦", "◆", "▲"].forEach(function (c, i) {
       var sp = el("span", null, c), a = (i / 10) * Math.PI * 2;
@@ -244,14 +236,11 @@
   }
   $("partySonraki").addEventListener("click", function () {
     $("party").hidden = true;
-    if (turlu(tur)) { oyunAc(0, false); return; }
+    if (turlu(tur)) { oyunAc(0); return; }
     var l = listesi(tur);
-    if (idx < l.length - 1) { history.replaceState({ ekran: "oyun", tur: tur, idx: idx + 1 }, ""); oyunAc(idx + 1, false); }
+    if (idx < l.length - 1) oyunAc(idx + 1);
     else geri();
   });
-  $("partyListe").addEventListener("click", function () { $("party").hidden = true; geri(); });
-  $("oyunGeri").addEventListener("click", geri);
-  $("listeGeri").addEventListener("click", geri);
   $("ipucuBtn").addEventListener("click", function () { if (ctl && !bitti) ctl.ipucu(); });
 
   /* ---------------- yükleme ---------------- */
@@ -267,6 +256,6 @@
 
   addEventListener("pageshow", function (e) { if (e.persisted && icerik.tangram) { data = S.oku(G.store.get(S.KEY, null)); badge(); if (!tur) renderMenu(); } });
   /* Deneme kancası (yalnız tarayıcı denetimi için) */
-  window.GulceSekilDeneme = { ac: function (t, i) { tur = t; oyunAc(i, true); return !!ctl; }, ctl: function () { return ctl; } };
+  window.GulceSekilDeneme = { ac: function (t, i) { tur = t; oyunAc(i); return !!ctl; }, ctl: function () { return ctl; } };
   G.registerSW("../sw.js");
 })();

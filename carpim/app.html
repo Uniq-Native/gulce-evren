@@ -100,6 +100,10 @@ button:focus-visible,
 }
 
 .ident { display: flex; align-items: center; gap: 10px; min-width: 0; }
+/* Üst geri düğmesi (shared/geri.js) Ana sayfa ile aynı boyda; açıkken geniş ekranda başlık kısalır, satır kaymaz */
+.ident .ust-geri { height: 46px; font-size: 16px; }
+@media (min-width: 600px) { body.geri-acik .ident { flex: 1 1 0; } body.geri-acik .ident h1 { flex: 1 1 0; min-width: 0; } }
+@media (max-width: 900px) { body.geri-acik .ident .badge { display: none; } }
 
 /* Gülce Hub ana sayfasına dönüş tuşu: yazılı ve parlak, Gülce hemen bulsun */
 .home {
@@ -1111,7 +1115,6 @@ button:focus-visible,
       </div>
 
       <div class="playfoot">
-        <button class="ghost" id="quitBtn">Bitir</button>
         <button class="ghost" id="statsBtn2">Genelde Zorlandıkların</button>
       </div>
     </div>
@@ -1731,6 +1734,7 @@ button:focus-visible,
     $("gameSetup").hidden = true;
     $("gameDone").hidden = true;
     $("gamePlay").hidden = false;
+    geriGuncelle();
     running = true;
     updateHud();
     nextQuestion();
@@ -1743,6 +1747,19 @@ button:focus-visible,
     $("gamePlay").hidden = true;
     $("gameDone").hidden = true;
     $("gameSetup").hidden = false;
+    geriGuncelle();
+  }
+
+  /* Üst geri düğmesi (shared/geri.js): oyun ve sonuç ekranından "‹ Oyun menüsü" (eski "Bitir" düğmesi);
+     Android geri tuşu da aynı yere gider. Bitirince en iyi seri kaydedilir. */
+  function oyunuBitir() {
+    if (bestStreak > stats.best) { stats.best = bestStreak; saveStats(); }
+    stopGame();
+  }
+  function geriGuncelle() {
+    if (!window.GulceGeri) return;
+    var ic = !$("gamePlay").hidden || !$("gameDone").hidden;
+    GulceGeri.ayarla(ic ? "Oyun menüsü" : null, oyunuBitir, 1);
   }
 
   function pauseGame() {
@@ -1756,6 +1773,7 @@ button:focus-visible,
     $("say").className = "say";
     $("gamePlay").hidden = true;
     $("gameSetup").hidden = false;
+    geriGuncelle();
   }
 
   function nextQuestion() {
@@ -1959,6 +1977,7 @@ button:focus-visible,
 
     $("gamePlay").hidden = true;
     $("gameDone").hidden = false;
+    geriGuncelle();
 
     var acc = asked ? Math.round((correct / asked) * 100) : 0;
     var streakDays = dayStreak();
@@ -2010,10 +2029,6 @@ button:focus-visible,
 
   $("startBtn").addEventListener("click", startGame);
   $("againBtn").addEventListener("click", startGame);
-  $("quitBtn").addEventListener("click", function () {
-    if (bestStreak > stats.best) { stats.best = bestStreak; saveStats(); }
-    stopGame();
-  });
 
   /* numpad */
   $("pad").addEventListener("click", function (e) {

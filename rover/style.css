@@ -145,3 +145,5 @@ html, body { overflow-x: hidden; }
   .ozet { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { .partycard, .burst span, .nova-yuz, .rv-parilti, .yildizlar span { animation: none !important; } }
+/* Kutlama açıkken üst şerit (geri ve Ana sayfa) üstte ve dokunulabilir kalır */
+body:has(#party:not([hidden])) > .bar { position: relative; z-index: 1001; }

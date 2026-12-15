@@ -30,7 +30,12 @@
 
   /* ---------------- yardımcılar ---------------- */
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function show(id) { ["home", "quiz", "done"].forEach(function (s) { $(s).classList.toggle("on", s === id); }); scrollTo(0, 0); }
+  /* Üst geri düğmesi (shared/geri.js): soru ve bitiş ekranından deneme menüsüne; Android geri tuşu da aynı */
+  var Geri = window.GulceGeri || { ayarla: function () {} };
+  function show(id) {
+    ["home", "quiz", "done"].forEach(function (s) { $(s).classList.toggle("on", s === id); }); scrollTo(0, 0);
+    Geri.ayarla(id === "home" ? null : "Deneme menüsü", id === "quiz" ? cik : anaEkranaDon, 1);
+  }
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
   function nowTime() { var d = new Date(); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
   function pct(c, t) { return t ? Math.round(100 * c / t) : 0; }
@@ -188,10 +193,10 @@
   }
   $("nextBtn").onclick = next;
   $("skipBtn").onclick = function () { choose(-1, null); };
-  $("quitBtn").onclick = function () {
+  function cik() {
     if (run && run.mode !== "calis" && run.i > 0 && !confirm("Denemeden çıkılsın mı? Bu deneme kaydedilmez.")) return;
     stopTimer(); run = null; renderHome(); show("home");
-  };
+  }
 
   function finish() {
     stopTimer();
@@ -250,7 +255,7 @@
     box.hidden = false;
     box.scrollIntoView({ behavior: "smooth" });
   };
-  $("backBtn").onclick = function () { run = null; renderHome(); show("home"); };
+  function anaEkranaDon() { run = null; renderHome(); show("home"); }
   $("fullBtn").onclick = function () { start("tam"); };
   $("shortBtn").onclick = function () { start("kisa"); };
   $("alistirma").onchange = function () { data.alistirma = this.checked; save(); };

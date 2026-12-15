@@ -16,6 +16,7 @@
 <script src="../shared/bulut-ayar.js"></script>
 <script src="../shared/bulut.js"></script>
 <script src="../shared/gulce.js"></script>
+<script src="../shared/geri.js"></script>
 <script src="../shared/nova.js"></script>
 <script src="../konusma/canli.js"></script>
 <script src="../konusma/talimat.js"></script>
@@ -27,6 +28,9 @@
   <a class="home" id="homeLink" href="../" aria-label="Ana sayfaya dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 3.8l9 7.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 10.2V20h4.9v-5.6h3V20h4.9v-9.8L12 5.2z" fill="currentColor"/></svg><span>Ana sayfa</span></a>
   <h1 id="title">Gülce'nin Okuma Köşesi</h1>
   <span class="badge" id="todayBadge">Bugün okunmadı</span>
+  <!-- Okuyucu açıkken başlık şeridinde hikâyenin adı ve Türkçesi düğmesi (geri: shared/geri.js "‹ Kitap rafı") -->
+  <div class="rtitle" id="rTitle"></div>
+  <button class="toggle tr-btn" id="trBtn" type="button" aria-pressed="false" hidden><span class="sw" aria-hidden="true"></span><span>Türkçesi</span></button>
 </header>
 
 <!-- RAF -->
@@ -56,11 +60,6 @@
 
 <!-- OKUYUCU -->
 <section id="reader" class="screen" aria-label="Hikâye">
-  <div class="rtop">
-    <button class="key small" id="backBtn" type="button">‹ Raf</button>
-    <div class="rtitle" id="rTitle"></div>
-    <button class="toggle tr-btn" id="trBtn" type="button" aria-pressed="false" hidden><span class="sw" aria-hidden="true"></span><span>Türkçesi</span></button>
-  </div>
   <div class="nova-bar" id="novaBar" data-durum="" role="status" aria-live="polite" hidden>
     <span class="nova-yuz" aria-hidden="true">🚀</span>
     <div class="nova-yazi"><b id="novaDurum">Captain Nova dinliyor</b><span id="novaSoz" lang="en"></span></div>
@@ -102,7 +101,6 @@
     <div class="partynot" id="partyNot" hidden></div>
     <div class="partybtns">
       <button class="key" id="againBtn" type="button">Baştan oku</button>
-      <button class="key primary" id="shelfBtn" type="button">Rafa dön</button>
     </div>
   </div>
 </div>

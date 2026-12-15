@@ -237,3 +237,5 @@ html, body { overflow-x: hidden; }
 .screen.fit.on > .n-kur, .screen.fit.on > .n-oyna { flex: 1 1 auto; min-height: 0; }
 .n-kur > * { width: 100%; max-width: 920px; margin-left: auto; margin-right: auto; }
 .n-kur > .n-basla { width: auto; }
+/* Bitiş penceresi açıkken üst şerit (geri ve Ana sayfa) üstte ve dokunulabilir kalır */
+body:has(#bitis:not([hidden])) > .bar { position: relative; z-index: 1001; }

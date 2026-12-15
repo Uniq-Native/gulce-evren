@@ -31,6 +31,7 @@ ${title}
 <script src="../shared/bulut.js"></script>
 <script src="../shared/guncelle.js"></script>
 <script src="../shared/uyanik.js"></script>
+<script src="../shared/geri.js"></script>
 <script>if(window.GulceGuncelle)GulceGuncelle("../sw.js");</script>
 </head>
 <body>

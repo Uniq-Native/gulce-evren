@@ -16,6 +16,7 @@
 <script src="../shared/bulut-ayar.js"></script>
 <script src="../shared/bulut.js"></script>
 <script src="../shared/gulce.js"></script>
+<script src="../shared/geri.js"></script>
 <script src="../shared/nova.js"></script>
 <script src="../konusma/canli.js"></script>
 <script src="../konusma/talimat.js"></script>
@@ -47,7 +48,6 @@
 <!-- DERS EKRANI (kaydırmadan sığar) -->
 <section id="ders" class="screen fit" aria-label="Ders">
   <div class="dtop">
-    <button class="key small" id="geriBtn" type="button">‹ Dersler</button>
     <div class="dbaslik"><span id="dEmo" aria-hidden="true"></span> <b id="dBaslik" lang="en"></b> <small id="dTr"></small></div>
     <button class="key small deneyle" id="deneyleBtn" type="button" hidden>🧪 Deneyle</button>
     <span class="nova-kalan" id="novaKalan" title="Bugün kalan Nova süresi" hidden></span>
@@ -74,10 +74,9 @@
   <p class="nova-not small" id="novaNot" role="status" aria-live="polite" hidden></p>
 </section>
 
-<!-- DENEY: PhET simülasyonu tam ekran (dersler/phet/, yerelden; künye CC BY 4.0 gereği hemen altında) -->
+<!-- DENEY: PhET simülasyonu üst şeridin altında tam ekran (geri: üstteki "‹ Ders") (dersler/phet/, yerelden; künye CC BY 4.0 gereği hemen altında) -->
 <div class="deney" id="deney" role="dialog" aria-modal="true" aria-labelledby="deneyBaslik" hidden>
   <div class="deney-ust">
-    <button class="key primary deney-geri" id="deneyGeri" type="button">‹ Derse dön</button>
     <b id="deneyBaslik" lang="en"></b>
   </div>
   <iframe id="deneyCerceve" title="PhET simülasyonu" sandbox="allow-scripts allow-same-origin" allow="fullscreen" referrerpolicy="no-referrer"></iframe>
@@ -92,9 +91,6 @@
     <div class="big" id="partyTitle">Harika!</div>
     <div class="muted" id="partySub"></div>
     <div class="partynot" id="partyNot" hidden></div>
-    <div class="partybtns">
-      <button class="key primary" id="listeBtn" type="button">Derslere dön</button>
-    </div>
   </div>
 </div>
 

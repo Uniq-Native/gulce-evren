@@ -66,27 +66,23 @@
     window.scrollTo(0, 0);
   }
   function kapatHepsi() { nefesDurdur(); sustur(); $("bitis").hidden = true; $("hepsi").hidden = true; }
-  function git(ekran, push, arg) {
+  /* Üst geri düğmesi (shared/geri.js): etkinlik, nefes ve kelimelerden "‹ Duygu Pusulası"; Android geri tuşu da aynı */
+  var Geri = window.GulceGeri || { ayarla: function () {} };
+  function git(ekran, arg) {
     kapatHepsi();
     if (ekran === "menu") { renderMenu(); goster("menu"); }
     else if (ekran === "nefes") { nefesKur(); goster("nefes"); }
     else if (ekran === "kelimeler") { renderKelimeler(); goster("kelimeler"); }
     else if (ekran === "etkinlik") { etkinlikAc(arg); goster("etkinlik"); }
-    if (push) history.pushState({ ekran: ekran, arg: arg || null }, "");
+    Geri.ayarla(ekran === "menu" ? null : "Duygu Pusulası", function () { git("menu"); }, 1);
   }
-  history.replaceState({ ekran: "menu" }, "");
-  addEventListener("popstate", function (e) { var st = e.state || { ekran: "menu" }; git(st.ekran || "menu", false, st.arg); });
-  function geri() { if (history.state && history.state.ekran !== "menu") history.back(); else git("menu", false); }
-  $("etkinlikGeri").onclick = geri; $("nefesGeri").onclick = geri; $("kelimeGeri").onclick = geri;
-  $("bitisMenu").onclick = geri;
-  $("bitisNefes").onclick = function () { history.replaceState({ ekran: "nefes" }, ""); git("nefes", false); };
+  $("bitisNefes").onclick = function () { git("nefes"); };
 
   function bitis(baslik, alt, nefesOner) {
     $("bitisBaslik").textContent = baslik;
     $("bitisAlt").textContent = alt;
     $("bitisNefes").hidden = !nefesOner;
     $("bitis").hidden = false;
-    setTimeout(function () { $("bitisMenu").focus(); }, 50);
   }
 
   /* ---------------- günlük seçim (yalnız bu cihaz) ---------------- */
@@ -193,8 +189,8 @@
       var y = el("span", "kart-yazi"); y.appendChild(el("b", null, k.ad)); y.appendChild(el("small", null, k.alt)); b.appendChild(y);
       if (k.id === "nefes" && h.nefes) b.appendChild(el("span", "kart-say", "Bu hafta " + h.nefes));
       b.onclick = function () {
-        if (k.id === "nefes" || k.id === "kelimeler") git(k.id, true);
-        else git("etkinlik", true, k.id);
+        if (k.id === "nefes" || k.id === "kelimeler") git(k.id);
+        else git("etkinlik", k.id);
       };
       box.appendChild(b);
     });

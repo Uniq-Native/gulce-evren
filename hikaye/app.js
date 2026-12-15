@@ -39,9 +39,13 @@
   var banka = { resimler: [], etiketler: [] }, bankaBy = {};
   var kitap = null, no = 1, duzenle = false;
 
+  /* Üst geri düğmesi (shared/geri.js): atölye ve okuyucudan "‹ Kitap rafı"; Android geri tuşu da aynı.
+     rafaDon Nova'yı kapatır, açık metni kaydeder, resim seçici ve çizim katmanını kapatır. */
+  var Geri = window.GulceGeri || { ayarla: function () {} };
   function show(id) {
     ["raf", "atolye", "okuyucu"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
     window.scrollTo(0, 0);
+    Geri.ayarla(id === "raf" ? null : "Kitap rafı", rafaDon, 1);
   }
   function resimYolu(id, kucuk) { return "resim/" + (kucuk ? "k/" : "") + id + ".webp"; }
 
@@ -185,7 +189,6 @@
     soz(""); novaNot("");
     renderAtolye();
     show("atolye");
-    if (history.state !== "atolye") history.pushState("atolye", "");
     if (novaGelsin) novaBaslat(); else { novaDugme(); novaNot(novaEngeli()); }
   }
   function sayfa() { return kitap.sayfalar[no - 1] || null; }
@@ -300,7 +303,6 @@
       H.kitapSil(data, k.id);
       save();
       kitap = null; okunan = null;
-      if (history.state === "atolye" || history.state === "oku") history.replaceState(null, "");
       rafaDon();
     });
   }
@@ -316,7 +318,7 @@
 
   $("bitirBtn").addEventListener("click", function () {
     if (duzenle) metinKaydet(true);
-    if (kitap.bitti) { save(); if (history.state === "atolye") history.back(); else rafaDon(); return; }
+    if (kitap.bitti) { save(); rafaDon(); return; }
     if (!kitap.baslik) {
       var b = $("baslikGir").value || prompt("Kitabının adı ne olsun?", "") || "";
       if (!H.baslikYaz(kitap, b)) { novaNot("Kitabı bitirmeden önce ona bir ad ver (en üstteki kutu)."); $("baslikGir").focus(); return; }
@@ -495,7 +497,6 @@
     okunan = k; okuNo = 0;
     $("okuBaslik").textContent = k.baslik;
     show("okuyucu");
-    if (history.state !== "oku") history.pushState("oku", "");
     okuCiz();
   }
   function okuCiz() {
@@ -711,15 +712,12 @@
     burst(); fanfare();
     $("party").hidden = false;
   }
-  $("partyRaf").addEventListener("click", function () { $("party").hidden = true; rafaDon(); });
   $("partyCiz").addEventListener("click", function () {
     $("party").hidden = true; var k = partyKitap; kitap = null;
-    if (history.state === "atolye") history.replaceState(null, "");
     renderRaf(); var kk = H.bul(data, k.id) || k; okuyucuAc(kk); aiBaslat(kk, H.aiSirasi(kk));
   });
   $("partyOku").addEventListener("click", function () {
     $("party").hidden = true; var k = partyKitap; kitap = null;
-    if (history.state === "atolye") history.replaceState(null, "");
     renderRaf(); okuyucuAc(H.bul(data, k.id) || k);
   });
   function burst() {
@@ -754,16 +752,10 @@
     if (duzenle && kitap) metinKaydet(true);
     try { speechSynthesis.cancel(); } catch (e) {}
     $("secici").hidden = true; $("cizimKatman").hidden = true;
+    $("party").hidden = true;
     kitap = null; okunan = null;
     renderRaf(); show("raf");
   }
-  $("rafaBtn").addEventListener("click", function () { if (history.state === "atolye") history.back(); else rafaDon(); });
-  $("okuRafBtn").addEventListener("click", function () { if (history.state === "oku") history.back(); else rafaDon(); });
-  addEventListener("popstate", function () {
-    if (!$("cizimKatman").hidden) { $("cizimKatman").hidden = true; }
-    if (!$("secici").hidden) { $("secici").hidden = true; }
-    if (kitap || okunan) rafaDon();
-  });
 
   /* ---------------- Nova çizsin (yapay zekâ resimleri) ---------------- */
   function aiGiris() { return !!(B && B.enabled && B.session() && B.idToken); }
@@ -929,7 +921,6 @@
   $("okuDuzenle").addEventListener("click", function () {
     var k = okunan; if (!k) return;
     try { speechSynthesis.cancel(); } catch (e) {}
-    if (history.state === "oku") history.replaceState(null, "");
     okunan = null; atolyeAc(k, false);
   });
 

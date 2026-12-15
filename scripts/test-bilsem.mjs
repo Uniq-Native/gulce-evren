@@ -295,8 +295,10 @@ const gorunebilir = (r, g) => K.DONMELER.some((R) => L.kcKey(L.kcGorunum(r, R)) 
     document: doc, window: {}, console, Math, Date, JSON, Array, Object, String,
     setTimeout: (f) => { timers.push(f); return 1; }, setInterval: () => 1, clearInterval: () => {}, scrollTo: () => {}, confirm: () => true,
     Gulce: { KID: "Gülce", DEFAULT_KID: "Gülce", withKid: (x) => x, today: () => "2026-12-15", registerSW() {}, store: { get: (k, d) => store[k] ?? d, set: (k, v) => { store[k] = v; } } },
-    BilsemLogic: L
+    BilsemLogic: L,
+    GulceGeri: { ad: null, f: null, ayarla(a, f) { this.ad = a || null; this.f = a ? f : null; } }   // üst geri düğmesi (shared/geri.js)
   };
+  const geriBas = () => { ok(ctx.GulceGeri.ad === "Deneme menüsü", "soru ekranında üst geri: Deneme menüsü"); ctx.GulceGeri.f(); ok(ctx.GulceGeri.ad === null, "geri sonrası ana ekran: düğme gizli"); };
   ctx.window = ctx;
   vm.createContext(ctx);
   vm.runInContext(readFileSync(join(ROOT, "bilsem", "app.js"), "utf8"), ctx);
@@ -315,19 +317,19 @@ const gorunebilir = (r, g) => K.DONMELER.some((R) => L.kcKey(L.kcGorunum(r, R)) 
       els.qOpts.children[0].onclick();
       while (timers.length) timers.shift()();
     }
-    els.quitBtn.onclick();
+    geriBas();
   }
   // tür çalışması: alıştırma kapalıyken gizli, açıkken görünür
   const tipKutu = els.types.children.find((b) => b.children[1].textContent === L.TYPE_NAME["kup-acinim"]);
   ok(tipKutu, "ana ekranda Küp açınımı türü");
   tipKutu.onclick(); while (timers.length) timers.shift()();
   ok(els.qAsk.hidden && ["Bu küpün açınımı hangisidir?", "Bu açınım katlanınca hangi küp olur?"].includes(els.qCard.attrs["aria-label"]), "çalışma: alıştırma kapalı, yazı gizli");
-  els.quitBtn.onclick();
+  geriBas();
   els.alistirma.checked = true; els.alistirma.onchange.call(els.alistirma);
   tipKutu.onclick(); while (timers.length) timers.shift()();
   ok(!els.qAsk.hidden && els.qAsk._text === els.qCard.attrs["aria-label"], "çalışma: alıştırma açık, yazı görünür");
   ok(store["gulce.bilsem"].alistirma === true, "alıştırma tercihi kaydedilir");
-  els.quitBtn.onclick();
+  geriBas();
   els.fullBtn.onclick(); while (timers.length) timers.shift()();
   ok(els.qAsk.hidden, "alıştırma açıkken de denemede yazı gizli");
 }

@@ -1,6 +1,7 @@
 /* Gülce sayfası service worker.
    - Uygulama dosyaları: önce önbellek, arkada tazele (offline açılır, güncelleme bir sonraki açılışta gelir).
    - İçerik (modules.json, <modül>/content/<ad>.json, shared/bulut-ayar.js): önce ağ, olmazsa önbellek (yeni dersler hemen görünsün).
+   Ortak üst geri düğmesi (shared/geri.js) bütün bölümlerde ve veli ekranında yüklenir, kabukta.
    Dosya eklenince/değişince VERSION artırılır. Kurulum ve arka plan tazeleme tarayıcı HTTP önbelleğini atlar,
    yoksa yeni sürüm eski dosyayı önbelleğe alabilir.
    Captain Nova Konuşma Atölyesi: Worker (workers.dev: token, süre sayacı, durum, ayar, sohbet analizi) ve Gemini Live (WebSocket)
@@ -29,9 +30,9 @@
    Veli kartı duygu/logic.js'i yükler (yalnız haftalık sayılar).
    Piyano Stüdyosu (piyano/): kabuk ve şarkı listesi kurulumda iner; piyano örnekleri (piyano/ses/, ogg, Salamander CC BY 3.0)
    SHELL'de değil, ilk çalınışta önbelleğe girer. İnmemiş örnek yerine ses sentezlenir. Mikrofon sesi hiçbir isteğe girmez. */
-var VERSION = "gulce-v62";
+var VERSION = "gulce-v63";
 var SHELL = [
-  "./", "index.html", "modules.json", "content/bilgi.json", "shared/bilgi.js", "manifest.webmanifest", "shared/gulce.js", "shared/mic.js", "shared/ui.css", "shared/bulut.js", "shared/bulut-ayar.js", "shared/guncelle.js", "shared/nova.js", "shared/kup3b.js", "shared/uyanik.js",
+  "./", "index.html", "modules.json", "content/bilgi.json", "shared/bilgi.js", "manifest.webmanifest", "shared/gulce.js", "shared/mic.js", "shared/ui.css", "shared/bulut.js", "shared/bulut-ayar.js", "shared/guncelle.js", "shared/nova.js", "shared/kup3b.js", "shared/uyanik.js", "shared/geri.js",
   "icons/icon-192.png", "icons/icon-512.png",
   "img/moduller/carpim.webp", "img/moduller/bolme.webp", "img/moduller/ingilizce.webp", "img/moduller/okuma.webp", "img/moduller/hikaye.webp", "img/moduller/ses.svg", "img/moduller/dersler.svg", "img/moduller/rover.svg", "img/moduller/dunya.svg", "img/moduller/yarisma.svg", "img/moduller/sekil.svg", "img/moduller/piyano.svg",
   "carpim/", "carpim/index.html",

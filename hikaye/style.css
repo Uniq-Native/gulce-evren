@@ -225,3 +225,5 @@ html, body { overflow-x: hidden; }
   background: rgba(111,200,255,.14); border: 1px solid rgba(111,200,255,.5); }
 @media (prefers-reduced-motion: no-preference) { .arka-durum { animation: arkaNabiz 1.6s ease-in-out infinite; } }
 @keyframes arkaNabiz { 50% { opacity: .65; } }
+/* Kutlama açıkken üst şerit (geri ve Ana sayfa) üstte ve dokunulabilir kalır */
+body:has(#party:not([hidden])) > .bar { position: relative; z-index: 45; }

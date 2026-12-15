@@ -69,7 +69,10 @@
   function show(id) {
     ["liste", "oyun"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
     window.scrollTo(0, 0);
+    Geri.ayarla(id === "liste" ? null : "Seviyeler", listeyeDon, 1);
   }
+  /* Üst geri düğmesi (shared/geri.js): görevden seviye listesine; Android geri tuşu da aynı. listeyeDon Nova'yı kapatır. */
+  var Geri = window.GulceGeri || { ayarla: function () {} };
 
   /* ---------------- harita (SVG) ---------------- */
   var DEFS = '<defs>' +
@@ -297,7 +300,6 @@
     $("oHedef").textContent = sev.hedef;
     mesaj(sev.yeni ? "Yeni: " + sev.yeni : "", sev.yeni ? "yeni" : "");
     show("oyun");
-    if (history.state !== "oyun") history.pushState("oyun", "");
     haritaCiz();
     requestAnimationFrame(function () { kurWs(); });
     novaDugme();
@@ -309,8 +311,6 @@
     sev = null; $("party").hidden = true;
     renderListe(); show("liste");
   }
-  $("geriBtn").addEventListener("click", function () { if (history.state === "oyun") history.back(); else listeyeDon(); });
-  addEventListener("popstate", function () { if (sev) listeyeDon(); });
   $("calistirBtn").addEventListener("click", calistir);
   $("bastanBtn").addEventListener("click", function () { sifirla(); mesaj(""); });
   function hizYaz() { $("hizBtn").textContent = (HIZ[data.hiz] || HIZ[2]).ad; }
@@ -335,7 +335,7 @@
   $("sonrakiBtn").addEventListener("click", function () {
     $("party").hidden = true;
     if (idx < SEV.length - 1) seviyeAc(idx + 1);
-    else if (history.state === "oyun") history.back(); else listeyeDon();
+    else listeyeDon();
   });
   $("tekrarBtn").addEventListener("click", function () { $("party").hidden = true; sifirla(); });
   function burst() {

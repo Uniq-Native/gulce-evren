@@ -79,7 +79,10 @@
   function goster(id) {
     ["home", "oyun", "bitti", "pasaport"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
     if (id === "oyun" && harita) setTimeout(function () { harita.boyutla(); }, 0);
+    Geri.ayarla(id === "home" ? null : "Dünya Kâşifi", id === "oyun" ? araVer : function () { tur = null; anaEkran(); }, 1);
   }
+  /* Üst geri düğmesi (shared/geri.js): oyun, bitiş ve pasaporttan ana ekrana; Android geri tuşu da aynı */
+  var Geri = window.GulceGeri || { ayarla: function () {} };
   function bugunRozet() {
     var ok = G.doneOn(kayit.sessions, G.today()), b = $("todayBadge");
     b.textContent = ok ? "Bugün tamam ✓" : "Bugün yapılmadı"; b.classList.toggle("on", ok);
@@ -319,10 +322,10 @@
     tur.i++;
     if (tur.i >= tur.sorular.length) bitir(); else soru();
   });
-  $("araBtn").addEventListener("click", function () {
+  function araVer() {
     if (tur && tur.cevap >= 4) oturumYaz();
     tur = null; anaEkran();
-  });
+  }
 
   function oturumYaz() {
     var d = new Date();
@@ -348,7 +351,6 @@
     goster("bitti");
   }
   $("tekrarBtn").addEventListener("click", function () { var o = tur ? tur.oyun : "harita"; basla(o); });
-  $("donBtn").addEventListener("click", function () { tur = null; anaEkran(); });
   $("bitPasBtn").addEventListener("click", function () { tur = null; pasaport(); });
 
   /* ---------------- pasaport ---------------- */
@@ -392,7 +394,7 @@
     goster("pasaport");
   }
   $("pasBtn").addEventListener("click", pasaport);
-  $("pasGeri").addEventListener("click", anaEkran);
+
 
   function kartAc(id) {
     var u = U[id], r = kayit.countries[id];
