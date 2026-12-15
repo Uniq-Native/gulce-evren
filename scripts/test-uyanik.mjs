@@ -51,5 +51,13 @@ let hata = null;
 try { new Function("window", src.replace(/typeof window !== "undefined" \? window : this/, "window"))({ navigator: {}, document: {} }); } catch (x) { hata = x; }
 ok(!hata, "wakeLock desteği yoksa hata vermez");
 
+// Ortak ekran: yüklü uygulamada alt gezinme çubuğu payı; İngilizce doğru cevapta geri sayım ve büyük Türkçe (15 Ara)
+{
+  const ui = readFileSync(join(root, "shared/ui.css"), "utf8");
+  ok(/@media \(display-mode: standalone\)[\s\S]{0,200}padding-bottom: max\(env\(safe-area-inset-bottom\), 48px\)/.test(ui), "standalone: alt dolgu en az 48px");
+  const ia = readFileSync(join(root, "ingilizce/app.js"), "utf8"), ic = readFileSync(join(root, "ingilizce/style.css"), "utf8");
+  ok(/var OTO_SN = 2/.test(ia) && /if \(ok === true\) otoBasla\(\);/.test(ia) && /function next\(\) \{\s*otoDur\(\);/.test(ia), "İngilizce: doğruda 2 sn sonra kendiliğinden geçer, Devam basınca sayaç durur");
+  ok(/\.tr \{[^}]*font-size: clamp\(18px/.test(ic), "İngilizce: Türkçe çeviri en az 18px");
+}
 console.log(fail ? `test-uyanik: ${fail}/${n} HATA` : `test-uyanik: ${n} kontrol geçti`);
 process.exit(fail ? 1 : 0);
