@@ -337,7 +337,7 @@ export function analizTemizle(o, tur, d) {
    ortasında büyük harfle başlayan kelimeler) son resim promptundan silinir (adlariSil). Resim promptunda hiçbir ad kalmaz. */
 export const RESIM_MODEL = "gemini-3.1-flash-lite-image";
 export const KART_MODEL = ANALIZ_MODEL;
-export const RESIM_SINIR = { gulce: 40, veli: 12 };   /* günlük resim (resim modeline giden her çağrı sayılır) */
+export const RESIM_SINIR = { gulce: 500, veli: 500 }; /* kurucu (15 Ara): sınır kalktı; 500 yalnız kaçak döngüye karşı emniyet (~17 $/gün üst) */
 export const RESIM_METIN_UST = 240;                    /* hikaye/logic.js METIN_UST ile aynı */
 export const RESIM_BASLIK_UST = 60;
 export const RESIM_SAYFA_UST = 50;                   /* hikaye/logic.js SAYFA_EN_COK ile aynı (sayfa sınırı 15 Ara kalktı) */

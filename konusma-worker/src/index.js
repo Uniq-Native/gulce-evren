@@ -14,7 +14,7 @@
                    tur:"ders" (Nova ile Dersler) ise ders başlığı, terimleri, hedefleri alınır, çıktıya ders eklenir.
      POST /resim   Hikâye atölyesi sayfa resmi: {kitap:{baslik, dil, sayfalar:[metin]}, no, referans:[dataURL]} (en çok 700 KB).
                    Prompt Worker'da kurulur (mantik.js resimIstegi; istemci serbest metin gönderemez). Önce kitabın karakter/üslup
-                   kartı (metin modeli, KV'de 2 gün), sonra resim modeli (RESIM_MODEL). Günlük sınır role göre (gulce 40, veli 12;
+                   kartı (metin modeli, KV'de 2 gün), sonra resim modeli (RESIM_MODEL). Günlük sınır yok, 500 emniyet (role göre ayrı sayaç;
                    KV resim:<rol>:<gün>). Yanıt {resim: dataURL, kalan, model}; sınır dolu 429 {hata:"resim-sinir"}; güvenlik
                    reddi 422 {hata:"engel"}. Resim saklanmaz.
      GET  /saglik
