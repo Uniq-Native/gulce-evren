@@ -146,6 +146,7 @@
   }
 
   /* ---------------- çalıştırma ve canlandırma ---------------- */
+  var BASA_DON_MS = 1600, basaDonSaat = 0;
   var calisiyor = false, saat = 0, deneme = 0, sonSonuc = "", basZaman = 0, novaKullandi = false;
   function hizMs() { return HIZ[data.hiz] ? HIZ[data.hiz].ms : 380; }
   function durdur() {
@@ -155,6 +156,7 @@
     if (ws) ws.highlightBlock(null);
   }
   function calistir() {
+    clearTimeout(basaDonSaat);
     if (calisiyor) { durdur(); return; }
     sifirla();
     var prog = RB.program(ws), blok = R.blokSayisi(prog), r = R.calistir(sev, prog);
@@ -212,6 +214,9 @@
     } else {
       deneme++;
       mesaj(R.ipucu(r.sonuc, sev, deneme), "hata");
+      /* kurucu isteği: başarısız denemede rover görüntüde başa döner (hata yeri kısa süre görünsün diye bekleyerek) */
+      clearTimeout(basaDonSaat);
+      basaDonSaat = setTimeout(function () { if (!calisiyor) sifirla(); }, BASA_DON_MS);
       if (novaAktif()) K.bilgi(T.roverSonucNotu(r.sonuc));
     }
   }
@@ -271,6 +276,13 @@
     RB.yukle(ws, data.taslak[sev.id] || null, sev.bloklar);
     ws.addChangeListener(Blockly.Events.disableOrphans);
     ws.addChangeListener(degisti);
+    /* kurucu isteği: çalışma alanındaki "Başla" bloğuna dokunmak Çalıştır düğmesi gibi (çalışırken dokunmak durdurur).
+       CLICK olayı sürüklemede gelmez; yalnız dokunma/tıklama. */
+    ws.addChangeListener(function (e) {
+      if (e.type !== Blockly.Events.CLICK || e.targetType !== "block" || !e.blockId) return;
+      var b = ws.getBlockById(e.blockId);
+      if (b && b.type === "rover_basla") calistir();
+    });
     sayacYaz();
   }
 

@@ -231,4 +231,13 @@ const app = readFileSync(join(root, "rover", "app.js"), "utf8");
 ok(/media:\s*"lib\/blockly\/media\/"/.test(app), "Blockly medyası yerelden");
 ok(!/localStorage\./.test(app), "app.js localStorage'a doğrudan yazmaz (Gulce.store)");
 
+// Kurucu istekleri (15 Ara): başarısızlıkta başa dönüş, Başla bloğuna dokununca çalıştır, "topla" adı
+ok(/basaDonSaat = setTimeout\(function \(\) \{ if \(!calisiyor\) sifirla\(\); \}, BASA_DON_MS\)/.test(app), "başarısız denemede rover başa döner");
+ok(/function calistir\(\) \{\s*clearTimeout\(basaDonSaat\);/.test(app), "yeni çalıştırma bekleyen başa dönüşü iptal eder");
+ok(/Blockly\.Events\.CLICK[\s\S]{0,200}rover_basla[\s\S]{0,40}calistir\(\)/.test(app), "Başla bloğuna dokunmak çalıştırır");
+{
+  const bl = readFileSync(join(root, "rover/bloklar.js"), "utf8"), sevMetin = readFileSync(join(root, "rover/content/seviyeler.json"), "utf8");
+  ok(/basit\("rover_al", "topla"/.test(bl), "al bloğunun adı: topla");
+  ok(!/numune al/i.test(bl + sevMetin + readFileSync(join(root, "rover/logic.js"), "utf8")), "'numune al' ifadesi kalmadı");
+}
 console.log("test-rover: " + n + " kontrol geçti (" + SEV.length + " seviye)");

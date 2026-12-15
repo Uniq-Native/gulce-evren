@@ -36,7 +36,7 @@
     basit("rover_ileri", "ileri git", "move forward", IKON.ileri, RENK.hareket),
     basit("rover_sol", "sola dön", "turn left", IKON.sol, RENK.hareket),
     basit("rover_sag", "sağa dön", "turn right", IKON.sag, RENK.hareket),
-    basit("rover_al", "numune al", "collect sample", IKON.al, RENK.al),
+    basit("rover_al", "topla", "collect", IKON.al, RENK.al),
     { type: "rover_tekrar", message0: "%1 tekrarla %2 kez %3", args0: [{ type: "field_image", src: IKON.tekrar, width: 22, height: 22, alt: "" },
         { type: "field_dropdown", name: "N", options: SAYILAR }, { type: "input_end_row" }],
       message1: "%1", args1: [en("repeat")], message2: "%1", args2: [{ type: "input_statement", name: "DO" }],
@@ -60,7 +60,7 @@
   var TIP = { ileri: ["rover_ileri"], sol: ["rover_sol"], sag: ["rover_sag"], al: ["rover_al"], tekrar: ["rover_tekrar"],
     kadar: ["rover_kadar"], eger: ["rover_eger"], egerd: ["rover_egerd"], fonk: ["rover_tanim", "rover_cagir"] };
   /* Nova'ya giden İngilizce blok adları */
-  var EN = { ileri: "move forward", sol: "turn left", sag: "turn right", al: "collect sample", tekrar: "repeat (2-10 times)",
+  var EN = { ileri: "move forward", sol: "turn left", sag: "turn right", al: "collect", tekrar: "repeat (2-10 times)",
     kadar: "repeat until base", eger: "if", egerd: "if / else", fonk: "function A (define once, call it many times)" };
   var KOSUL_EN = "conditions: path ahead, path to the left, path to the right, rock ahead, sample here";
 
