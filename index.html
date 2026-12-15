@@ -25,9 +25,11 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--ink); }
+/* Sayfa pencere yüksekliğinde, kendisi kaymaz (kurucu: "her ekranda bir bakışta bütün butonlar gözükmeli"):
+   üst şerit sabit, kart ızgarası kalan alanı alır; sığmazsa (telefon) yalnız ızgara kendi kutusunda kayar. */
 body {
-  min-height: 100vh; min-height: 100dvh; color: var(--text); font-family: var(--ui);
-  display: flex; flex-direction: column; gap: clamp(14px, 2.6vh, 26px);
+  height: 100vh; height: 100dvh; overflow: hidden; color: var(--text); font-family: var(--ui);
+  display: flex; flex-direction: column; gap: clamp(8px, 2vh, 22px);
   background:
     radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent 51%),
     radial-gradient(1px 1px at 28% 72%, #fff 50%, transparent 51%),
@@ -46,8 +48,13 @@ body {
     linear-gradient(180deg, #0E1433 0%, var(--ink) 70%);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
-  padding: calc(env(safe-area-inset-top) + clamp(14px, 2.6vh, 30px)) calc(env(safe-area-inset-right) + var(--pad))
-           calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + var(--pad));
+  padding: calc(env(safe-area-inset-top) + clamp(10px, 2.2vh, 30px)) calc(env(safe-area-inset-right) + var(--pad))
+           calc(env(safe-area-inset-bottom) + clamp(8px, 1.6vh, 16px)) calc(env(safe-area-inset-left) + var(--pad));
+}
+body > * { flex: none; }
+/* Yüklü uygulama (Android, kenardan kenara): gezinme düğmeleri sayfanın üstüne biner, alt dolgu en az 48px (shared/ui.css ile aynı) */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  body { padding-bottom: calc(max(env(safe-area-inset-bottom), 48px) + 6px); }
 }
 
 /* Üst şerit: marka + selam solda, günün bilgisi sağda (dar ekranda altta) */
@@ -94,11 +101,29 @@ h1 { margin: 2px 0 0; font-size: clamp(26px, 4vw, 42px); letter-spacing: -.02em;
 }
 .section { font-size: 13px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: -4px; }
 
-/* Uygulama kutucukları: sayfanın ana öğesi; tablette ilk bakışta hepsi görünür */
-.tiles { display: grid; gap: clamp(12px, 2vw, 22px); align-content: start;
+/* Uygulama kutucukları: sayfanın ana öğesi; tablette ilk bakışta hepsi görünür. Izgara kalan yüksekliği alır,
+   sığmazsa kendi kutusunda kayar (başlık yerinde kalır). Kenar dolgusu kart gölgelerine yer bırakır. */
+.tiles { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  display: grid; gap: clamp(10px, 1.6vh, 20px) clamp(10px, 1.6vw, 20px); align-content: start;
+  margin: -4px -6px 0; padding: 4px 6px 12px;
   grid-template-columns: repeat(auto-fill, minmax(clamp(132px, 19vw, 240px), 1fr)); }
-/* Yatay tablet: 5 sütun, bütün kartlar iki sırada ilk bakışta görünür */
-@media (orientation: landscape) and (min-width: 1000px) { .tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* Tablet: bütün kartlar tek bakışta. Sıralar kalan yüksekliği eşit böler, kartın içi kendi boyuna göre küçülür
+   (container query). Yatayda iki sıra (sütun = kart sayısının yarısı), dikte dört sütun. Sayılar app'ten gelir:
+   --sutunY/--satirY yatay, --satirD dik. */
+@media (orientation: landscape) and (min-width: 1000px) {
+  .tiles { grid-template-columns: repeat(var(--sutunY, 8), minmax(0, 1fr)); grid-template-rows: repeat(var(--satirY, 2), minmax(0, 1fr)); align-content: stretch; }
+}
+@media (orientation: portrait) and (min-width: 700px) {
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(var(--satirD, 4), minmax(0, 1fr)); align-content: stretch; }
+}
+@media (orientation: landscape) and (min-width: 1000px), (orientation: portrait) and (min-width: 700px) {
+  .tile { container-type: size; min-height: 0; padding: clamp(8px, 1.6vh, 18px) 8px clamp(8px, 1.4vh, 14px); }
+  .tile > * { flex: none; }
+  /* Resim kalan yere göre küçülür (uzun adlı kartta da durum düğmesi kartın içinde kalır) */
+  .tile .art { width: auto; height: clamp(44px, min(40cqh, 62cqw), 120px); min-height: 34px; flex: 0 1 auto; font-size: clamp(26px, 20cqh, 54px); }
+  .tile .name { font-size: clamp(15px, min(11cqw, 9cqh), 20px); line-height: 1.12; }
+  @container (max-height: 200px) { .tile .subj { display: none; } }
+}
 /* Alçak yatay ekran (telefon yatay): kartlar küçülür, ilk sıra hemen görünür */
 @media (orientation: landscape) and (max-height: 500px) {
   body { gap: 8px; padding-top: calc(env(safe-area-inset-top) + 10px); }
@@ -123,7 +148,7 @@ h1 { margin: 2px 0 0; font-size: clamp(26px, 4vw, 42px); letter-spacing: -.02em;
 }
 .tile:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--key-deep), 0 6px 14px rgba(0,0,0,.32); }
 .tile.next { border-color: var(--c); box-shadow: 0 6px 0 var(--key-deep), 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent), 0 14px 28px rgba(0,0,0,.32); }
-.art { width: clamp(64px, min(11vw, 11.5vh), 128px); aspect-ratio: 1; border-radius: 28%; display: grid; place-items: center; overflow: hidden;
+.art { width: clamp(52px, min(11vw, 9.5vh), 128px); aspect-ratio: 1; border-radius: 28%; display: grid; place-items: center; overflow: hidden;
   background: var(--c); color: var(--ink); font-family: var(--num); font-weight: 800; font-size: clamp(36px, 5vw, 54px);
   box-shadow: inset 0 -6px 0 rgba(0,0,0,.16); }
 .art img { width: 100%; height: 100%; object-fit: cover; }
@@ -226,6 +251,10 @@ footer { margin-top: auto; color: var(--faint); font-size: 12px; text-align: cen
       }
     });
     if (firstTodo) firstTodo.classList.add("next");
+    var n = tiles.children.length, sutunY = Math.max(5, Math.ceil(n / 2));
+    tiles.style.setProperty("--sutunY", String(sutunY));
+    tiles.style.setProperty("--satirY", String(Math.max(1, Math.ceil(n / sutunY))));
+    tiles.style.setProperty("--satirD", String(Math.max(1, Math.ceil(n / 4))));
     yolculuk(reg);
   }
 

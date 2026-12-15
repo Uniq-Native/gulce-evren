@@ -156,7 +156,8 @@ ok(/Nova geliyor/.test(app) && /novaEngeli/.test(app), "Nova geliyor… ve gelem
 const sir = ["bulut-ayar.js", "shared/bulut.js", "shared/gulce.js", "shared/nova.js", "konusma/canli.js", "konusma/talimat.js", "konusma/oturum.js", 'src="logic.js"', 'src="app.js"'].map((x) => html.indexOf(x));
 ok(sir.every((x, i) => x > 0 && (i === 0 || x > sir[i - 1])), "betik sırası");
 for (const id of ["secim", "ders", "siradaki", "sekmeMath", "sekmeScience", "kartlar", "terimler", "hedefler", "soz", "novaBar", "bitirBtn", "party", "homeLink"]) ok(html.includes('id="' + id + '"'), "sayfada #" + id);
-ok(/id="ders" class="screen fit"/.test(html) && !/id="secim" class="screen fit/.test(html), "ders ekranı sığar (fit), liste kayar");
+ok(/id="ders" class="screen fit"/.test(html), "ders ekranı sığar (fit)");
+ok(/id="secim" class="screen fit on"/.test(html) && /class="kartlar kay"/.test(html), "ders seçimi sığar (fit), yalnız kartlar kendi kutusunda kayar (sayfa kaymaz)");
 ok(/worklet: "\.\.\/konusma\/ses-worklet\.js"/.test(app), "ses işçisi konusma/'dan");
 ok(/min-aspect-ratio: 1\/1/.test(css) && /max-aspect-ratio: 1\/1/.test(css), "yatay ve dikey düzen");
 const reg = JSON.parse(read("modules.json"));

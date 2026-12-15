@@ -705,7 +705,7 @@ ok(/G\.store\.set\(L\.ANAHTAR/.test(app), "kayıt Gulce.store ile");
 ok(!/gstatic|firebasejs|from ["']firebase/i.test(app + kanalJs + html), "Firebase SDK yüklenmez (REST)");
 const veliHtml = read("veli/index.html"), veliApp = read("veli/app.js");
 ok(veliHtml.includes('"../yarisma/logic.js"') && veliHtml.includes('id="yarismaKatil"') && veliHtml.includes('href="../yarisma/?katil=1"'), "veli ekranı: kart ve katıl düğmesi");
-ok(veliHtml.indexOf('id="yarismaKatil"') > veliHtml.indexOf("</header>") && veliHtml.indexOf('id="yarismaKatil"') < veliHtml.indexOf("<main>"), "veli ekranı: katıl düğmesi başlığın hemen altında, en üstte");
+ok(veliHtml.indexOf('id="yarismaKatil"') > veliHtml.indexOf("</header>") && veliHtml.indexOf('id="yarismaKatil"') < veliHtml.indexOf("<main"), "veli ekranı: katıl düğmesi başlığın hemen altında, en üstte");
 ok(/renderYarisma\(data\["gulce\.yarisma"\]\)/.test(veliApp) && veliApp.includes('"gulce.yarisma"]'), "veli ekranı: gulce.yarisma okunur");
 ok(/o\.tek\.son/.test(veliApp) && veliApp.includes("Tek başına"), "veli ekranı: tek kişilik oyunlar ayrı");
 const kontrol = read(".github/workflows/kontrol.yml");

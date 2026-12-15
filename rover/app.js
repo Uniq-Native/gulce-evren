@@ -69,6 +69,10 @@
   function show(id) {
     ["liste", "oyun"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
     window.scrollTo(0, 0);
+    /* Liste kendi kutusunda kayar: sıradaki seviye kutunun içinde görünsün (sayfa kaymaz) */
+    if (id === "liste") { var sira = document.querySelector("#kademeler .sv.sira"), kutu = $("kademeler");
+      if (sira && kutu) { var a = sira.getBoundingClientRect(), k = kutu.getBoundingClientRect();
+        if (a.bottom > k.bottom || a.top < k.top) kutu.scrollTop += a.top - k.top - 40; } }
     Geri.ayarla(id === "liste" ? null : "Seviyeler", listeyeDon, 1);
   }
   /* Üst geri düğmesi (shared/geri.js): görevden seviye listesine; Android geri tuşu da aynı. listeyeDon Nova'yı kapatır. */

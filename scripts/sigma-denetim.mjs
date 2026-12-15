@@ -7,8 +7,11 @@
 //
 // --bolum yoksa modules.json'daki bütün bölümler (yol da verilebilir: "veli/?sahte=1"); --boyut yoksa 1280x650 ve 800x1180.
 // "hikaye-duzelt": Hikâye atölyesi "Resmi değiştir" paneli (sahte giriş ve sahte Worker yanıtıyla).
-// Yarışma için ekran ekran senaryo var (giriş, kurulum, sıra, soru, tur sonu, sonuç, tek kişilik son, davet, veli
-// katılma/bekleme/soru); öteki bölümlerde yalnız açılış ekranı denetlenir.
+// "ana" ana sayfadır. Ekran ekran senaryo: yarışma (giriş, kurulum, sıra, soru, tur sonu, sonuç, tek kişilik son, davet,
+// veli katılma/bekleme/soru), çarpım (çalışma, oyun kurulumu, soru, geri bildirim, bitiş), bölme/bilsem/ingilizce/ses/
+// kelime (açılış, her soru türünün ilk sorusu, geri bildirim, bitiş), rover (liste, görev), dersler (liste, Science,
+// ders); öteki bölümlerde yalnız açılış ekranı (--yalniz-acilis: senaryolar da yalnız açılış).
+// Kendi kutusunda kayan listedeki (overflow-y: auto) düğme hata sayılmaz, "kutuda kayar" diye sayılır.
 // Sayfalar depodan kendi küçük sunucumuzla verilir: shared/bulut-ayar.js yerine "null" (bulut ve şifre ekranı kapalı),
 // sw.js verilmez (önbellek karışmasın). Depodaki dosyalara dokunulmaz. Node 22+ (yerleşik WebSocket) gerekir.
 import { createServer } from "node:http";
@@ -24,9 +27,12 @@ const CHROME = arg("chrome");
 if (!CHROME || !existsSync(CHROME)) { console.error("--chrome <Chrome yolu> gerekli"); process.exit(2); }
 const PORT = Number(arg("port", 8930));
 const PNG = arg("png", null), ONEK = arg("onek", "");
-// --standalone: yüklü uygulama gibi ölç (display-mode: standalone). Android tablette gezinme düğmeleri sayfanın üstüne
-// biner; shared/ui.css bu kipte body'ye en az 48px alt dolgu verir. Hedef yükseklikler bu dolguyla birlikte denetlenir.
+// --standalone: yüklü uygulama gibi ölç (display-mode: standalone). Başsız Chrome bu kipi öykünmüyor: sunucu CSS ve
+// HTML'deki "(display-mode: standalone)" koşulunu her zaman doğru yapar, sayfaların kendi alt dolguları (shared/ui.css,
+// ana sayfa, çarpım: en az 48px) devreye girer. Android tablette gezinme düğmeleri sayfanın alt 48px'inin üstüne
+// biner: bu şeride giren düğme "gezinme çubuğu altında" sayılır.
 const STANDALONE = process.argv.includes("--standalone");
+const GEZINME = STANDALONE ? 48 : 0;
 const BOYUTLAR = arg("boyut", "1280x650,800x1180").split(",").map((b) => { const [w, h] = b.split("x").map(Number); return { w, h }; });
 const reg = JSON.parse(readFileSync(join(root, "modules.json"), "utf8"));
 const TUM = reg.subjects.flatMap((s) => s.modules).map((m) => m.id);
@@ -45,6 +51,7 @@ const sunucu = createServer((req, res) => {
   const dosya = normalize(join(root, yol));
   if (!dosya.startsWith(root) || !existsSync(dosya) || !statSync(dosya).isFile()) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { "content-type": TUR[extname(dosya)] || "application/octet-stream", "cache-control": "no-store" });
+  if (STANDALONE && /^\.(css|html|js)$/.test(extname(dosya))) return res.end(readFileSync(dosya, "utf8").replace(/\(display-mode:\s*standalone\)/g, "(min-width: 0px)"));
   res.end(readFileSync(dosya));
 });
 await new Promise((r) => sunucu.listen(PORT, "127.0.0.1", r));
@@ -71,9 +78,6 @@ const { targetId } = await cdp("Target.createTarget", { url: "about:blank" });
 const { sessionId: S } = await cdp("Target.attachToTarget", { targetId, flatten: true });
 const P = (m, p) => cdp(m, p, S);
 await P("Page.enable"); await P("Runtime.enable");
-// Başsız Chrome display-mode öykünmesi yapmıyor: yüklü uygulamanın alt dolgusu (ui.css: 48px + 6px) sayfaya enjekte edilir
-if (STANDALONE) await P("Page.addScriptToEvaluateOnNewDocument", { source: `document.addEventListener("DOMContentLoaded", () => {
-  const st = document.createElement("style"); st.textContent = "body, body:has(.screen.fit.on) { padding-bottom: 54px !important; }"; document.head.appendChild(st); });` });
 const uyu = (ms) => new Promise((r) => setTimeout(r, ms));
 async function git(url) {
   const yuklendi = new Promise((r) => { const f = (m) => { if (m.method === "Page.loadEventFired" && m.sessionId === S) { olayDinle.splice(olayDinle.indexOf(f), 1); r(); } }; olayDinle.push(f); });
@@ -89,23 +93,35 @@ async function js(ifade) {
 
 // Sayfa içinde ölçüm: kayma, düğmeler (görünür alan + kırpan atalar + üstünde başka öğe yok)
 const OLC = `
-  const se = document.scrollingElement, iw = innerWidth, ih = innerHeight, tasan = [];
+  const se = document.scrollingElement, iw = innerWidth, ih = innerHeight, tasan = [], kutuda = [];
   const gorunur = (e) => { const st = getComputedStyle(e); return e.getClientRects().length && st.visibility !== "hidden" && st.display !== "none" && Number(st.opacity) > 0.05; };
   /* açık bir pencere (aria-modal) varsa yalnız onun düğmeleri ölçülür: arkada kalanlar zaten dokunulamaz */
   const pencere = [...document.querySelectorAll("[aria-modal=true]")].find((e) => gorunur(e) && !e.closest("[hidden]"));
-  for (const b of document.querySelectorAll("button, a.home, .key, [role=button]")) {
+  for (const b of document.querySelectorAll("button, a[href], .key, [role=button], summary")) {
     if (!gorunur(b) || b.closest("[hidden]") || (pencere && !pencere.contains(b))) continue;
+    if (b instanceof SVGElement) continue;   // Blockly'nin kendi SVG denetimleri (çöp kutusu, yakınlaştırma) çalışma alanının parçası
+    const kapali = b.closest("details:not([open])"); if (kapali && !b.closest("summary")) continue;   // kapalı açılır kutunun içi görünmez
     const r = b.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
     const ad = (b.textContent || b.getAttribute("aria-label") || b.id || b.className).trim().replace(/\\s+/g, " ").slice(0, 28);
-    let neden = null;
-    if (r.top < -0.5 || r.left < -0.5 || r.bottom > ih + 0.5 || r.right > iw + 0.5) neden = "görünür alan dışında";
+    let neden = null, kutu = null;
     for (let a = b.parentElement; !neden && a && a !== document.body; a = a.parentElement) {
       const st = getComputedStyle(a);
       if (/(auto|scroll|hidden|clip)/.test(st.overflowX + st.overflowY)) {
         const ar = a.getBoundingClientRect();
-        if (r.top < ar.top - 0.5 || r.bottom > ar.bottom + 0.5 || r.left < ar.left - 0.5 || r.right > ar.right + 0.5) neden = "kırpılmış (" + (a.id || a.className) + ")";
+        const disari = r.top < ar.top - 0.5 || r.bottom > ar.bottom + 0.5 || r.left < ar.left - 0.5 || r.right > ar.right + 0.5;
+        // Dikey kayan kutu (liste kendi kutusunda kayar): kutunun kendisi görünürse düğme kaydırınca görünür, hata sayılmaz
+        const kayanKutu = /(auto|scroll)/.test(st.overflowY) && a.scrollHeight > a.clientHeight + 1 && r.left >= ar.left - 0.5 && r.right <= ar.right + 0.5;
+        if (disari && kayanKutu && !kutu) kutu = a;
+        else if (disari) neden = "kırpılmış (" + (a.id || a.className) + ")";
       }
     }
+    if (!neden && kutu) {
+      const kr = kutu.getBoundingClientRect();
+      if (kr.top < -0.5 || kr.bottom > ih - ${GEZINME} + 0.5) neden = "kayan kutu (" + (kutu.id || kutu.className) + ") görünür alanı aşıyor";
+      else { kutuda.push(ad + " (" + (kutu.id || kutu.className) + ")"); continue; }
+    }
+    if (!neden && (r.top < -0.5 || r.left < -0.5 || r.bottom > ih + 0.5 || r.right > iw + 0.5)) neden = "görünür alan dışında";
+    else if (!neden && r.bottom > ih - ${GEZINME} + 0.5) neden = "gezinme çubuğu altında";
     if (!neden) {
       const x = Math.min(iw - 1, Math.max(0, r.left + r.width / 2)), y = Math.min(ih - 1, Math.max(0, r.top + r.height / 2));
       const ust = document.elementFromPoint(x, y);
@@ -113,7 +129,7 @@ const OLC = `
     }
     if (neden) tasan.push(ad + ": " + neden);
   }
-  return { sh: se.scrollHeight, sw: se.scrollWidth, iw, ih, tasan };
+  return { sh: se.scrollHeight, sw: se.scrollWidth, iw, ih, tasan, kutuda };
 `;
 
 const sonuclar = [];
@@ -122,12 +138,13 @@ async function olc(bolum, ekran, boyut) {
   const o = await js(OLC);
   const kayar = o.sh > o.ih + 0.5 || o.sw > o.iw + 0.5;
   const tamam = !kayar && !o.tasan.length;
-  sonuclar.push({ bolum, ekran, boyut: boyut.w + "x" + boyut.h, tamam, kayar, sh: o.sh, tasan: o.tasan });
+  sonuclar.push({ bolum, ekran, boyut: boyut.w + "x" + boyut.h, tamam, kayar, sh: o.sh, tasan: o.tasan, kutuda: o.kutuda.length });
   if (PNG) {
     const { data } = await P("Page.captureScreenshot", { format: "png" });
     writeFileSync(join(PNG, ONEK + bolum + "-" + ekran + "-" + boyut.w + "x" + boyut.h + ".png"), Buffer.from(data, "base64"));
   }
-  console.log((tamam ? "  tamam " : "  TAŞIYOR ") + bolum + " / " + ekran + " / " + boyut.w + "x" + boyut.h + (kayar ? " (sayfa " + o.sh + " > " + o.ih + ")" : "") + (o.tasan.length ? " " + o.tasan.join("; ") : ""));
+  console.log((tamam ? "  tamam " : "  TAŞIYOR ") + bolum + " / " + ekran + " / " + boyut.w + "x" + boyut.h + (kayar ? " (sayfa " + o.sh + " > " + o.ih + ")" : "") + (o.tasan.length ? " " + o.tasan.join("; ") : "") +
+    (o.kutuda.length ? " [kutuda kayar: " + o.kutuda.length + " düğme, " + [...new Set(o.kutuda.map((k) => k.replace(/^.*\(/, "(")))].join(" ") + "]" : ""));
 }
 
 // ---------- yarışma senaryosu ----------
@@ -145,7 +162,7 @@ async function yarisma(boyut) {
   await js(tikla("#aileSec")); await olc(B, "kurulum-aile4", boyut);
   // 3 konu seçili + 4. konuya dokunma uyarısı
   await js(konuSec(["fen", "hayat", "matematik"]) + `document.querySelector('[data-konu="uzay"]').click();`); await olc(B, "kurulum-3konu-uyari", boyut);
-  await js(tikla("#modDegis") + tikla("#tekSec")); await olc(B, "kurulum-tek", boyut);
+  await js(tikla("#ustGeri")); await uyu(200); await js(tikla("#tekSec")); await olc(B, "kurulum-tek", boyut);
   // tek kişilik: resimli şıklar (dünya), çizim (şekil), metin (fen)
   for (const [kat, ad] of [["dunya", "soru-resim"], ["sekil", "soru-cizim"], ["hayat", "soru-metin"]]) {
     await js(konuSec([kat]) + `Date.now = (() => { let t = 4242; return () => t++; })();` + tikla("#basla")); await js(soruBekle);
@@ -230,17 +247,126 @@ async function hikaye(boyut) {
   await js(`localStorage.clear(); indexedDB.deleteDatabase("gulce-hikaye");`);
 }
 
+// ---------- soru-cevap bölümleri (bolme, bilsem, ingilizce, ses, kelime): ortak sürücü ----------
+// Açılış, "Başla", her soru türünün ilk sorusu, ilk geri bildirim ve bitiş ekranı ölçülür. Cevap olarak soru kartındaki
+// ilk uygun düğmeye basılır (rakam tuşu varsa bir rakam + Tamam); takılırsa (sürükle-bırak gibi) "Boş bırak" ya da çıkış.
+const SORU_DURUM = `
+  const gor = (e) => e && !e.closest("[hidden]") && e.getClientRects().length;
+  if (gor(document.querySelector("#done.on"))) return { ekran: "bitis" };
+  const fb = document.querySelector("#feedback");
+  if (fb && !fb.hidden && gor(fb)) return { ekran: "geri-bildirim" };
+  if (!gor(document.querySelector("#quiz.on"))) return { ekran: "baska" };
+  const kart = document.querySelector("#qCard");
+  const tur = (document.querySelector("#qTopic") || {}).textContent || "";
+  const sinif = kart ? [...kart.querySelectorAll(".opts, .picopts, .pad, .board, .match, .bank, .letters, .speakbox, .selfrate, .stem")].map((e) => e.className.split(" ")[0]).join("+") : "";
+  const sayac = (document.querySelector("#qCount") || {}).textContent || "";
+  return { ekran: "soru", tur: ((kart && kart.classList.contains("parca") ? "parca+" : "") + sinif || tur.trim() || "soru"), imza: sayac + "|" + (kart ? kart.innerHTML.length + kart.textContent.slice(0, 60) : "") };
+`;
+const SORU_CEVAP = `
+  const fb = document.querySelector("#feedback");
+  if (fb && !fb.hidden && fb.getClientRects().length) { document.querySelector("#nextBtn").click(); return "devam"; }
+  const kart = document.querySelector("#qCard"); if (!kart) return "yok";
+  // bölme "Eşit paylaştır": en az dolu tabağa ver, birer tane daha yetmiyorsa kalanlara
+  const tabak = [...kart.querySelectorAll(".plate")];
+  if (tabak.length && kart.querySelector(".basket .fruit")) {
+    const say = (t) => t.querySelectorAll(".fruit").length, en = Math.min(...tabak.map(say)), sepet = kart.querySelectorAll(".basket .fruit").length;
+    if (tabak.every((t) => say(t) === en) && sepet < tabak.length) kart.querySelector(".rest").click(); else tabak.find((t) => say(t) === en).click();
+    return "tabak";
+  }
+  const bs = [...kart.querySelectorAll("button:not(:disabled)")].filter((b) => b.getClientRects().length && !b.closest("[hidden]") &&
+    getComputedStyle(b).visibility !== "hidden" && !b.matches(".mic, .say, .sel, .used, .ok, .left") && !/⌫|Sil|🔊|Dinle|listen|Yavaş/i.test(b.textContent + b.className + (b.getAttribute("aria-label") || "")));
+  const tamam = bs.find((b) => /^(Tamam|Kontrol et|Kontrol)$/.test(b.textContent.trim()));
+  if (tamam && !kart.querySelector(".display.empty")) { tamam.click(); return "tamam"; }
+  const rakam = bs.find((b) => /^[0-9]$/.test(b.textContent.trim()));
+  if (rakam) { rakam.click(); return "rakam"; }
+  const sec = bs.find((b) => b.matches(".opt, .picopt, .letter, .word, .tile, .skipflash, [data-i]")) || bs.find((b) => !/Boş bırak/.test(b.textContent));
+  if (sec) { sec.click(); return "sec"; }
+  const bos = document.querySelector("#skipBtn"); if (bos && bos.getClientRects().length) { bos.click(); return "bos"; }
+  const gec = [...kart.querySelectorAll("button")].find((b) => b.textContent.trim() === "Geç");   // mikrofon sorusu (başsızda ses yok)
+  if (gec) { gec.hidden = false; gec.click(); return "gec"; }
+  return "takildi";
+`;
+async function soruSenaryo(bolum, boyut, basla) {
+  const mod = reg.subjects.flatMap((s) => s.modules).find((m) => m.id === bolum);
+  await git(KOK + mod.href); await js(`localStorage.clear();`); await git(KOK + mod.href);
+  await olc(bolum, "acilis", boyut);
+  await js(tikla(basla)); await uyu(500);
+  const gorulen = new Set(); let takili = 0, onceki = "";
+  for (let i = 0; i < 90; i++) {
+    const d = await js(SORU_DURUM);
+    if (d.ekran === "bitis") { await olc(bolum, "bitis", boyut); break; }
+    if (d.ekran === "baska") { if (process.env.SIGMA_IZ) console.log("    başka ekran"); break; }
+    const ad = d.ekran === "soru" ? "soru-" + d.tur.toLocaleLowerCase("tr").replace(/[^a-z0-9çğıöşü]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) : d.ekran;
+    if (!gorulen.has(ad)) { gorulen.add(ad); await olc(bolum, ad, boyut); }
+    const r = await js(SORU_CEVAP); await uyu(r === "rakam" ? 60 : r === "bos" ? 1200 : 350);
+    if (process.env.SIGMA_IZ) console.log("    " + i + " " + JSON.stringify(d) + " -> " + r);
+    const imza = r + JSON.stringify(d) + (await js(`const b = document.querySelector("#progBar"); return b ? b.style.width : "";`));
+    takili = imza === onceki && r !== "rakam" ? takili + 1 : 0; onceki = imza;
+    if (r === "takildi" || takili > 6) { await js(`const b = document.querySelector("#skipBtn"); if (b) b.click();`); if (takili > 10) break; }
+  }
+  // Bitişe ulaşılamadıysa (sürükle-bırak, mikrofon) bitiş ekranı elle açılır, listesi 12 satırla doldurulur: düzen denetlenir
+  if (!gorulen.has("bitis") && !sonuclar.some((x) => x.bolum === bolum && x.ekran === "bitis" && x.boyut === boyut.w + "x" + boyut.h)) {
+    await js(`document.querySelectorAll(".screen").forEach((e) => e.classList.toggle("on", e.id === "done"));
+      const l = document.querySelector("#done .kay"); if (l) { l.innerHTML = "";
+        for (let k = 0; k < 12; k++) { const r = document.createElement("div"); r.className = "row panel wtile"; r.innerHTML = "<div class=grow><div>Örnek satır " + (k + 1) + "</div><small>tekrar</small></div><button class=say aria-label=Dinle>🔊</button>"; l.appendChild(r); } }`);
+    await olc(bolum, "bitis-elle", boyut);
+  }
+  await js(`localStorage.clear();`);
+}
+
+// ---------- çarpım: çalışma (tüm tablo, tek sayı), oyun kurulumu, soru, geri bildirim, bitiş ----------
+async function carpim(boyut) {
+  const B = "carpim";
+  await git(KOK + "carpim/"); await js(`localStorage.clear();`); await git(KOK + "carpim/");
+  await olc(B, "acilis", boyut);
+  await js(tikla('.chip[data-v="7"]')); await olc(B, "calisma-7", boyut);
+  await js(tikla('.chip[data-v="all"]') + tikla('.sw[data-tab="game"]')); await olc(B, "oyun-kurulum", boyut);
+  await js(tikla("#startBtn")); await uyu(400); await olc(B, "oyun-soru", boyut);
+  let cevap = false;
+  for (let i = 0; i < 120; i++) {
+    const r = await js(`const g = (s) => { const e = document.querySelector(s); return e && !e.closest("[hidden]") && e.getClientRects().length ? e : null; };
+      if (g("#gameDone")) return "bitti";
+      const c = g("#contBtn"); if (c) { c.click(); return "devam"; }
+      // ilk soru bilerek yanlış (geri bildirim ekranı ölçülsün), sonrakiler doğru (20 doğruda oyun biter)
+      const n = (document.querySelector("#question").textContent.match(/\\d+/g) || []).map(Number);
+      if (n.length < 2) return "bekle";
+      for (const ch of String(n[0] * n[1] + (${cevap} ? 0 : 1))) { const k = [...document.querySelectorAll("#pad .k")].find((b) => b.textContent.trim() === ch); if (k) k.click(); }
+      const go = document.querySelector("#pad .k.go"); if (go) go.click(); return "cevap";`);
+    if (r === "bitti") { await olc(B, "oyun-bitis", boyut); break; }
+    await uyu(r === "bekle" ? 300 : 750);
+    if (r === "cevap" && !cevap && await js(`const c = document.querySelector("#contBtn"); return !!(c && !c.closest("[hidden]") && c.getClientRects().length);`)) { cevap = true; await olc(B, "oyun-geri-bildirim", boyut); }
+  }
+  await js(`localStorage.clear();`);
+}
+
+// ---------- rover: seviye listesi, görev ekranı; dersler: ders listesi, Science sekmesi, ders ekranı ----------
+async function rover(boyut) {
+  await git(KOK + "rover/"); await olc("rover", "acilis", boyut);
+  await js(tikla("#devamBtn")); await uyu(900); await olc("rover", "gorev", boyut);
+}
+async function dersler(boyut) {
+  await git(KOK + "dersler/"); await olc("dersler", "acilis", boyut);
+  await js(tikla("#sekmeScience")); await uyu(200); await olc("dersler", "science", boyut);
+  await js(tikla("#sekmeMath") + `document.querySelector("#kartlar .kart").click();`); await uyu(1200); await olc("dersler", "ders", boyut);
+}
+const SENARYO = {
+  yarisma, carpim, rover, dersler,
+  bolme: (b) => soruSenaryo("bolme", b, "#startBtn"), ingilizce: (b) => soruSenaryo("ingilizce", b, "#startBtn"),
+  ses: (b) => soruSenaryo("ses", b, "#startBtn"), kelime: (b) => soruSenaryo("kelime", b, "#startBtn"),
+  bilsem: (b) => soruSenaryo("bilsem", b, "#shortBtn")
+};
+
 // ---------- çalıştır ----------
 for (const bolum of BOLUMLER) {
   for (const boyut of BOYUTLAR) {
     await P("Emulation.setDeviceMetricsOverride", { width: boyut.w, height: boyut.h, deviceScaleFactor: 1, mobile: boyut.w < 600 });
     try {
-      if (bolum === "yarisma") await yarisma(boyut);
+      if (SENARYO[bolum] && !process.argv.includes("--yalniz-acilis")) await SENARYO[bolum](boyut);
       else if (bolum === "hikaye-duzelt") await hikaye(boyut);
       else {
         // bölüm adı modül kimliği ya da yol olabilir (ör. "veli/?sahte=1")
         const mod = reg.subjects.flatMap((s) => s.modules).find((m) => m.id === bolum);
-        await git(KOK + (mod ? mod.href : bolum.includes("/") ? bolum : bolum + "/"));
+        await git(KOK + (bolum === "ana" ? "" : mod ? mod.href : bolum.includes("/") ? bolum : bolum + "/"));
         await olc(bolum.replace(/[^a-z0-9]+/gi, "-").replace(/-+$/, ""), "acilis", boyut);
       }
     } catch (e) {
@@ -256,7 +382,7 @@ const satirlar = new Map();
 for (const s of sonuclar) {
   const k = s.bolum + " | " + s.ekran;
   if (!satirlar.has(k)) satirlar.set(k, {});
-  satirlar.get(k)[s.boyut] = s.tamam ? "sığıyor" : s.kayar ? "kayıyor" : "düğme dışarıda";
+  satirlar.get(k)[s.boyut] = s.tamam ? (s.kutuda ? "sığıyor (kutuda " + s.kutuda + ")" : "sığıyor") : s.kayar ? "kayıyor" : "düğme dışarıda";
 }
 for (const [k, v] of satirlar) console.log("| " + k + " | " + BOYUTLAR.map((b) => v[b.w + "x" + b.h] || "-").join(" | ") + " |");
 const kotu = sonuclar.filter((s) => !s.tamam);

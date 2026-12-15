@@ -55,7 +55,7 @@ const KALKAN = {
   bilsem: ["quitBtn", "backBtn"], bolme: ["quitBtn", "backBtn"], ingilizce: ["backBtn"], kelime: ["pauseBtn", "backBtn"], ses: ["pauseBtn", "backBtn"],
   dersler: ["geriBtn", "deneyGeri", "listeBtn"], dunya: ["araBtn", "donBtn", "pasGeri"], duygu: ["etkinlikGeri", "nefesGeri", "kelimeGeri", "bitisMenu"],
   hikaye: ["rafaBtn", "okuRafBtn", "partyRaf"], okuma: ["backBtn", "shelfBtn"], piyano: ["geriBtn"], rover: ["geriBtn"],
-  sekil: ["listeGeri", "oyunGeri", "partyListe"], carpim: ["quitBtn"], veli: ["okurKapat"]
+  sekil: ["listeGeri", "oyunGeri", "partyListe"], carpim: ["quitBtn"], veli: ["okurKapat"], yarisma: ["modDegis"]
 };
 for (const [m, ids] of Object.entries(KALKAN)) {
   const html = oku(m + "/index.html"), js = KAYNAK[m] ? oku(KAYNAK[m]) : oku(m + "/app.js");

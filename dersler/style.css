@@ -129,3 +129,21 @@ html, body { overflow-x: hidden; }
 .deney-kunye { margin: 0; padding: 4px 12px 6px; font-size: 11px; line-height: 1.35; color: var(--faint); }
 /* Kutlama ve deney açıkken üst şerit (geri ve Ana sayfa) üstte ve dokunulabilir kalır */
 body > .bar { position: relative; z-index: 35; }
+
+/* Ders seçimi kaydırmasız (kurucu: "her ekranda bir bakışta bütün butonlar gözükmeli"): sıradaki ders ve sekmeler
+   sabit, kartlar yatay tablette dört sütunda tek bakışta; sığmazsa yalnız kart ızgarası kendi kutusunda kayar */
+#secim.screen.fit.on .siradaki { padding: clamp(6px, 1.2vh, 16px) 20px; margin-bottom: clamp(8px, 1.4vh, 18px); }
+#secim.screen.fit.on .s-yazi { gap: 0; }
+#secim.screen.fit.on .s-yazi b { font-size: clamp(18px, 3.4vh, 26px); }
+#secim.screen.fit.on .s-emo { width: clamp(44px, 7vh, 60px); height: clamp(44px, 7vh, 60px); font-size: clamp(26px, 4.4vh, 34px); }
+#secim.screen.fit.on .sekmeler { margin-bottom: clamp(8px, 1.6vh, 14px); }
+#secim.screen.fit.on .sekmeler button { padding: clamp(8px, 1.4vh, 12px) 16px; min-height: 44px; }
+#secim.screen.fit.on .kartlar { align-content: start; gap: clamp(8px, 1.4vh, 12px); padding: 2px 2px 6px; margin: -2px; }
+#secim.screen.fit.on .kart { padding: clamp(6px, 1.2vh, 12px) 12px; gap: 12px; }
+#secim.screen.fit.on .k-emo { width: clamp(40px, 6.6vh, 54px); height: clamp(40px, 6.6vh, 54px); font-size: clamp(22px, 3.8vh, 30px); }
+#secim.screen.fit.on .k-yazi { gap: 0; line-height: 1.25; }
+#secim.screen.fit.on .k-yazi b { font-size: clamp(16px, 2.8vh, 19px); line-height: 1.2; }
+#secim.screen.fit.on .not { margin-top: clamp(6px, 1.2vh, 16px); margin-bottom: 0; }
+@media (orientation: landscape) and (min-width: 1000px) {
+  #secim.screen.fit.on .kartlar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

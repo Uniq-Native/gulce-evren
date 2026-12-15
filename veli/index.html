@@ -16,6 +16,13 @@
 /* Veli ekranı: ortalanmış, en çok 1040 px; geniş ekranda iki sütun, dar ekranda tek sütun. Grafikler veli/grafik.js'te. */
 body { overflow-x: hidden; }
 .sayfa { max-width: 1040px; margin: 0 auto; min-width: 0; }
+/* Sayfa kaymaz (kurucu: "her ekranda bir bakışta bütün butonlar gözükmeli"): başlık şeridi ("Uygulamaya dön",
+   "Aile yarışmasına katıl") hep görünür, uzun rapor (main) kendi kutusunda kayar. Alt dolgu shared/ui.css'te. */
+body { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+.sayfa { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+.sayfa > * { flex: none; }
+.sayfa > main.kay { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  align-content: start; padding: 2px 2px 12px; margin: 0 -2px; }
 .ust { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 6px; }
 .ust h1 { margin: 0; font-size: clamp(22px, 3vw, 28px); letter-spacing: -.01em; }
 .don { display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 16px 0 12px; border-radius: 999px; background: var(--star); color: #2A1E00;
@@ -28,7 +35,7 @@ body:has(#okur:not([hidden])) .ust { position: fixed; top: 0; left: 0; right: 0;
   padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; background: var(--ink); border-bottom: 1px solid var(--line); }
 body:has(#okur:not([hidden])) .ust h1 { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 body:has(#okur:not([hidden])) .okur { padding-top: calc(env(safe-area-inset-top) + 80px); }
-.altbaslik { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+.altbaslik { margin: 0 0 clamp(8px, 1.6vh, 16px); color: var(--muted); font-size: 14px; }
 #note.err { color: var(--coral); }
 main { display: grid; gap: 16px; min-width: 0; }
 .panel { padding: 18px 20px; min-width: 0; }
@@ -238,7 +245,7 @@ tr:last-child td { border-bottom: 0; }
 <!-- Aile yarışmasına katıl: sayfanın üstünde, açılınca kaydırmadan görünür (veli hesabıyla girişli cihazda) -->
 <a class="yr-katil ust-katil" id="yarismaKatil" href="../yarisma/?katil=1" hidden><span aria-hidden="true">🏆</span> Aile yarışmasına katıl <small>Gülce tablette "Ailemi davet et"e dokununca</small></a>
 <p class="altbaslik"><b>Gülce'nin ilerlemesi.</b> <span id="note"></span></p>
-<main>
+<main class="kay">
   <section class="panel hafta" id="haftaKart" hidden>
     <div class="kart-bas">
       <h2><span id="haftaBaslik">Bu hafta</span> <small id="haftaAralik"></small></h2>

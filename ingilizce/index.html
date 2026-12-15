@@ -26,24 +26,30 @@
   <span class="badge" id="todayBadge">Bugün yapılmadı</span>
 </header>
 
-<!-- ANA EKRAN -->
-<section id="home" class="screen on">
-  <div class="hero panel">
-    <div>
-      <div class="big" id="heroLine">Bugünün seti hazır</div>
-      <div class="muted" id="heroSub">10 kısa soru, yaklaşık 5 dakika</div>
+<!-- ANA EKRAN: kaydırmasız; "Zorlandıkların" ve "Konular" listeleri kendi kutularında kayar -->
+<section id="home" class="screen fit on">
+  <div class="ana-izgara">
+    <div class="ana-sol">
+      <div class="hero panel">
+        <div>
+          <div class="big" id="heroLine">Bugünün seti hazır</div>
+          <div class="muted" id="heroSub">10 kısa soru, yaklaşık 5 dakika</div>
+        </div>
+        <button class="key primary" id="startBtn">Başla</button>
+      </div>
+      <div class="stats">
+        <div class="stat panel"><b id="stStreak">0</b><span>gün üst üste</span></div>
+        <div class="stat panel"><b id="stDone">0</b><span>tamamlanan set</span></div>
+        <div class="stat panel"><b id="stAcc">%0</b><span>doğru oranı</span></div>
+      </div>
+      <h2>Zorlandıkların</h2>
+      <div id="hardList" class="list kay"></div>
     </div>
-    <button class="key primary" id="startBtn">Başla</button>
+    <div class="ana-sag">
+      <h2>Konular</h2>
+      <div id="lessonList" class="list kay"></div>
+    </div>
   </div>
-  <div class="stats">
-    <div class="stat panel"><b id="stStreak">0</b><span>gün üst üste</span></div>
-    <div class="stat panel"><b id="stDone">0</b><span>tamamlanan set</span></div>
-    <div class="stat panel"><b id="stAcc">%0</b><span>doğru oranı</span></div>
-  </div>
-  <h2>Zorlandıkların</h2>
-  <div id="hardList" class="list"></div>
-  <h2>Konular</h2>
-  <div id="lessonList" class="list"></div>
 </section>
 
 <!-- SORU EKRANI -->
