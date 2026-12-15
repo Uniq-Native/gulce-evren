@@ -221,3 +221,7 @@ html, body { overflow-x: hidden; }
   .sekme { width: 48px; }
   .alt { margin-top: 4px; }
 }
+.arka-durum { margin: 0; padding: 6px 10px; border-radius: 10px; font-size: 14px; font-weight: 700; text-align: center;
+  background: rgba(111,200,255,.14); border: 1px solid rgba(111,200,255,.5); }
+@media (prefers-reduced-motion: no-preference) { .arka-durum { animation: arkaNabiz 1.6s ease-in-out infinite; } }
+@keyframes arkaNabiz { 50% { opacity: .65; } }
