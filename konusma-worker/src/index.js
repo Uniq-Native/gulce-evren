@@ -17,6 +17,9 @@
                    kartı (metin modeli, KV'de 2 gün), sonra resim modeli (RESIM_MODEL). Günlük sınır yok, 500 emniyet (role göre ayrı sayaç;
                    KV resim:<rol>:<gün>). Yanıt {resim: dataURL, kalan, model}; sınır dolu 429 {hata:"resim-sinir"}; güvenlik
                    reddi 422 {hata:"engel"}. Resim saklanmaz.
+                   Düzelt: gövdeye duzelt:{istek, resim: dataURL} eklenirse (en çok 960 KB) Gülce'nin isteği önce metin modeline gider
+                   (çocuğa uygun mu, İngilizce adsız talimat); uygun değilse 422 {hata:"istek-uygun-degil"}, resim modeli çağrılmaz,
+                   sayaç artmaz. Uygunsa resim modeli düzeltilecek resmi (ilk görsel) ve komşu sayfaları alır; yanıt aynı biçim.
      GET  /saglik
    Yerel test kancası: YALNIZ `wrangler dev --var YEREL_TEST:1` ile ve istek adresi localhost/127.0.0.1 iken
    "X-Test-Rol: gulce|veli" başlığı Firebase doğrulamasının yerine geçer (CORS bu başlığa izin verir: yerel tarayıcı denemesi için;
@@ -25,7 +28,7 @@
 import { rolBul, gunAnahtari, ayarOku, kalanHesapla, tokenSuresi, sayacArtisi, ayarIstegi, dokumDogrula, ANALIZ_MODEL } from "./mantik.js";
 import { analizYap } from "./analiz.js";
 import { resimDogrula, resimKalan, kartAnahtari, RESIM_MODEL, KART_TTL } from "./mantik.js";
-import { kartYap, resimYap } from "./resim.js";
+import { kartYap, resimYap, duzeltDegerlendir } from "./resim.js";
 
 const PROJE = "project-9d70f88b-8cf8-4430-aa4";
 const MODEL = "models/gemini-4-live";
@@ -133,7 +136,7 @@ async function govdeOku(req) {
 
 const UCLAR = { "POST /token": 1, "POST /sayac": 1, "GET /durum": 1, "POST /ayar": 1, "POST /analiz": 1, "POST /resim": 1 };
 
-/* POST /resim: doğrula → sınır → kart (KV'de yoksa üret) → resim. Sayaç resim modeline giden her çağrıda artar (engellense de). */
+/* POST /resim: doğrula → sınır → kart (KV'de yoksa üret) → [düzelt: metin modeli değerlendirir] → resim. Sayaç resim modeline giden her çağrıda artar (engellense de). */
 async function resimUcu(req, env, kv, kim, gun, origin) {
   const { g, bayt } = await govdeOku(req);
   const d = resimDogrula(g, bayt);
@@ -153,11 +156,22 @@ async function resimUcu(req, env, kv, kim, gun, origin) {
       return json({ hata: "resim" }, 502, origin);
     }
   }
+  /* Düzelt: önce metin modeli isteği değerlendirir; uygun değilse resim modeli çağrılmaz, sayaç artmaz */
+  let degisiklik = "";
+  if (d.duzelt) {
+    let dg = null;
+    try { dg = await duzeltDegerlendir(env.GEMINI_API_KEY, kart, d); } catch (e) {
+      console.log("düzelt hatası", String(e && e.message));
+      return json({ hata: "resim", kalan: once.kalan }, 502, origin);
+    }
+    if (!dg.uygun) { console.log("düzelt uygun değil", dg.neden); return json({ hata: "istek-uygun-degil", kalan: once.kalan }, 422, origin); }
+    degisiklik = dg.degisiklik;
+  }
   const kul = once.kullanilan + 1;
   await kv.put(sayK, String(kul), { expirationTtl: GUN_TTL });
   const kalan = Math.max(0, once.sinir - kul);
   let y = null;
-  try { y = await resimYap(env.GEMINI_API_KEY, kart, d); } catch (e) {
+  try { y = await resimYap(env.GEMINI_API_KEY, kart, d, undefined, degisiklik); } catch (e) {
     console.log("resim hatası", String(e && e.message));
     return json({ hata: "resim", kalan }, 502, origin);
   }

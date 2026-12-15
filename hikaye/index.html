@@ -18,6 +18,7 @@
 <script src="../shared/gulce.js"></script>
 <script src="../shared/geri.js"></script>
 <script src="../shared/nova.js"></script>
+<script src="../shared/mic.js"></script>
 <script src="../konusma/canli.js"></script>
 <script src="../konusma/talimat.js"></script>
 <script src="../konusma/oturum.js"></script>
@@ -67,6 +68,7 @@
         <button class="key small ai" id="aiBtn" type="button">✨ Nova çizsin</button>
         <button class="key small" id="resimSecBtn" type="button">🖼️ Seç</button>
         <button class="key small" id="cizBtn" type="button">🖍️ Çiz</button>
+        <button class="key small duzelt-ac" id="resimDegistirBtn" type="button" hidden>✏️ Resmi değiştir</button>
       </div>
     </div>
     <div class="metin-kutu panel" id="metinKutu">
@@ -169,6 +171,29 @@
     <div class="partybtns">
       <button class="key" id="aiDur" type="button">Dur</button>
       <button class="key primary" id="aiTamam" type="button" hidden>Tamam</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESMİ DEĞİŞTİR: Nova'nın çizdiği resme "şurasını değiştir" isteği (konusma-worker POST /resim, duzelt) -->
+<div class="katman" id="duzeltKatman" role="dialog" aria-modal="true" aria-labelledby="duzeltBaslik" hidden>
+  <div class="panel duzelt-kutu">
+    <div class="duzelt-onizleme" id="duzeltOnizleme"></div>
+    <div class="duzelt-sag">
+      <div class="k-ust">
+        <b id="duzeltBaslik">✏️ Resmi değiştir</b>
+        <button class="key small duzelt-kapat" id="duzeltKapat" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div class="duzelt-gir-alan">
+        <textarea class="duzelt-gir" id="duzeltGir" maxlength="200" rows="3" placeholder="Neyi değiştirelim? Örn: Kedi turuncu olsun" aria-label="Neyi değiştirelim?" spellcheck="true"></textarea>
+        <button class="duzelt-mic" id="duzeltMic" type="button" aria-label="Söyle, ben yazayım" aria-pressed="false">🎤</button>
+      </div>
+      <p class="duzelt-durum" id="duzeltDurum" role="status" aria-live="polite"></p>
+      <div class="cipler duzelt-cipler" id="duzeltCipler" role="group" aria-label="Öneriler"></div>
+      <div class="duzelt-dugme">
+        <button class="key" id="duzeltGeri" type="button" hidden>↩️ Eskisine dön</button>
+        <button class="key ai primary" id="duzeltBtn" type="button">✨ Değiştir</button>
+      </div>
     </div>
   </div>
 </div>
