@@ -212,6 +212,7 @@
     var h = H.hazirMi(kitap), ciz = H.aiSirasi(kitap);
     $("aiHepsiBtn").hidden = !ciz.length || h.yazili < 1;
     $("aiHepsiBtn").textContent = "✨ Resimleri Nova çizsin" + (ciz.length > 1 ? " (" + ciz.length + ")" : "");
+    arkaGoster();
     if (kitap.bitti) {
       $("bitirBtn").disabled = false; $("bitirBtn").title = ""; $("bitirBtn").textContent = "📚 Rafa koy";
     } else {
@@ -629,8 +630,10 @@
       save();
       if (duzenle && no === e.no) duzenle = false;
       if (!duzenle) { no = e.no; renderAtolye(); parla(); } else renderSekmeler();
+      arkaPlanla(kitap, e.no);
     } else if (e && e.tur === "baslik") { save(); $("baslikGir").value = kitap.baslik; }
     else if (e && e.tur === "bitti") {
+      arkaKalan(kitap);
       bitis = { zaman: Date.now(), hazir: false };
       clearInterval(bitisSaat);
       bitisSaat = setInterval(bitisDenetle, 150);
@@ -687,7 +690,9 @@
     novaDugme();
     if (!$("atolye").classList.contains("on") || !kitap) return;
     var hazir = kitap && H.hazirMi(kitap);
-    novaNot(neden === "bitti" ? "Hikâyen hazır! Resimleri Nova çizsin mi? ✨ düğmesine dokun; istersen kendin çiz ya da seç, sonra Kitabı bitir'e dokun."
+    var arkada = arka.calisan || arka.kuyruk.length || Object.keys(arka.zaman).length;
+    novaNot(neden === "bitti" ? (arkada ? "Hikâyen hazır! Nova resimleri arka planda çiziyor; bitince sayfalarında göreceksin. İstersen sonra Kitabı bitir'e dokun."
+        : "Hikâyen hazır! Resimleri Nova çizsin mi? ✨ düğmesine dokun; istersen kendin çiz ya da seç, sonra Kitabı bitir'e dokun.")
       : neden === "sure" ? SURE_DOLDU
       : neden === "sessiz" ? "Captain Nova sesini duyamayınca ayrıldı. İstersen Nova'yı çağır'a dokun, istersen kendin devam et."
       : neden === "koptu" ? "Bağlantı koptu. Nova'yı çağır'a dokunursan kaldığın yerden devam eder."
@@ -785,6 +790,10 @@
       return;
     }
     if (novaAktif()) K.bitir("dugme");
+    /* pencereli çizim aynı sayfaları arka plan kuyruğundan alır; arka planda o an çizilen sayfa tekrar çizilmez */
+    arka.kuyruk = arka.kuyruk.filter(function (x) { return x.id !== k.id || nolar.indexOf(x.no) < 0; });
+    if (arka.calisan && arka.calisan.id === k.id) nolar = nolar.filter(function (n) { return n !== arka.calisan.no; });
+    if (!nolar.length) return;
     aiIs = { k: k, nolar: nolar.slice(), i: 0, dur: false, cizilen: 0, hatalar: [] };
     $("aiBaslik").textContent = "✨ Nova çiziyor";
     $("aiDur").hidden = false; $("aiTamam").hidden = true;
@@ -793,6 +802,41 @@
     $("aiKatman").hidden = false;
     aiSonraki();
   }
+  /* Tek sayfa çizimi (pencereli akış ve arka plan ortak). Sonuç: { v } (çizildi), { hata, dur } ya da {} (sayfa yok).
+     dur: giriş, sınır, ağ ya da eski Worker; sıradakiler de olmaz. */
+  function sayfaCiz(k, sno) {
+    var metin = k.sayfalar[sno - 1] && k.sayfalar[sno - 1].metin;
+    if (!metin) return Promise.resolve({});
+    return Promise.all(H.aiReferans(k, sno).map(cizimAl)).then(function (refs) {
+      return aiIstek(H.aiGovde(k, sno, refs.filter(Boolean)));
+    }).then(function (x) {
+      var hata = H.aiHata(x.durum, x.j);
+      if (hata) return { hata: hata, dur: !x.durum || x.durum === 401 || x.durum === 429 || x.durum === 404 };
+      return kucult(x.j.resim, 768, 576, RESIM_UST).then(function (v) {
+        if (!v) return { hata: H.aiHata(500, {}) };
+        k = taze(k); if (!k) return {};
+        /* çizim sürerken sayfa silindi/taşındıysa resim yazısı aynı olan sayfaya gider; yoksa atılır
+           (yazı değiştiyse yeni yazı için ayrıca planlanır) */
+        if (!k.sayfalar[sno - 1] || k.sayfalar[sno - 1].metin !== metin) {
+          var bul = 0;
+          k.sayfalar.forEach(function (x, i) { if (!bul && x.metin === metin) bul = i + 1; });
+          if (!bul) return {};
+          sno = bul;
+        }
+        var s = k.sayfalar[sno - 1], eski = s && s.resim, anahtar = H.cizimAnahtari(k.id, sno);
+        if (!s) return {};
+        /* çizim sürerken sayfa elle çizildi ya da bankadan seçildiyse dokunma */
+        if (eski && !eski.ai) return {};
+        cizimOnbellek[anahtar] = v;
+        Depo.koy(anahtar, v);
+        if (eski && eski.tur === "cizim" && eski.anahtar !== anahtar) { Depo.sil(eski.anahtar); buluttanSil(eski.anahtar); delete cizimOnbellek[eski.anahtar]; }
+        H.resimKoy(k, sno, { tur: "cizim", anahtar: anahtar, ai: true });
+        save();
+        bulutaKoy(anahtar, v);
+        return (sno === 1 ? kapakYenile(k) : Promise.resolve()).then(function () { return { v: v }; });
+      });
+    }).catch(function () { return { hata: H.aiHata(500, {}) }; });
+  }
   function aiSonraki() {
     var is = aiIs, k = is.k, n = is.nolar.length;
     if (is.dur || is.i >= n) { aiBitir(); return; }
@@ -800,35 +844,68 @@
     if (!k.sayfalar[sno - 1] || !k.sayfalar[sno - 1].metin) { is.i++; aiSonraki(); return; }
     aiYaz((n > 1 ? (is.i + 1) + "/" + n + " · " : "") + "Sayfa " + sno + " çiziliyor…");
     $("aiBar").style.width = Math.round(100 * (is.i + 0.15) / n) + "%";
-    Promise.all(H.aiReferans(k, sno).map(cizimAl)).then(function (refs) {
-      return aiIstek(H.aiGovde(k, sno, refs.filter(Boolean)));
-    }).then(function (x) {
-      var hata = H.aiHata(x.durum, x.j);
-      if (hata) {
-        is.hatalar.push({ no: sno, mesaj: hata });
-        /* giriş, sınır, ağ ya da eski Worker: sıradakiler de olmaz, dur */
-        if (!x.durum || x.durum === 401 || x.durum === 429 || x.durum === 404) is.dur = true;
-        return;
-      }
-      return kucult(x.j.resim, 768, 576, RESIM_UST).then(function (v) {
-        if (!v) { is.hatalar.push({ no: sno, mesaj: H.aiHata(500, {}) }); return; }
-        var s = k.sayfalar[sno - 1], eski = s && s.resim, anahtar = H.cizimAnahtari(k.id, sno);
-        if (!s) return;
-        cizimOnbellek[anahtar] = v;
-        Depo.koy(anahtar, v);
-        if (eski && eski.tur === "cizim" && eski.anahtar !== anahtar) { Depo.sil(eski.anahtar); buluttanSil(eski.anahtar); delete cizimOnbellek[eski.anahtar]; }
-        H.resimKoy(k, sno, { tur: "cizim", anahtar: anahtar, ai: true });
-        save();
-        bulutaKoy(anahtar, v);
-        is.cizilen++;
-        aiOnizle(v);
-        if (sno === 1) return kapakYenile(k);
-      });
-    }).catch(function () { is.hatalar.push({ no: sno, mesaj: H.aiHata(500, {}) }); }).then(function () {
+    sayfaCiz(k, sno).then(function (r) {
+      if (r.hata) { is.hatalar.push({ no: sno, mesaj: r.hata }); if (r.dur) is.dur = true; }
+      else if (r.v) { is.cizilen++; aiOnizle(r.v); }
       is.i++;
       $("aiBar").style.width = Math.round(100 * is.i / n) + "%";
       aiSonraki();
     });
+  }
+
+  /* ---------------- arka planda çizim (Nova sayfa yazdıkça) ----------------
+     Kurucu isteği: Nova'yla yazılan her sayfanın resmi, sayfa yazılınca arka planda çizilsin; hikâye bitince kalanlar da.
+     Sayfa yazılınca ARKA_BEKLE kadar beklenir (Nova aynı sayfayı düzeltirse süre baştan); sonra kuyruğa girer, tek tek
+     çizilir. Pencere açılmaz, Nova konuşmayı sürdürür. Elle çizilmiş/seçilmiş resme dokunulmaz. Giriş/sınır/ağ hatasında
+     arka plan çizimi o oturumda durur, not düşer; ✨ düğmesi her zaman kalır. */
+  var ARKA_BEKLE = 6000;
+  var arka = { kuyruk: [], calisan: null, zaman: {}, durdu: false };
+  /* renderRaf kaydı depodan yeniden okur: kuyruk kitap kimliği tutar, çizimden önce ve sonra güncel nesne alınır */
+  function taze(k) {
+    if (!k) return null;
+    if (data.kitaplar.indexOf(k) >= 0) return k;
+    for (var i = 0; i < data.kitaplar.length; i++) if (data.kitaplar[i].id === k.id) return data.kitaplar[i];
+    return null;
+  }
+  function arkaGerek(k, sno) {
+    var s = k && k.sayfalar[sno - 1];
+    return !!(s && s.metin && (!s.resim || (H.aiMi(s) && s.resim.eski)));
+  }
+  function arkaPlanla(k, sno, hemen) {
+    if (!k || arka.durdu || !aiGiris()) return;
+    var a = k.id + ":" + sno;
+    clearTimeout(arka.zaman[a]);
+    arka.zaman[a] = setTimeout(function () {
+      delete arka.zaman[a];
+      if (!arka.kuyruk.some(function (x) { return x.id === k.id && x.no === sno; })) arka.kuyruk.push({ id: k.id, no: sno });
+      arkaYurut();
+    }, hemen ? 300 : ARKA_BEKLE);
+  }
+  function arkaKalan(k) { if (k) H.aiSirasi(k).forEach(function (n) { arkaPlanla(k, n, true); }); }
+  function arkaYurut() {
+    if (arka.calisan || aiIs) { arkaGoster(); return; }
+    var x = arka.kuyruk.shift();
+    if (!x) { arkaGoster(); return; }
+    var k = taze({ id: x.id });
+    if (!k || !arkaGerek(k, x.no)) { arkaYurut(); return; }
+    arka.calisan = x; arkaGoster();
+    sayfaCiz(k, x.no).then(function (r) {
+      arka.calisan = null;
+      if (r.hata && r.dur) { arka.durdu = true; arka.kuyruk = []; if (kitap && kitap.id === x.id) novaNot(r.hata, "err"); }
+      if (kitap && kitap.id === x.id && $("atolye").classList.contains("on")) {
+        if (duzenle) renderSekmeler(); else renderAtolye();
+      } else if ($("raf").classList.contains("on")) renderRaf();
+      arkaYurut();
+    });
+  }
+  function arkaGoster() {
+    var e = $("arkaDurum"); if (!e) return;
+    var id = kitap && kitap.id, simdi = arka.calisan && arka.calisan.id === id;
+    var kalan = id ? arka.kuyruk.filter(function (x) { return x.id === id; }).length + (simdi ? 1 : 0) : 0;
+    e.hidden = !kalan;
+    if (kalan) {
+      e.textContent = "🖌️ Nova resim çiziyor" + (simdi ? ": sayfa " + arka.calisan.no : "") + ((simdi ? kalan - 1 : kalan) > 0 ? " (" + (simdi ? kalan - 1 : kalan) + " sayfa sırada)" : "") + "…";
+    }
   }
   function aiBitir() {
     var is = aiIs;
@@ -843,6 +920,7 @@
   $("aiDur").addEventListener("click", function () { if (aiIs) { aiIs.dur = true; aiYaz("Bu sayfa bitince duracak…"); } });
   $("aiTamam").addEventListener("click", function () {
     $("aiKatman").hidden = true; aiIs = null;
+    setTimeout(arkaYurut, 0);
     if ($("atolye").classList.contains("on") && kitap) renderAtolye();
     else if ($("okuyucu").classList.contains("on") && okunan) okuCiz();
   });

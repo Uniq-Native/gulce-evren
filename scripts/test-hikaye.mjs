@@ -386,6 +386,20 @@ ok(read("README.md").includes("Hikâye atölyesi (`hikaye/`)"), "README bölüm�
   ok(!g["2026-12-10"] && g["2026-12-11"] && g["2026-12-12"], "yolculuk yakıtı hikâye oturumlarını doğru sayar");
 }
 ok(read(".github/workflows/kontrol.yml").includes("node scripts/test-hikaye.mjs"), "CI test-hikaye çalıştırır");
+// Arka planda çizim (Nova sayfa yazdıkça)
+{
+  const ar = app.slice(app.indexOf("function aracCagrisi"), app.indexOf("function bitisDenetle"));
+  ok(/e\.tur === "sayfa"[\s\S]*arkaPlanla\(kitap, e\.no\)/.test(ar), "sayfa_yaz arka plan çizimini planlar");
+  ok(/e\.tur === "bitti"[\s\S]*arkaKalan\(kitap\)/.test(ar), "hikaye_bitti kalan sayfaları kuyruğa alır");
+  ok(/var ARKA_BEKLE = \d{4,5};/.test(app), "arka plan bekleme süresi tanımlı");
+  ok(/function taze\(k\)/.test(app) && /k = taze\(k\); if \(!k\) return \{\};/.test(app), "çizim sonrası güncel kitap nesnesi alınır (renderRaf yeniden okur)");
+  ok(/arka\.kuyruk\.push\(\{ id: k\.id, no: sno \}\)/.test(app), "kuyruk kitap kimliği tutar");
+  ok(/if \(eski && !eski\.ai\) return \{\};/.test(app), "elle çizilen/seçilen resme dokunulmaz");
+  ok(/if \(arka\.calisan \|\| aiIs\)/.test(app), "pencereli çizim sürerken arka plan bekler");
+  ok(/setTimeout\(arkaYurut, 0\)/.test(app), "pencere kapanınca arka plan sürer");
+  ok(html.includes('id="arkaDurum"') && css.includes(".arka-durum"), "arka plan durum notu var");
+  ok(!/function arkaYurut[\s\S]{0,800}K\.bitir/.test(app), "arka plan çizimi Nova oturumunu kapatmaz");
+}
 
 if (fails) { console.error(fails + " / " + checks + " denetim başarısız"); process.exit(1); }
 console.log("Hikâye atölyesi: " + checks + " denetim geçti (" + R.length + " resim, " + (toplam / 1048576).toFixed(1) + " MB)");
