@@ -1,6 +1,8 @@
 /* Dünya Kâşifi: harita, kıtalar, okyanuslar, ülkeler, bayraklar, başkentler ve pasaport damgaları.
    Mantık logic.js'te (DunyaLogic), harita çizimi ve dokunma harita.js'te (DunyaHarita).
    İçerik: content/ulkeler.json (adlar, başkentler, bilgiler), content/harita.json (scripts/dunya-veri.mjs üretir), bayrak/*.svg.
+   Keşfet (soru yok, gezilen ve anlatan harita): content/kesfet.json (kıta, okyanus, ülke bilgileri, Türkiye bölgeleri ve illeri),
+   content/turkiye.json (il sınırları, Türkiye katmanı açılınca yüklenir). Dokunulan yerler kayda "gezi" olarak yazılır.
    İlerleme: Gulce.store "gulce.dunya" (+ isim soneki). Her tur bir oturumdur; Uzay Yolculuğu'na günde 1 yakıt verir. */
 (function () {
   "use strict";
@@ -64,11 +66,15 @@
 
   /* ---------------- içerik ---------------- */
   var veri = null, U = {}, hrt = null, harita = null, soruDisi = {};
+  var KES = { kitalar: {}, okyanuslar: {}, ulkeler: {}, bolgeler: [], iller: {} };
   function yukle() {
     var a = fetch("content/ulkeler.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("ulkeler"); return r.json(); });
     var b = fetch("content/harita.json").then(function (r) { if (!r.ok) throw new Error("harita"); return r.json(); });
-    return Promise.all([a, b]).then(function (r) {
+    /* Keşfet bilgileri yüklenemezse oyunlar yine açılır; Keşfet yalnız temel alanları gösterir */
+    var c = fetch("content/kesfet.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("kesfet"); return r.json(); }).catch(function () { return null; });
+    return Promise.all([a, b, c]).then(function (r) {
       veri = r[0]; hrt = r[1]; U = L.harita(veri.ulkeler);
+      if (r[2]) KES = r[2];
       veri.ulkeler.forEach(function (u) { if (!L.sorulur(u)) soruDisi[u.id] = true; });
     });
   }
@@ -77,8 +83,10 @@
 
   /* ---------------- ekranlar ---------------- */
   function goster(id) {
-    ["home", "oyun", "bitti", "pasaport"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
+    ["home", "oyun", "bitti", "pasaport", "kesfet"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
     if (id === "oyun" && harita) setTimeout(function () { harita.boyutla(); }, 0);
+    if (id !== "kesfet" && window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) {}
+    /* Keşfet de bir iç ekrandır: "‹ Dünya Kâşifi" ana ekrana döner */
     Geri.ayarla(id === "home" ? null : "Dünya Kâşifi", id === "oyun" ? araVer : function () { tur = null; anaEkran(); }, 1);
   }
   /* Üst geri düğmesi (shared/geri.js): oyun, bitiş ve pasaporttan ana ekrana; Android geri tuşu da aynı */
@@ -94,6 +102,14 @@
     var ks = L.kademeler(veri, kayit);
     if (!secKademe || !ks[secKademe - 1].acik) secKademe = L.enUstAcik(ks);
     var oy = $("oyunlar"); oy.textContent = "";
+    var gz = L.geziOzet(veri, kayit);
+    var kb = el("button", "panel oyun-kart kesfet-kart"); kb.type = "button"; kb.id = "kesfetBtn";
+    kb.appendChild(el("span", "oikon", "🧭"));
+    var ky = el("span", "oyazi"); ky.appendChild(el("b", null, "Keşfet: Haritayı gez"));
+    ky.appendChild(el("small", null, gz.ulke + gz.kita + gz.bolge ? "Soru yok, dokun ve öğren · " + gz.ulke + " ülke, " + gz.kita + " kıta gezdin" : "Soru yok: dokun, dinle, öğren"));
+    kb.appendChild(ky);
+    kb.addEventListener("click", kesfetAc);
+    oy.appendChild(kb);
     OYUNLAR.forEach(function (o) {
       var b = el("button", "panel oyun-kart"); b.type = "button";
       b.appendChild(el("span", "oikon", o.ikon));
@@ -372,7 +388,8 @@
   var pasKita = "";
   function pasaport() {
     var hepsi = L.damgalar(veri, kayit), toplam = veri.ulkeler.filter(L.sorulur).length;
-    $("pasOzet").textContent = hepsi.length + " / " + toplam + " ülke";
+    var gorulen = L.gorulenler(veri, kayit);
+    $("pasOzet").textContent = hepsi.length + " / " + toplam + " ülke" + (gorulen.length ? " · 👣 " + gorulen.length + " görüldü" : "");
     var dag = L.kitaDagilimi(veri, kayit), ks = $("pasKita"); ks.textContent = "";
     var hepsiB = el("button", "kcip" + (pasKita ? "" : " sec"), "Hepsi " + hepsi.length); hepsiB.type = "button";
     hepsiB.addEventListener("click", function () { pasKita = ""; pasaport(); }); ks.appendChild(hepsiB);
@@ -384,13 +401,16 @@
     });
     var box = $("damgalar"); box.textContent = "";
     var liste = hepsi.filter(function (d) { return !pasKita || d.ulke.kita[0] === pasKita; });
-    if (!liste.length) {
+    var gListe = gorulen.filter(function (d) { return !pasKita || d.ulke.kita[0] === pasKita; });
+    if (!liste.length && !gListe.length) {
       var bos = el("div", "pas-bos");
       bos.appendChild(el("div", "huge", "🛂"));
       bos.appendChild(el("p", null, hepsi.length ? "Bu kıtadan henüz damga yok." : "Pasaportun boş. Oyunlarda bir ülkeyi 3 kez doğru bilince damgası buraya basılır."));
       box.appendChild(bos);
     }
     liste.forEach(function (d) { box.appendChild(damga(d.id, d.tarih)); });
+    /* Keşfet'te dokunulan ama henüz damgası olmayan ülkeler: soluk "görüldü" damgası */
+    gListe.forEach(function (d) { var b = damga(d.id, d.tarih); b.classList.add("goruldu"); b.lastChild.textContent = "görüldü"; box.appendChild(b); });
     goster("pasaport");
   }
   $("pasBtn").addEventListener("click", pasaport);
@@ -405,6 +425,9 @@
     $("kBaskent").textContent = u.baskent + (u.not ? " (" + u.not + ")" : "");
     $("kKita").textContent = u.kita.map(function (k) { return L.kitaAdi(k).ad; }).join(" ve ");
     $("kBilgi").textContent = L.bilgiMetni(u);
+    var kb = KES.ulkeler[id];
+    $("kDil").textContent = kb && kb.dil ? kb.dil : "";
+    $("kDil").hidden = $("kDilEt").hidden = !(kb && kb.dil);
     $("kDamga").textContent = r && r.damga ? "Damga: " + tarihYaz(r.damga) + " · " + r.right + " doğru" : "";
     $("kartArka").hidden = false;
     soyle(u.en);
@@ -413,6 +436,238 @@
   $("kKapat").addEventListener("click", kartKapat);
   $("kartArka").addEventListener("click", function (e) { if (e.target === $("kartArka")) kartKapat(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") kartKapat(); });
+
+  /* ---------------- keşfet: soru yok, gezilen ve anlatan harita ----------------
+     Üç katman: kıtalar ve okyanuslar, ülkeler, Türkiye'nin 7 bölgesi. Dokunulan yer bilgi panelinde (yatayda haritanın
+     yanında, dikeyde altında) anlatılır ve Türkçe sesle okunur; İngilizce ad İngilizce sesle. İlk dokunuş "gezi"ye yazılır. */
+  var kh = null, kKatman = "kita", trYol = null, trKatman = null, trYukleniyor = null;
+  var BOLGE = {};
+  function bolgeler() { BOLGE = {}; (KES.bolgeler || []).forEach(function (b) { BOLGE[b.id] = b; }); }
+
+  function kesfetAc() {
+    bolgeler();
+    goster("kesfet");
+    if (!kh) {
+      kh = window.DunyaHarita.olustur($("kesfetKap"), hrt, { onTap: kesfetDokun });
+      veri.ulkeler.forEach(function (u) { if (u.kita.length) kh.sinif(u.id, "kk-" + u.kita[0]); });
+      $("kzArti").addEventListener("click", function () { kh.yakinlas(1 / 1.5); });
+      $("kzEksi").addEventListener("click", function () { kh.yakinlas(1.5); });
+      $("kzSifir").addEventListener("click", function () { if (kKatman === "turkiye" && trYol) kh.odakla(trYol.kutu, 0.06); else kh.sifirla(); });
+    }
+    gezildiBoya();
+    katmanSec(kKatman);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#kesfetSekme .sekme"), function (b) {
+    b.addEventListener("click", function () { katmanSec(b.getAttribute("data-k")); });
+  });
+
+  function kIpucu(metin) {
+    var e = $("kIpucu");
+    if (!metin) { e.hidden = true; return; }
+    e.textContent = metin; e.hidden = false; e.classList.remove("titre"); void e.offsetWidth; e.classList.add("titre");
+  }
+  function secimTemizle() {
+    Object.keys(kh.yollar).forEach(function (id) { kh.yollar[id].classList.remove("ks", "usec"); });
+    if (trKatman) Object.keys(trKatman.yollar).forEach(function (k) { trKatman.yollar[k].classList.remove("bsec", "ilsec"); });
+    while (kh.isaret.firstChild) kh.isaret.removeChild(kh.isaret.firstChild);
+  }
+  function gezildiBoya() {
+    var g = kayit.gezi.ulkeler;
+    Object.keys(kh.yollar).forEach(function (id) { kh.yollar[id].classList.toggle("gezildi", !!g[id]); });
+  }
+
+  function katmanSec(k) {
+    kKatman = k;
+    Array.prototype.forEach.call(document.querySelectorAll("#kesfetSekme .sekme"), function (b) {
+      var on = b.getAttribute("data-k") === k; b.classList.toggle("sec", on); b.setAttribute("aria-selected", String(on));
+    });
+    kh.svg.setAttribute("class", "harita kesfet k-" + k);
+    secimTemizle();
+    kIpucu("");
+    setTimeout(function () { kh.boyutla(); }, 0);
+    if (k === "turkiye") {
+      panelGiris();
+      turkiyeYukle().then(function () {
+        if (kKatman !== "turkiye") return;
+        kh.boyutla(); kh.odakla(trYol.kutu, 0.06); bolgeEtiketleri();
+      }).catch(function () { if (kKatman === "turkiye") kIpucu("Türkiye haritası yüklenemedi. İnternete bağlanıp yeniden dene."); });
+      return;
+    }
+    if (k === "kita") { kh.sifirla(); kitaEtiketleri(); }
+    panelGiris();
+    geziSayac();
+  }
+
+  function kitaEtiketleri() {
+    L.KITALAR.forEach(function (x) { var c = L.KITA_MERKEZ[x.id], p = L.haritaya(hrt, c[0], c[1]); kh.etiket(p[0], p[1], x.ad, "kita kucuk"); });
+    L.OKYANUSLAR.forEach(function (x) { var c = L.OKYANUS_MERKEZ[x.id], p = L.haritaya(hrt, c[0], c[1]); kh.etiket(p[0], p[1], x.ad, "okyanus kucuk"); });
+  }
+  function bolgeEtiketleri() {
+    (KES.bolgeler || []).forEach(function (b) { if (!b.etiket) return; var p = L.haritaya(hrt, b.etiket[0], b.etiket[1]); kh.etiket(p[0], p[1], b.kisa || b.ad, "bolge-et"); });
+  }
+  function turkiyeYukle() {
+    if (trYol) return Promise.resolve();
+    if (!trYukleniyor) {
+      trYukleniyor = fetch("content/turkiye.json").then(function (r) { if (!r.ok) throw new Error("turkiye"); return r.json(); }).then(function (t) {
+        trYol = t;
+        trKatman = kh.katman(t.yollar, t.carpan);
+        Object.keys(trKatman.yollar).forEach(function (il) {
+          var b = KES.iller[il] && BOLGE[KES.iller[il].bolge];
+          var p = trKatman.yollar[il];
+          p.setAttribute("class", "il");
+          if (b) p.style.setProperty("--bc", b.renk);
+        });
+      });
+      trYukleniyor.catch(function () { trYukleniyor = null; });
+    }
+    return trYukleniyor;
+  }
+
+  /* ---- dokunuş ---- */
+  function kesfetDokun(t) {
+    if (kKatman === "turkiye") {
+      if (t.katman && KES.iller[t.katman]) { secBolge(KES.iller[t.katman].bolge, t.katman); return; }
+      kIpucu(t.id || t.kara ? "Burası Türkiye değil. Ülkeler için 🚩 Ülkeler'e geç." : "Türkiye'de bir bölgeye dokun.");
+      return;
+    }
+    if (kKatman === "kita") {
+      if (t.id) {
+        var ll = L.haritadan(hrt, t.x, t.y), k = L.kitaNoktada(U[t.id], ll[0], ll[1]);
+        if (k) secKita(k); else kIpucu("Bu küçük bir ada. Büyük bir kara parçasına dokun.");
+        return;
+      }
+      if (t.kara) { kIpucu("Bu küçük bir ada. Büyük bir kara parçasına dokun."); return; }
+      var s = L.suBul(t.lon, t.lat);
+      if (s && s.tur === "okyanus") secOkyanus(s.id, t);
+      else if (s && s.tur === "deniz") secDeniz(s.ad, t);
+      else kIpucu("Burası bir göl ya da iç deniz. Okyanusa ya da karaya dokun.");
+      return;
+    }
+    if (t.id) { secUlke(t.id); return; }
+    kIpucu(t.kara ? "Burası küçük bir ada. Bir ülkeye dokun." : "Denize dokundun. Bir ülkeye dokun.");
+  }
+
+  function gezi(tur, id) {
+    var yeni = L.geziIsle(kayit, tur, id, G.today());
+    if (yeni) { kaydet(); geziSayac(); }
+    return yeni;
+  }
+  function geziSayac() {
+    var g = L.geziOzet(veri, kayit);
+    var e = $("geziSayac"); e.textContent = "";
+    e.appendChild(el("span", "gs-et", "👣 Gezdiklerim:"));
+    e.appendChild(document.createTextNode(" " + g.ulke + " ülke · " + g.kita + "/7 kıta · " + g.okyanus + "/5 okyanus · " + g.bolge + "/7 bölge"));
+  }
+
+  function secKita(k) {
+    secimTemizle(); kitaEtiketleri();
+    var renk = KITA_RENK[k] || "#fff";
+    kh.svg.style.setProperty("--sec", renk);
+    veri.ulkeler.forEach(function (u) { if (L.kitadaMi(u, k)) kh.sinif(u.id, "ks"); });
+    var x = L.kitaAdi(k), c = (KES.kitalar || {})[k] || [];
+    var yeni = gezi("kita", k);
+    panelYaz({ ikon: "🌍", renk: renk, ad: x.ad, en: x.en, cumleler: c, yeni: yeni });
+  }
+  function secOkyanus(id, t) {
+    secimTemizle(); kitaEtiketleri();
+    kh.halka(t.x, t.y, "dogru");
+    var x = L.okyanusAdi(id), c = (KES.okyanuslar || {})[id] || [];
+    var yeni = gezi("kita", id);
+    panelYaz({ ikon: "🌊", renk: "#6FC8FF", ad: x.ad, alt: x.alt, en: x.en, cumleler: c, yeni: yeni });
+  }
+  function secDeniz(ad, t) {
+    secimTemizle(); kitaEtiketleri();
+    kh.halka(t.x, t.y, "dogru");
+    panelYaz({ ikon: "🌊", renk: "#6FC8FF", ad: ad, cumleler: ["Burası bir deniz; okyanuslardan daha küçüktür.", "Okyanusları bulmak için açık sulara dokun."] });
+  }
+  function secUlke(id) {
+    var u = U[id]; if (!u) return;
+    secimTemizle();
+    kh.oneAl(id); kh.sinif(id, "usec");
+    var b = (KES.ulkeler || {})[id] || null;
+    if (!L.sorulur(u)) {
+      panelYaz({ ikon: "📍", ad: u.tr, en: u.en, satirlar: u.kita.length ? [["Kıta", u.kita.map(function (k) { return L.kitaAdi(k).ad; }).join(" ve ")]] : [], cumleler: [] });
+      return;
+    }
+    var yeni = gezi("ulke", id);
+    if (yeni) kh.sinif(id, "gezildi");
+    var satir = [["Başkent", u.baskent + (u.not ? " (" + u.not + ")" : "")], ["Kıta", u.kita.map(function (k) { return L.kitaAdi(k).ad; }).join(" ve ")]];
+    if (b && b.dil) satir.push(["Dil", b.dil]);
+    var cum = (b && b.bilgiler ? b.bilgiler.slice() : []);
+    if (u.bilgi) cum.push(u.bilgi);
+    panelYaz({ bayrak: id, ad: u.tr, en: u.en, satirlar: satir, cumleler: cum, yeni: yeni,
+      okunan: u.tr + ". Başkenti " + u.baskent + "." + (b && b.dil ? " Dili " + b.dil + "." : "") });
+  }
+  function secBolge(bid, il) {
+    var b = BOLGE[bid]; if (!b) return;
+    secimTemizle(); bolgeEtiketleri();
+    Object.keys(trKatman.yollar).forEach(function (k) { if (KES.iller[k] && KES.iller[k].bolge === bid) trKatman.yollar[k].classList.add("bsec"); });
+    if (il && trKatman.yollar[il]) { trKatman.yollar[il].classList.add("ilsec"); trKatman.g.appendChild(trKatman.yollar[il]); }
+    var yeni = gezi("bolge", bid);
+    var satir = [["Büyük şehirler", b.sehirler.join(", ")]];
+    if (il && KES.iller[il]) satir.unshift(["Dokunduğun il", KES.iller[il].ad]);
+    panelYaz({ ikon: "📍", renk: b.renk, ad: b.ad, satirlar: satir, cumleler: [b.cumle], liste: ["Ünlü yerler", b.yerler], yeni: yeni,
+      sonOkunan: " Büyük şehirleri: " + b.sehirler.join(", ") + ". Ünlü yerleri: " + b.yerler.map(function (y) { return y.replace(/\s*\(.*\)$/, ""); }).join(", ") + "." });
+  }
+
+  /* ---- bilgi paneli ---- */
+  function panelGiris() {
+    var p = $("kesfetPanel"); p.textContent = "";
+    var GIRIS = {
+      kita: ["🌍", "Kıtalar ve okyanuslar", "Dünyada 7 kıta ve 5 okyanus var. Haritada bir kıtaya ya da okyanusa dokun."],
+      ulke: ["🚩", "Ülkeler", "Bir ülkeye dokun: bayrağını, başkentini, dilini ve ilginç bilgilerini gör. İki parmakla yakınlaştırabilirsin."],
+      turkiye: ["⭐", "Türkiye'nin bölgeleri", "Türkiye 7 coğrafi bölgeye ayrılır. Bir bölgeye dokun, şehirlerini ve ünlü yerlerini öğren."]
+    }[kKatman];
+    var bas = el("div", "kp-bas"); bas.appendChild(el("span", "kp-ikon", GIRIS[0]));
+    var ad = el("div", "kp-adlar"); ad.appendChild(el("b", "kp-ad", GIRIS[1])); bas.appendChild(ad);
+    p.appendChild(bas);
+    var g = el("div", "kp-govde kay"); g.appendChild(el("p", "kp-giris", GIRIS[2]));
+    p.appendChild(g);
+  }
+  /* o: {bayrak?, ikon?, renk?, ad, alt?, en?, satirlar?: [[et, değer]], cumleler?: [], liste?: [başlık, []], yeni?,
+        okunan? (cümlelerden önce okunur, yoksa ad), sonOkunan? (cümlelerden sonra)}. Türkçe metin Türkçe sesle okunur. */
+  function panelYaz(o) {
+    kIpucu("");
+    var p = $("kesfetPanel"); p.textContent = "";
+    var bas = el("div", "kp-bas");
+    if (o.bayrak) bas.appendChild(bayrakImg(o.bayrak, "kp-bayrak"));
+    else { var ik = el("span", "kp-ikon", o.ikon || "📍"); if (o.renk) ik.style.setProperty("--kr", o.renk); bas.appendChild(ik); }
+    var adlar = el("div", "kp-adlar");
+    adlar.appendChild(el("b", "kp-ad", o.ad));
+    if (o.alt) adlar.appendChild(el("small", "kp-alt", o.alt));
+    bas.appendChild(adlar);
+    var trMetin = (o.okunan || o.ad + ".") + " " + (o.cumleler || []).join(" ") + (o.sonOkunan || "");
+    var dinle = el("button", "say", "🔊"); dinle.type = "button"; dinle.setAttribute("aria-label", "Dinle");
+    dinle.addEventListener("click", function () { soyle(trMetin, true); });
+    bas.appendChild(dinle);
+    p.appendChild(bas);
+    var gv = el("div", "kp-govde kay");
+    if (o.yeni) gv.appendChild(el("div", "kp-yeni", "👣 Yeni yer! Gezdiklerine eklendi."));
+    if (o.en) {
+      var en = el("div", "kp-en"), es = el("span", null, o.en); es.lang = "en"; en.appendChild(el("small", null, "İngilizcesi")); en.appendChild(es);
+      var eb = el("button", "say kucuk", "🔊"); eb.type = "button"; eb.setAttribute("aria-label", "İngilizce adını dinle");
+      eb.addEventListener("click", function () { soyle(o.en); }); en.appendChild(eb);
+      gv.appendChild(en);
+    }
+    if (o.satirlar && o.satirlar.length) {
+      var dl = el("dl", "kp-dl");
+      o.satirlar.forEach(function (s) { dl.appendChild(el("dt", null, s[0])); dl.appendChild(el("dd", null, s[1])); });
+      gv.appendChild(dl);
+    }
+    if (o.cumleler && o.cumleler.length) {
+      var ul = el("ul", "kp-bilgi");
+      o.cumleler.forEach(function (c) { ul.appendChild(el("li", null, c)); });
+      gv.appendChild(ul);
+    }
+    if (o.liste) {
+      gv.appendChild(el("div", "et", o.liste[0]));
+      var ul2 = el("ul", "kp-bilgi yerler");
+      o.liste[1].forEach(function (c) { ul2.appendChild(el("li", null, c)); });
+      gv.appendChild(ul2);
+    }
+    p.appendChild(gv);
+    soyle(trMetin, true);
+  }
 
   /* başka sekmede/cihazda kayıt değişirse (bulut) */
   window.addEventListener("storage", function (e) {

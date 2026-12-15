@@ -112,9 +112,9 @@ eq(["Fransa", "Irak", "Peru", "Türkiye", "Mısır", "Çin", "Atlas Okyanusu", "
 
 // ---------- kayıt ve damga ----------
 let k = L.kayitOku(null);
-eq(k, { countries: {}, kitalar: {}, sessions: [] }, "boş kayıt");
+eq(k, { countries: {}, kitalar: {}, sessions: [], gezi: { ulkeler: {}, kitalar: {}, bolgeler: {} } }, "boş kayıt");
 eq(L.kayitOku({ countries: { fr: { box: 9, right: -2, wrong: "x", damga: "bozuk" } }, sessions: [{ date: "x" }, null, { date: "2026-12-12" }] }),
-  { countries: { fr: { box: 5, right: 0, wrong: 0, last: "" } }, kitalar: {}, sessions: [{ date: "2026-12-12" }] }, "bozuk kayıt temizlenir");
+  { countries: { fr: { box: 5, right: 0, wrong: 0, last: "" } }, kitalar: {}, sessions: [{ date: "2026-12-12" }], gezi: { ulkeler: {}, kitalar: {}, bolgeler: {} } }, "bozuk kayıt temizlenir");
 eq(L.cevapIsle(k, "fr", true, "2026-12-10"), { yeniDamga: false, box: 1 }, "1. doğru");
 eq(L.cevapIsle(k, "fr", false, "2026-12-10"), { yeniDamga: false, box: 0 }, "yanlış bir basamak geri");
 L.cevapIsle(k, "fr", true, "2026-12-11"); L.cevapIsle(k, "fr", true, "2026-12-11");
@@ -184,9 +184,89 @@ ok(kt.every((q) => (q.tur === "kita" ? L.kitaAdi(q.id) : L.okyanusAdi(q.id))), "
 ok(L.kitadaMi(U.tr, "eu") && L.kitadaMi(U.tr, "as") && !L.kitadaMi(U.tr, "af"), "Türkiye Asya ve Avrupa'da");
 for (const k of L.KITALAR) ok(veri.ulkeler.some((u) => u.kita[0] === k.id), k.id + ": kıtada en az bir yer var");
 
+// ---------- Keşfet: gezi sayacı (kayıt, geriye uyum) ----------
+{
+  const eski = L.kayitOku({ countries: { fr: { box: 3, right: 3, damga: "2026-12-01" } }, sessions: [{ date: "2026-12-01" }] });
+  eq(eski.gezi, { ulkeler: {}, kitalar: {}, bolgeler: {} }, "eski kayıtta gezi boş başlar");
+  eq(eski.countries.fr.damga, "2026-12-01", "eski kayıt bozulmaz");
+  const g = L.kayitOku(null);
+  ok(L.geziIsle(g, "ulke", "fr", "2026-12-15") === true, "ilk dokunuş yeni");
+  ok(L.geziIsle(g, "ulke", "fr", "2026-12-16") === false, "ikinci dokunuş yeni değil");
+  eq(g.gezi.ulkeler.fr, "2026-12-15", "ilk gün kalır");
+  L.geziIsle(g, "kita", "as", "2026-12-15"); L.geziIsle(g, "kita", "pasifik", "2026-12-15"); L.geziIsle(g, "bolge", "karadeniz", "2026-12-15");
+  L.geziIsle(g, "ulke", "tw", "2026-12-15"); L.geziIsle(g, "ulke", "jp", "2026-12-15");
+  ok(L.geziIsle(g, "yok", "fr", "2026-12-15") === false && L.geziIsle(g, "ulke", "<x>", "2026-12-15") === false, "geçersiz tür ve kimlik yazılmaz");
+  eq(L.geziOzet(veri, g), { ulke: 2, kita: 1, okyanus: 1, bolge: 1 }, "sayaç: tartışmalı yer sayılmaz, okyanus ayrı");
+  const geri = L.kayitOku(JSON.parse(JSON.stringify(g)));
+  eq(geri.gezi, g.gezi, "gezi JSON'dan aynı okunur (bulut eşitlemesi)");
+  eq(L.kayitOku({ gezi: { ulkeler: { fr: "dün", de: "2026-12-01", "X!": "2026-12-01" }, kitalar: [], bolgeler: null } }).gezi,
+    { ulkeler: { de: "2026-12-01" }, kitalar: {}, bolgeler: {} }, "bozuk gezi temizlenir");
+  g.countries.jp = { box: 3, right: 3, wrong: 0, last: "", damga: "2026-12-10" };
+  eq(L.gorulenler(veri, g).map((d) => d.id), ["fr"], "pasaportta görüldü: damgasız ve oyundaki ülke");
+  eq([L.kitaNoktada(U.tr, 28.9, 41.0), L.kitaNoktada(U.tr, 32.8, 39.9), L.kitaNoktada(U.ru, 37.6, 55.7), L.kitaNoktada(U.ru, 104, 52),
+    L.kitaNoktada(U.eg, 31.2, 30.0), L.kitaNoktada(U.eg, 33.8, 28.5), L.kitaNoktada(U.fr, 2, 48)], ["eu", "as", "eu", "as", "af", "as", "eu"], "iki kıtalı ülkede dokunulan yerin kıtası");
+}
+
+// ---------- Keşfet verisi ----------
+const kes = JSON.parse(readFileSync(join(root, "dunya", "content", "kesfet.json"), "utf8"));
+const trh = JSON.parse(readFileSync(join(root, "dunya", "content", "turkiye.json"), "utf8"));
+ok(kes.schema === 1, "kesfet schema 1");
+// Yasaklı konular (sözcük başında; "bölümü" içindeki "ölüm" sayılmaz)
+const YASAK = /(?<![a-zçğıöşüâîû])(savaş|ölü[mn]|öldür|katliam|soykırım|terör|bomba|silah|asker|işgal|kan(?![a-zçğıöşü])|din(?![a-zçğıöşü])|dinî|cami|kilise|tapınak|mezar|peygamber|tanrı|allah|parti(?![a-zçğıöşü])|seçim|başkanı|kral|darbe|hapis|deprem|felaket|korku|canavar|zehir|hastalık|kürt|ermeni|ilhak|tartışmalı)/i;
+const METIN_UST = 110;
+const metinDenet = (m, w) => {
+  ok(typeof m === "string" && m.trim() === m && m.length >= 8 && m.length <= METIN_UST, w + ": metin 8-" + METIN_UST + " karakter (" + (m || "").length + ")");
+  ok(/[.!]$/.test(m), w + ": cümle noktayla biter");
+  ok(!YASAK.test(m), w + ": yasaklı konu yok: " + m);
+};
+for (const x of L.KITALAR) { const c = kes.kitalar[x.id]; ok(Array.isArray(c) && c.length >= 2 && c.length <= 3, x.id + ": kıtada 2-3 cümle"); c.forEach((m, i) => metinDenet(m, "kıta " + x.id + "/" + i)); }
+eq(Object.keys(kes.kitalar).sort(), L.KITALAR.map((x) => x.id).sort(), "yalnız bilinen kıtalar");
+for (const x of L.OKYANUSLAR) { const c = kes.okyanuslar[x.id]; ok(Array.isArray(c) && c.length >= 2 && c.length <= 3, x.id + ": okyanusta 2-3 cümle"); c.forEach((m, i) => metinDenet(m, "okyanus " + x.id + "/" + i)); }
+eq(Object.keys(kes.okyanuslar).sort(), L.OKYANUSLAR.map((x) => x.id).sort(), "yalnız bilinen okyanuslar");
+const kesU = Object.entries(kes.ulkeler);
+ok(kesU.length >= 60, "en az 60 ülkede ilginç bilgi: " + kesU.length);
+for (const [id, b] of kesU) {
+  const u = U[id];
+  ok(u && L.sorulur(u), id + ": bilgi, ülke listesindeki oyun ülkesinin kimliğiyle eşleşir (tartışmalı yerde bilgi yok)");
+  ok(Object.keys(b).every((x) => x === "dil" || x === "bilgiler"), id + ": yalnız dil ve bilgiler alanı");
+  ok(typeof b.dil === "string" && b.dil.length >= 4 && b.dil.length <= 60 && !YASAK.test(b.dil), id + ": dil");
+  ok(Array.isArray(b.bilgiler) && b.bilgiler.length >= 1 && b.bilgiler.length <= 2, id + ": 1-2 ilginç bilgi");
+  b.bilgiler.forEach((m, i) => { metinDenet(m, "ülke " + id + "/" + i); ok(m !== u.bilgi, id + ": pasaport bilgisinin tekrarı değil"); });
+}
+// Türkiye bölgeleri ve illeri
+const BOLGE_ID = ["marmara", "ege", "akdeniz", "icanadolu", "karadeniz", "doguanadolu", "guneydogu"];
+eq(kes.bolgeler.map((b) => b.id), BOLGE_ID, "7 coğrafi bölge");
+for (const b of kes.bolgeler) {
+  ok(/Bölgesi$/.test(b.ad) && b.kisa && /^#[0-9A-F]{6}$/.test(b.renk), b.id + ": ad, kısa ad, renk");
+  metinDenet(b.cumle.split(". ")[0] + (b.cumle.includes(". ") ? "." : ""), b.id + " cümle");
+  ok(!YASAK.test(b.cumle) && b.cumle.length <= 2 * METIN_UST, b.id + ": bölge cümlesi kısa ve uygun");
+  ok(b.sehirler.length >= 3 && b.sehirler.length <= 6 && b.yerler.length >= 2 && b.yerler.length <= 4, b.id + ": şehir ve ünlü yer sayısı");
+  for (const y of b.yerler) ok(!YASAK.test(y) && y.length <= 45, b.id + ": ünlü yer uygun: " + y);
+  ok(Array.isArray(b.etiket) && b.etiket.length === 2, b.id + ": etiket yeri");
+  const [x, y] = L.haritaya(hrt, b.etiket[0], b.etiket[1]), kt = trh.kutu;
+  ok(x >= kt[0] && x <= kt[2] && y >= kt[1] && y <= kt[3], b.id + ": etiket Türkiye'nin içinde");
+}
+const iller = Object.entries(kes.iller);
+eq(iller.length, 81, "81 il");
+eq(iller.map(([k]) => k).sort(), Array.from({ length: 81 }, (_, i) => String(i + 1).padStart(2, "0")), "plaka kodları 01-81");
+const say = {}; iller.forEach(([, v]) => { ok(BOLGE_ID.includes(v.bolge), v.ad + ": bölgesi var"); say[v.bolge] = (say[v.bolge] || 0) + 1; });
+eq(say, { akdeniz: 8, guneydogu: 9, ege: 8, doguanadolu: 14, karadeniz: 18, icanadolu: 13, marmara: 11 }, "bölgelerin il sayıları");
+eq([kes.iller["06"].ad, kes.iller["34"].ad, kes.iller["35"].ad, kes.iller["61"].bolge, kes.iller["63"].bolge], ["Ankara", "İstanbul", "İzmir", "karadeniz", "guneydogu"], "il adları ve bölgeleri");
+for (const b of kes.bolgeler) for (const sh of b.sehirler) ok(iller.some(([, v]) => v.ad === sh && v.bolge === b.id), b.id + ": büyük şehir " + sh + " bu bölgenin ili");
+// il sınırları
+ok(trh.schema === 1 && trh.carpan === 10 && /Natural Earth/.test(trh.kaynak), "turkiye.json kaynağı");
+eq(Object.keys(trh.yollar).sort(), Object.keys(kes.iller).sort(), "her ilin sınırı var");
+for (const [id, d] of Object.entries(trh.yollar)) ok(PATH.test(d), "il " + id + ": yol biçimi");
+const tk = hrt.kutular.tr, trk = trh.kutu;
+ok(Math.abs(trk[0] - tk[0]) < 8 && Math.abs(trk[2] - tk[2]) < 8 && Math.abs(trk[1] - tk[1]) < 8 && Math.abs(trk[3] - tk[3]) < 8, "il sınırları Türkiye'nin kutusuyla örtüşür");
+ok(statSync(join(root, "dunya", "content", "turkiye.json")).size < 60 * 1024, "turkiye.json 60 KB'den küçük");
+const readme = readFileSync(join(root, "README.md"), "utf8");
+ok(/Admin 1/.test(readme) && /Keşfet/.test(readme), "README: Keşfet ve il sınırı kaynağı");
+ok(/Türkiye il sınırları/.test(readFileSync(join(root, "dunya", "index.html"), "utf8")), "künye: il sınırları");
+
 // ---------- kabuk ve modül kaydı ----------
 const sw = readFileSync(join(root, "sw.js"), "utf8");
-for (const f of ["dunya/", "dunya/index.html", "dunya/app.js", "dunya/logic.js", "dunya/harita.js", "dunya/style.css", "dunya/content/ulkeler.json", "img/moduller/dunya.svg"]) {
+for (const f of ["dunya/", "dunya/index.html", "dunya/app.js", "dunya/logic.js", "dunya/harita.js", "dunya/style.css", "dunya/content/ulkeler.json", "dunya/content/kesfet.json", "dunya/content/turkiye.json", "img/moduller/dunya.svg"]) {
   ok(sw.includes('"' + f + '"'), "sw.js SHELL: " + f);
   ok(existsSync(join(root, f === "dunya/" ? "dunya/index.html" : f)), "dosya var: " + f);
 }
@@ -202,5 +282,15 @@ const html = readFileSync(join(root, "dunya", "index.html"), "utf8");
 for (const s of ["../shared/gulce.js", "logic.js", "harita.js", "app.js", "style.css"]) ok(html.includes(s), "index.html yükler: " + s);
 const veliApp = readFileSync(join(root, "veli", "app.js"), "utf8"), veliHtml = readFileSync(join(root, "veli", "index.html"), "utf8");
 ok(veliApp.includes('"gulce.dunya"') && veliHtml.includes("../dunya/logic.js") && veliHtml.includes('id="dunya"'), "veli kartı");
+
+// Keşfet ekranı ve geri ayarı
+const app = readFileSync(join(root, "dunya", "app.js"), "utf8");
+ok(html.includes('id="kesfet" class="screen fit"') && html.includes('id="kesfetKap"') && html.includes('id="kesfetPanel"'), "Keşfet ekranı sığma düzeninde");
+for (const k of ["kita", "ulke", "turkiye"]) ok(html.includes('data-k="' + k + '"'), "Keşfet katmanı: " + k);
+ok(/\["home", "oyun", "bitti", "pasaport", "kesfet"\]/.test(app), "Keşfet ekranlar listesinde");
+ok(/Geri\.ayarla\(id === "home" \? null : "Dünya Kâşifi"/.test(app), "Keşfet'te geri düğmesi \"‹ Dünya Kâşifi\"");
+ok(/Keşfet: Haritayı gez/.test(app) && /"🧭"/.test(app), "ana ekranda Keşfet kartı");
+ok(/L\.geziIsle\(kayit/.test(app) && /kaydet\(\)/.test(app), "dokunuş gezi olarak kaydedilir");
+ok(/soyle\(trMetin, true\)/.test(app) && /soyle\(o\.en\)/.test(app), "Türkçe metin Türkçe, İngilizce ad İngilizce sesle");
 
 console.log("test-dunya: " + n + " kontrol geçti (" + sorulan.length + " ülke, " + bayraklar.length + " bayrak, " + Object.keys(hrt.yollar).length + " harita yolu)");
