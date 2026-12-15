@@ -125,7 +125,7 @@
   }
 
   /* BİLSEM: son 5 oturumda başarısı %60'ın altında kalan soru türleri */
-  var BILSEM_TUR = { oruntu: "Örüntü", matris: "Tablo", analoji: "Şekil benzetme", farkli: "Farklı olan", sayi: "Sayı dizisi", kodlama: "Şifre çözme", ayna: "Ayna ve su", kup: "Küp sayma", "kup-cevir": "Küp çevirme", "kup-acinim": "Küp açınımı", hafiza: "Görsel hafıza" };
+  var BILSEM_TUR = { oruntu: "Örüntü", matris: "Tablo", analoji: "Şekil benzetme", farkli: "Farklı olan", sayi: "Sayı dizisi", kodlama: "Şifre çözme", ayna: "Ayna ve su", kup: "Küp sayma", "kup-cevir": "Küp çevirme", "kup-acinim": "Küp açınımı", hafiza: "Görsel hafıza", parca: "Kayıp parça" };
   function hardBilsem(d) {
     var sum = {};
     ((d && d.sessions) || []).slice(-5).forEach(function (s) {

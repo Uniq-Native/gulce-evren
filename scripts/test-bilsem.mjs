@@ -12,6 +12,7 @@ import vm from "node:vm";
 const require = createRequire(import.meta.url);
 const L = require(join(dirname(fileURLToPath(import.meta.url)), "..", "bilsem", "logic.js"));
 const K = require(join(dirname(fileURLToPath(import.meta.url)), "..", "shared", "kup3b.js"));
+const P = require(join(dirname(fileURLToPath(import.meta.url)), "..", "bilsem", "parca.js"));
 const S = require(join(dirname(fileURLToPath(import.meta.url)), "..", "sekil", "logic.js"));
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -55,7 +56,7 @@ for (let seed = 1; seed <= 1500; seed++) {
 for (let seed = 1; seed <= 300; seed++) {
   const full = L.exam("full", rng(seed)), short = L.exam("short", rng(seed + 7));
   ok(full.length === 40, "tam deneme 40 soru");
-  ok(short.length === 22, "kısa deneme 22 soru (11 türün her birinden 2)");
+  ok(short.length === 24, "kısa deneme 24 soru (12 türün her birinden 2)");
   for (const ex of [full, short]) {
     for (let i = 1; i < ex.length; i++) ok(ex[i].type !== ex[i - 1].type, "aynı tür art arda gelmez");
     ok(ex[0].level === 1 && ex[ex.length - 1].level === 3, "zorluk sona doğru artar");
@@ -329,5 +330,40 @@ const gorunebilir = (r, g) => K.DONMELER.some((R) => L.kcKey(L.kcGorunum(r, R)) 
   els.quitBtn.onclick();
   els.fullBtn.onclick(); while (timers.length) timers.shift()();
   ok(els.qAsk.hidden, "alıştırma açıkken de denemede yazı gizli");
+}
+// ---------- kayıp parça (bilsem/parca.js) ----------
+{
+  ok(typeof P.parca === "function" && L.TYPES.includes("parca") && L.TYPE_NAME.parca === "Kayıp parça" && L.TYPE_ICON.parca === "🧩", "parca.js yüklenir, tür kayıtlı");
+  ok(Object.values(L.FULL).reduce((a, b) => a + b, 0) === 40 && L.TYPES.length === 12 && L.TYPES.every((t) => L.FULL[t] >= 3), "tam 40 soru, 12 türün her birinden en az 3");
+  ok(L.SECS.parca >= 45 && L.SECS.parca <= 60, "kayıp parça süresi 45-60 sn");
+  const ince = (list) => P.ornek(list, 96, 68);   // 1 birimlik ızgara: üreticinin kullandığından bağımsız, daha ince
+  const turSay = {};
+  for (let seed = 1; seed <= 2000; seed++) for (const lv of [1, 2, 3]) {
+    const q = L.make("parca", lv, rng(seed * 13 + lv)), w = `parca/${lv}/seed ${seed}`, M = q.parca, d = M.delik;
+    // kesik parça resmin ve çerçevenin içinde
+    ok(d.x >= 0 && d.y >= 0 && d.x + d.w <= M.W && d.y + d.h <= M.H, w + ": delik resmin içinde");
+    const kab = Object.values(P.KABUK).find((k) => k.ad === M.kabuk);
+    ok(P.bolgeIcinde(kab, d.x, d.y, 0), w + ": delik çerçevenin (" + M.kabuk + ") içinde");
+    // doğru şık, resmin o bölgesiyle birebir aynı (resim modelinden yeniden kesilerek)
+    const bolge = ince(P.kes(M.resim, d.x, d.y)), dogru = ince(M.secenekler[q.answer]);
+    ok(P.fark(bolge, dogru) === 0, w + ": doğru parça resmin kesik bölgesi");
+    ok(M.turler[q.answer] === "dogru" && M.turler.filter((t) => t === "dogru").length === 1, w + ": tek doğru şık");
+    // çeldiriciler gerçekten farklı: hem doğrudan hem birbirinden (ince ızgarada en az 20 nokta)
+    const g = M.secenekler.map(ince);
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) ok(P.fark(g[i], g[j]) >= 20, w + ": şık " + i + " ile " + j + " ayrışır (" + M.turler[i] + "/" + M.turler[j] + ")");
+    // kesik yerde bir nokta sırası geçer, en az bir yarım şekil kenardan taşar
+    ok(/nokta sırası [a-zçğıöşü]+(-[a-zçğıöşü]+)+/.test(q.why) && /kenarda/.test(q.why), w + ": açıklama: " + q.why);
+    ok(!/NaN|undefined/.test(q.stem + q.solved + q.options.join("")), w + ": SVG düzgün");
+    ok(q.solved && q.solved.includes("parca-yer") && !q.solved.includes('fill="#F6F4EE"'), w + ": çözülmüş resimde parça yerinde");
+    // seviye: kolayda yalnız başka bölge; zorda ayna/ters ya da kayık sıra
+    if (lv === 1) ok(M.turler.every((t) => t === "dogru" || t === "uzak"), w + ": kolay çeldiriciler başka bölge");
+    if (lv === 3) ok(M.turler.some((t) => t === "ayna" || t === "ters") && M.turler.includes("kayik"), w + ": zorda ayna/ters ve kayık sıra");
+    M.turler.forEach((t) => { turSay[lv + t] = (turSay[lv + t] || 0) + 1; });
+  }
+  ok(turSay["1uzak"] === 6000, "kolayda hep başka bölge");
+  for (const t of ["yakin", "eksik", "fazla", "ayna", "ters", "kayik"]) ok((turSay["2" + t] || 0) + (turSay["3" + t] || 0) > 100, "çeldirici türü çıkıyor: " + t);
+  // ayna/ters simetrik parçada kullanılmaz: tamamen simetrik bir parça (tek ortada daire) aynasıyla aynıdır
+  const sim = [{ tur: "daire", parts: [{ k: "c", x: 48, y: 34, r: 20, renk: "mavi" }], kutu: [28, 14, 68, 54] }];
+  ok(P.fark(P.ornek(sim), P.ornek(P.aynala(sim))) === 0 && P.fark(P.ornek(sim), P.ornek(P.cevir180(sim))) === 0, "simetrik parçanın aynası aynı (bu yüzden üretici reddeder)");
 }
 console.log("BİLSEM testleri geçti: " + n + " kontrol");

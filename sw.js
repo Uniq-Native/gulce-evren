@@ -22,13 +22,14 @@
    Nova ile Dersler "Deneyle": PhET simülasyonları (dersler/phet/, her biri 1-5 MB) SHELL'de değil; yalnız katalog
    (dersler/content/deneyler.json) kabukta. Bir sim ilk açılınca önbelleğe girer, sonra internetsiz açılır.
    Şekil Atölyesi (sekil/): bütün dosyaları ve bulmaca içerikleri kurulumda iner, internetsiz oynanır; veli kartı sekil/logic.js'i yükler.
+   BİLSEM "Kayıp parça" soruları bilsem/parca.js'te üretilir ve çizilir (resim ve parçalar SVG, dosya indirilmez).
    Küp modeli (shared/kup3b.js: duruş, açınım katlama, izometrik çizim) BİLSEM "Küp çevirme" ve "Küp açınımı" soruları ile
    Şekil Atölyesi "Küp çevir" oyununda ortaktır; veli ekranı da yükler.
    Duygu Pusulası (duygu/): kabuk, içerik ve ARASAAC duygu resimleri (img/duygu/) kurulumda iner; nefes sesi Web Audio ile üretilir.
    Veli kartı duygu/logic.js'i yükler (yalnız haftalık sayılar).
    Piyano Stüdyosu (piyano/): kabuk ve şarkı listesi kurulumda iner; piyano örnekleri (piyano/ses/, ogg, Salamander CC BY 3.0)
    SHELL'de değil, ilk çalınışta önbelleğe girer. İnmemiş örnek yerine ses sentezlenir. Mikrofon sesi hiçbir isteğe girmez. */
-var VERSION = "gulce-v55";
+var VERSION = "gulce-v56";
 var SHELL = [
   "./", "index.html", "modules.json", "content/bilgi.json", "shared/bilgi.js", "manifest.webmanifest", "shared/gulce.js", "shared/mic.js", "shared/ui.css", "shared/bulut.js", "shared/bulut-ayar.js", "shared/guncelle.js", "shared/nova.js", "shared/kup3b.js",
   "icons/icon-192.png", "icons/icon-512.png",
@@ -39,7 +40,7 @@ var SHELL = [
   "veli/", "veli/index.html", "veli/app.js", "veli/hafta.js", "veli/grafik.js",
   "kelime/", "kelime/index.html", "kelime/app.js", "kelime/logic.js", "kelime/style.css", "kelime/content/kelimeler.json",
   "ses/", "ses/index.html", "ses/app.js", "ses/logic.js", "ses/style.css", "ses/content/dolch.json", "ses/content/phonics.json",
-  "bilsem/", "bilsem/index.html", "bilsem/app.js", "bilsem/logic.js", "bilsem/style.css",
+  "bilsem/", "bilsem/index.html", "bilsem/app.js", "bilsem/logic.js", "bilsem/parca.js", "bilsem/style.css",
   "okuma/", "okuma/index.html", "okuma/app.js", "okuma/hizala.js", "okuma/style.css", "okuma/content/hikayeler.json",
   "konusma/", "konusma/index.html", "konusma/app.js", "konusma/canli.js", "konusma/talimat.js", "konusma/oturum.js", "konusma/ses-worklet.js", "konusma/style.css",
   "dersler/", "dersler/index.html", "dersler/app.js", "dersler/logic.js", "dersler/style.css", "dersler/content/dersler.json", "dersler/content/deneyler.json",
