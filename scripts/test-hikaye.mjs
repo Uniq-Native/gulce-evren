@@ -27,8 +27,8 @@ ok(bozuk.kitaplar.length === 1 && bozuk.kitaplar[0].dil === "tr", "bozuk kitapla
 ok(bozuk.kitaplar[0].sayfalar[0].resim === null, "geçersiz banka kimliği (yol) reddedilir");
 ok(bozuk.kitaplar[0].sayfalar[1].resim && bozuk.kitaplar[0].sayfalar[1].resim.tur === "cizim", "çizim resmi okunur");
 ok(bozuk.sessions.length === 1 && bozuk.acik === null, "tarihsiz oturum ve olmayan açık kitap ayıklanır");
-const cokSayfa = H.oku({ kitaplar: [{ id: "k", sayfalar: Array.from({ length: 9 }, (_, i) => ({ metin: "s" + i })) }] });
-ok(cokSayfa.kitaplar[0].sayfalar.length === H.SAYFA_EN_COK, "6'dan fazla sayfa okunmaz");
+const cokSayfa = H.oku({ kitaplar: [{ id: "k", sayfalar: Array.from({ length: 60 }, (_, i) => ({ metin: "s" + i })) }] });
+ok(cokSayfa.kitaplar[0].sayfalar.length === H.SAYFA_EN_COK, "en çok SAYFA_EN_COK sayfa okunur");
 ok(H.oku({ kitaplar: [{ id: "k", kapak: "javascript:alert(1)" }] }).kitaplar[0].kapak === null, "kapak yalnız resim dataURL'si");
 ok(H.oku({ kitaplar: [{ id: "k", kapak: "data:image/jpeg;base64," + "A".repeat(H.KAPAK_UST) }] }).kitaplar[0].kapak === null, "sınırı aşan kapak okunmaz");
 
@@ -59,7 +59,7 @@ ok(r.ok && !r.yeni && k.sayfalar[0].kim === "ben", "sayfa değiştirilir");
 ["Mavi Ay'a gitmek istedi.", "Roketi bozuldu.", "Bir yıldız ona yardım etti.", "Mavi eve döndü ve çok mutlu oldu."].forEach((t, i) => H.sayfaYaz(k, i + 2, t, "nova"));
 H.sayfaYaz(k, 6, "Sonra uyudu.");
 ok(k.sayfalar.length === 6, "6 sayfa");
-ok(H.sayfaYaz(k, 7, "Fazla sayfa.").hata === "dolu", "7. sayfa yazılmaz");
+{ const kk = H.yeniKitap(H.oku(null), { dil: "tr" }); for (let i = 1; i <= H.SAYFA_EN_COK; i++) H.sayfaYaz(kk, i, "S" + i); ok(H.sayfaYaz(kk, H.SAYFA_EN_COK + 1, "Fazla.").hata === "dolu" && kk.sayfalar.length === H.SAYFA_EN_COK, "yalnız teknik emniyet sınırında durur"); }
 ok(H.sayfaSil(k, 6) && k.sayfalar.length === 5 && !H.sayfaSil(k, 9), "sayfa silinir; olmayan sayfa silinmez");
 let h = H.hazirMi(k);
 ok(!h.tamam && h.eksik.includes("baslik") && h.yazili === 5, "başlık yokken kitap bitmez");
@@ -123,7 +123,8 @@ a = H.aracIsle(d, ak, { ad: "sayfa_yaz", args: { no: 2 } });
 ok(!a.etki && /error/.test(a.yanit.result), "metinsiz sayfa_yaz hata yanıtı");
 for (let i = 4; i <= 6; i++) H.aracIsle(d, ak, { ad: "sayfa_yaz", args: { no: i, metin: "Sayfa " + i } });
 a = H.aracIsle(d, ak, { ad: "sayfa_yaz", args: { no: 7, metin: "Yedi" } });
-ok(!a.etki && /6 pages/.test(a.yanit.result) && ak.sayfalar.length === 6, "7. sayfa: hata yanıtı, kitap 6 sayfa");
+ok(a.etki && ak.sayfalar.length === 7, "7. sayfa da yazılır (sayfa sınırı yok)");
+ok(H.SAYFA_EN_COK >= 50, "teknik emniyet sınırı en az 50 sayfa");
 a = H.aracIsle(d, ak, { ad: "sayfa_yaz", args: { no: 2, metin: "Pırıl Mars'ta yaşarmış. Tel: 0532 111 22 33" } });
 ok(a.etki && !/\d{6}/.test(ak.sayfalar[1].metin.replace(/\s/g, "")), "araçla gelen telefon numarası süzülür");
 a = H.aracIsle(d, ak, { ad: "baslik_yaz", args: { baslik: "Pırıl'ın Yolculuğu" } });
@@ -144,7 +145,7 @@ ok(JSON.stringify(H.sayfalaraBol("Bir. İki! Üç? Dört. Beş.")) === JSON.stri
   ok(bk.sayfalar.length === 3 && r.etki.no === 1 && r.etki.son === 3 && /split/.test(r.yanit.result) && r.yanit.scheduling === "SILENT", "uzun metin sıradaki sayfalara bölünür");
   const uzun = Array.from({ length: 16 }, (_, i) => "Cümle " + i + ".").join(" ");
   H.aracIsle(bd, bk, { ad: "sayfa_yaz", args: { no: 1, metin: uzun } });
-  ok(bk.sayfalar.length === H.SAYFA_EN_COK, "bölme en çok 6 sayfa");
+  ok(bk.sayfalar.length === 8, "16 cümle 8 sayfaya bölünür (6 sınırı yok)");
 }
 ok(JSON.stringify(H.ARACLAR) === JSON.stringify(T.HIKAYE_ARACLARI), "araç adları talimat ve mantıkta aynı");
 
@@ -154,7 +155,7 @@ ok(/Captain Nova/.test(t) && /LANGUAGE: TURKISH/.test(t) && /Speak ONLY Turkish/
 ok(/ONE question at a time/.test(t), "talimat: her seferinde tek soru");
 ok(/HER story/.test(t) && /Do not push your own ideas/.test(t), "talimat: fikir dayatma yok, onun fikirleri");
 ok(/sayfa_yaz/.test(t) && /baslik_yaz/.test(t) && /hikaye_bitti/.test(t), "talimat: üç araç anılır");
-ok(/4 to 6 pages/.test(t), "talimat: 4-6 sayfa");
+ok(/at least 4 pages and NO upper limit/.test(t) && /does she want to go on/.test(t) && !/Never write more than/.test(t), "talimat: en az 4 sayfa, üst sınır yok");
 ok(/Kahramanı kim|kahramanı kim/i.test(t) && /Böyle mi yazalım/.test(t), "talimat: Türkçe örnek sorular");
 ok(/real people's full names/.test(t) && /school names, addresses, phone numbers/.test(t), "talimat: gerçek ad-soyad, okul, adres, telefon yazılmaz");
 ok(/scary or violent/.test(t) && /gentle/.test(t), "talimat: korkutucu/şiddet yumuşakça çevrilir");
@@ -166,7 +167,7 @@ ok(/THE STORY SO FAR/.test(t2) && /Page 2: Ay'a gitmiş\./.test(t2) && /Title: M
 const ten = T.hikayeTalimati({ ad: "Mira", dil: "en" });
 ok(/LANGUAGE: ENGLISH/.test(ten) && /A1-A2/.test(ten) && !/Gulje/.test(ten), "dil parametresi: İngilizce kip, başka ad");
 ok(/LANGUAGE: TURKISH/.test(T.hikayeTalimati({ dil: "fr" })), "bilinmeyen dil Türkçeye düşer");
-ok(T.hikayeTalimati({ sayfalar: Array(9).fill("x") }).split("\nPage ").length - 1 === 6, "talimatta en çok 6 sayfa");
+ok(T.hikayeTalimati({ sayfalar: Array(9).fill("x") }).split("\nPage ").length - 1 === 9, "yarım kitabın 9 sayfası da talimatta");
 const ar = T.hikayeAraclari();
 ok(ar.length === 3 && ar.every((x) => x.behavior === "NON_BLOCKING"), "araçlar NON_BLOCKING");
 const sy = ar.find((x) => x.name === "sayfa_yaz");

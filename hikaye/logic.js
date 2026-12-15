@@ -25,7 +25,8 @@
   "use strict";
 
   var KEY = "gulce.hikaye";
-  var SAYFA_EN_AZ = 4, SAYFA_EN_COK = 6, METIN_UST = 240, BASLIK_UST = 60;
+  /* Kurucu (15 Ara): sayfa sınırı olmasın, hikâye istediği kadar uzasın. 50 yalnız teknik emniyet (bulut kaydı ~400 KB). */
+  var SAYFA_EN_AZ = 4, SAYFA_EN_COK = 50, METIN_UST = 240, BASLIK_UST = 60;
   var KITAP_UST = 40, OTURUM_UST = 200, KAPAK_UST = 14000, BULUT_UST = 400000, SILINEN_UST = 200;
   var SAYFA_YAZ = "sayfa_yaz", BASLIK_YAZ = "baslik_yaz", BITTI = "hikaye_bitti";
   var DILLER = ["tr", "en"];

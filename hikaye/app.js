@@ -1,4 +1,4 @@
-/* Hikâye atölyesi: Gülce Captain Nova ile SESLİ ve Türkçe konuşarak 4-6 sayfalık kendi hikâyesini kurar; resimleri kendisi
+/* Hikâye atölyesi: Gülce Captain Nova ile SESLİ ve Türkçe konuşarak istediği uzunlukta (en az 4 sayfa) kendi hikâyesini kurar; resimleri kendisi
    çizer ya da Pratham Books resim bankasından seçer; biten kitap rafa girer, sayfa sayfa okunur ("Sesli oku": cihazın sesi).
    - Saf mantık logic.js (GulceHikaye), çizimler depo.js (IndexedDB, yalnız cihazda), tuval cizim.js.
    - Nova: oturum motoru konusma/oturum.js (aynı günlük Nova süresi, /token ve /sayac). Talimat konusma/talimat.js
