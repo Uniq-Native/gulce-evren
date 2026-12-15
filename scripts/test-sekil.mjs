@@ -1,7 +1,7 @@
 // Şekil Atölyesi testleri: node scripts/test-sekil.mjs
 // Tangram: her siluetin 7 parçalı örnek çözümü çizime tam oturur (her çeyrek üçgen bir kez, dışarı taşma yok), alan 8,
 // örtme denetimi ve mıknatıs. Pentomino: her bulmacanın örnek çözümü geçerli. Simetri: her resim eksene göre simetrik,
-// fark denetimi. Küp açınımı: 35 altılıdan 11'i. Kayıt, Uzay Yolculuğu yakıtı, veli kartı, modules.json, sw.js, sayfa.
+// fark denetimi. Küp açınımı: 35 altılıdan 11'i. Küp çevir: hamleler, en kısa yol (kaba kuvvetle), ipucu yolu, görev planı. Kayıt, Uzay Yolculuğu yakıtı, veli kartı, modules.json, sw.js, sayfa.
 import { createRequire } from "node:module";
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -153,10 +153,64 @@ for (let i = 0; i < 20; i++) {
   ok(q.secenekler.length === 4 && q.secenekler.filter((c) => S.kupOlur(c) !== q.ters).length === 1 && S.kupOlur(q.secenekler[q.cevap]) !== q.ters, "küp sorusu: tek doğru şık");
 }
 
+// ---------- küp çevir ----------
+{
+  const K = require(join(root, "shared", "kup3b.js"));
+  eq(Object.keys(S.CEVIR_HAMLE).sort(), ["asagi", "sag", "sol", "yukari"], "dört kaydırma yönü");
+  // dört hamle bütün 24 duruşa ulaşır
+  const uzak = {}; let kuyruk = [K.I]; uzak[K.anahtar(K.I)] = 0;
+  for (let i = 0; i < kuyruk.length; i++) for (const M of Object.values(S.CEVIR_HAMLE)) {
+    const Y = K.carp(M, kuyruk[i]), k = K.anahtar(Y);
+    if (!(k in uzak)) { uzak[k] = uzak[K.anahtar(kuyruk[i])] + 1; kuyruk.push(Y); }
+  }
+  eq(Object.keys(uzak).length, 24, "dört hamleyle 24 duruşun hepsine gidilir");
+  ok(Math.max(...Object.values(uzak)) <= 4, "en uzak duruş en çok 4 hamle");
+  ok(K.anahtar(K.carp(S.CEVIR_HAMLE.sag, S.CEVIR_HAMLE.sol)) === K.anahtar(K.I) && K.anahtar(K.carp(S.CEVIR_HAMLE.yukari, S.CEVIR_HAMLE.asagi)) === K.anahtar(K.I), "sağ-sol ve yukarı-aşağı birbirini geri alır");
+  // sağa kaydırınca sol görünen (ön) yüz sağa geçer, yukarı kaydırınca sol görünen yüz üste çıkar
+  const et = { U: "yildiz", D: "daire", F: "ucgen", B: "kare", R: "ay", L: "kalp" };
+  eq(S.cevirGorunum(et, K.I), { U: "yildiz", F: "ucgen", R: "ay" }, "başlangıç görünümü");
+  eq(S.cevirGorunum(et, S.CEVIR_HAMLE.sag), { U: "yildiz", F: "kalp", R: "ucgen" }, "sağa: topaç, ön sağa geçer");
+  eq(S.cevirGorunum(et, S.CEVIR_HAMLE.yukari), { U: "ucgen", F: "daire", R: "ay" }, "yukarı: takla, ön üste çıkar, alttaki öne gelir");
+  eq(S.cevirGorunum(et, S.CEVIR_HAMLE.asagi), { U: "kare", F: "yildiz", R: "ay" }, "aşağı: üstteki öne iner, arkadaki üste çıkar");
+  // kaba kuvvet: en kısa yol bütün hamle dizilerinden (4 hamleye kadar) bulunan en kısa ile aynı
+  const hamleler = Object.keys(S.CEVIR_HAMLE);
+  function kaba(gorev, R0) {
+    let kat = [R0];
+    for (let n = 0; n <= 4; n++) {
+      if (kat.some((M) => S.cevirTamam(gorev, M))) return n;
+      const yeni = []; for (const M of kat) for (const h of hamleler) yeni.push(K.carp(S.CEVIR_HAMLE[h], M));
+      kat = yeni;
+    }
+    return null;
+  }
+  for (let t = 0; t < 40; t++) {
+    const tur = S.cevirTur(Math.random);
+    eq(tur.length, 5, "turda 5 görev");
+    eq(new Set(Object.values(tur[0].etiket)).size, 6, "altı yüz altı farklı sembol");
+    ok(tur[0].tip === "ust" && tur[0].hedef.U === "yildiz", "ilk görev: yıldızı üste getir");
+    tur.forEach((g, i) => {
+      const [tip, lo, hi] = S.CEVIR_PLAN[i];
+      ok(g.tip === tip && g.enAz >= lo && g.enAz <= hi, "görev zorluğu plana uygun " + i);
+      ok(!S.cevirTamam(g, g.R0), "görev başta çözülmüş değil");
+      eq(kaba(g, g.R0), g.enAz, "en az hamle kaba kuvvetle aynı");
+      const e = S.cevirEnKisa(g, g.R0); let R = g.R0;
+      e.yol.forEach((h) => { R = K.carp(S.CEVIR_HAMLE[h], R); });
+      ok(e.n === g.enAz && S.cevirTamam(g, R), "ipucu yolu görevi en az hamlede çözer");
+      const cozumler = K.DONMELER.filter((M) => S.cevirTamam(g, M)).length;
+      eq(cozumler, g.tip === "ust" ? 4 : 1, "hedef duruş sayısı (" + g.tip + ")");
+      ok(typeof S.cevirMetin(g) === "string" && S.cevirMetin(g).length > 5, "görev metni");
+    });
+  }
+  ok(S.cevirMetin({ tip: "ust", hedef: { U: "yildiz" } }) === "Yıldızı üste getir.", "görev metni: yıldızı üste getir");
+  for (const ad of S.CEVIR_AD) ok(/^<svg/.test(S.cevirSembolSvg(ad, true)) && /^#[0-9A-F]{6}$/.test(S.CEVIR_SEMBOL[ad].renk), "sembol çizimi " + ad);
+  eq(new Set(S.CEVIR_AD.map((a) => S.CEVIR_SEMBOL[a].renk)).size, 6, "her sembolün rengi ayrı (renk + sembol)");
+}
+
 // ---------- kayıt ----------
-eq(S.oku(null), { v: 1, tangram: {}, pentomino: {}, simetri: {}, kup: { tur: 0, dogru: 0, toplam: 0, date: "" }, sessions: [] }, "boş kayıt");
+const Y = require(join(root, "yolculuk", "logic.js"));
+eq(S.oku(null), { v: 1, tangram: {}, pentomino: {}, simetri: {}, kup: { tur: 0, dogru: 0, toplam: 0, date: "" }, cevir: { tur: 0, gorev: 0, enKisa: 0, date: "" }, sessions: [] }, "boş kayıt");
 eq(S.oku({ tangram: { a: { done: true, date: "bozuk", hint: -2 }, b: { done: false } }, sessions: [{ date: "x" }, { date: "2026-12-12" }] }),
-  { v: 1, tangram: { a: { done: true, date: "", hint: 0 } }, pentomino: {}, simetri: {}, kup: { tur: 0, dogru: 0, toplam: 0, date: "" }, sessions: [{ date: "2026-12-12" }] }, "bozuk kayıt temizlenir");
+  { v: 1, tangram: { a: { done: true, date: "", hint: 0 } }, pentomino: {}, simetri: {}, kup: { tur: 0, dogru: 0, toplam: 0, date: "" }, cevir: { tur: 0, gorev: 0, enKisa: 0, date: "" }, sessions: [{ date: "2026-12-12" }] }, "bozuk kayıt temizlenir");
 let c = S.cozuldu(null, "tangram", "ev", 2, "2026-12-12", { time: "10:00", secs: 95.4 });
 ok(c.ilk && c.kayit.tangram.ev.hint === 2 && c.kayit.sessions[0].secs === 95 && c.kayit.sessions[0].tur === "tangram", "ilk çözüm");
 c = S.cozuldu(c.kayit, "tangram", "ev", 0, "2026-12-13");
@@ -167,13 +221,19 @@ c = S.cozuldu(c.kayit, "pentomino", "p01", 0, "2026-12-14");
 c = S.cozuldu(c.kayit, "simetri", "s01", 1, "2026-12-14");
 const kb = S.kupBitti(c.kayit, 5, 6, "2026-12-15");
 eq(kb.kayit.kup, { tur: 1, dogru: 5, toplam: 6, date: "2026-12-15" }, "küp turu");
+const cb = S.cevirBitti(kb.kayit, 5, 3, 2, "2026-12-16", { time: "09:30", secs: 200.6 });
+eq(cb.kayit.cevir, { tur: 1, gorev: 5, enKisa: 3, date: "2026-12-16" }, "küp çevir turu");
+eq(cb.kayit.sessions[cb.kayit.sessions.length - 1], { date: "2026-12-16", tur: "cevir", id: "tur", hint: 2, dogru: 3, toplam: 5, time: "09:30", secs: 201 }, "küp çevir oturumu");
+eq(S.cevirBitti(cb.kayit, 5, 9, 0, "2026-12-16").kayit.cevir.enKisa, 8, "en kısa sayısı görev sayısını aşmaz");
+ok(S.oku(cb.kayit).cevir.tur === 1 && S.oku({ cevir: { tur: -3, date: "x" } }).cevir.tur === 0, "küp çevir kaydı okunur, bozuğu temizlenir");
+eq(Y.gunlukYakit(["gulce.sekil"], { "gulce.sekil": cb.kayit })["2026-12-16"], ["gulce.sekil"], "küp çevir turu yakıt verir");
+eq(S.ozet({ tangram: TG, pentomino: PN, simetri: SM }, cb.kayit, "2026-12-16").cevir.tur, 1, "özet: küp çevir");
 let kk = null; for (let i = 0; i < 320; i++) kk = S.cozuldu(kk, "simetri", "s01", 0, "2026-12-12").kayit;
 ok(kk.sessions.length === 300, "oturum listesi 300 ile sınırlı");
 ok(S.acik(TG.siluetler, {}, 2) && !S.acik(TG.siluetler, {}, 3) && S.acik(TG.siluetler, { [TG.siluetler[2].id]: {} }, 3), "açılma kuralı");
 const oz = S.ozet({ tangram: TG, pentomino: PN, simetri: SM }, kb.kayit, "2026-12-14");
 eq([oz.tangram.cozulen, oz.tangram.toplam, oz.pentomino.cozulen, oz.simetri.cozulen, oz.simetri.ipucsuz, oz.ipucu, oz.bugun, oz.kup.tur],
   [1, TG.siluetler.length, 1, 1, 0, 1, 3, 1], "özet");
-const Y = require(join(root, "yolculuk", "logic.js"));
 eq(Y.gunlukYakit(["gulce.sekil"], { "gulce.sekil": kb.kayit }), { "2026-12-12": ["gulce.sekil"], "2026-12-13": ["gulce.sekil"], "2026-12-14": ["gulce.sekil"], "2026-12-15": ["gulce.sekil"] }, "çözümler yakıt verir");
 
 // ---------- modules.json, sw.js, sayfa, veli ----------
@@ -185,19 +245,24 @@ eq(reg.homeOrder.slice(0, 5), ["konusma", "dersler", "kelime", "okuma", "bilsem"
 ok(reg.homeOrder.includes("sekil"), "homeOrder'da");
 const sw = readFileSync(join(root, "sw.js"), "utf8");
 const shell = JSON.parse(sw.match(/var SHELL = (\[[\s\S]*?\]);/)[1]);
-for (const f of ["sekil/", "sekil/index.html", "sekil/app.js", "sekil/logic.js", "sekil/tangram.js", "sekil/pentomino.js", "sekil/simetri.js", "sekil/kup.js", "sekil/style.css",
+for (const f of ["sekil/", "sekil/index.html", "sekil/app.js", "sekil/logic.js", "sekil/tangram.js", "sekil/pentomino.js", "sekil/simetri.js", "sekil/kup.js", "sekil/cevir.js", "sekil/style.css", "shared/kup3b.js",
   "sekil/content/tangram.json", "sekil/content/pentomino.json", "sekil/content/simetri.json", "img/moduller/sekil.svg"]) {
   ok(shell.includes(f), "sw.js SHELL: " + f);
   ok(f.endsWith("/") || existsSync(join(root, f)), "dosya var: " + f);
 }
 const html = readFileSync(join(root, "sekil", "index.html"), "utf8");
 ok(!/https?:\/\/(?!www\.w3\.org)/.test(html), "sayfa dış kaynağa bağlanmıyor");
-for (const s of ["../shared/gulce.js", "logic.js", "tangram.js", "pentomino.js", "simetri.js", "kup.js", "app.js"]) ok(html.includes('src="' + s + '"'), "sayfa yükler: " + s);
-for (const f of ["app.js", "tangram.js", "pentomino.js", "simetri.js", "kup.js"]) {
+for (const s of ["../shared/gulce.js", "../shared/kup3b.js", "logic.js", "tangram.js", "pentomino.js", "simetri.js", "kup.js", "cevir.js", "app.js"]) ok(html.includes('src="' + s + '"'), "sayfa yükler: " + s);
+ok(html.indexOf("../shared/kup3b.js") < html.indexOf('src="logic.js"'), "küp modeli mantıktan önce yüklenir");
+for (const f of ["app.js", "tangram.js", "pentomino.js", "simetri.js", "kup.js", "cevir.js"]) {
   const t = readFileSync(join(root, "sekil", f), "utf8");
   ok(!/localStorage\./.test(t), f + " localStorage'a doğrudan yazmaz (Gulce.store)");
 }
 const veliApp = readFileSync(join(root, "veli", "app.js"), "utf8"), veliHtml = readFileSync(join(root, "veli", "index.html"), "utf8");
 ok(veliApp.includes('"gulce.sekil"') && veliHtml.includes("../sekil/logic.js") && veliHtml.includes('id="sekil"'), "veli kartı");
+ok(veliHtml.indexOf("../shared/kup3b.js") >= 0 && veliHtml.indexOf("../shared/kup3b.js") < veliHtml.indexOf("../sekil/logic.js"), "veli ekranı küp modelini sekil/logic.js'ten önce yükler");
+ok(veliApp.includes("Küp çevir"), "veli kartında küp çevir");
+const bilsemHtml = readFileSync(join(root, "bilsem", "index.html"), "utf8");
+ok(bilsemHtml.indexOf("../shared/kup3b.js") >= 0 && bilsemHtml.indexOf("../shared/kup3b.js") < bilsemHtml.indexOf('src="logic.js"'), "BİLSEM sayfası küp modelini yükler");
 
 console.log("test-sekil: " + n + " kontrol geçti (" + TG.siluetler.length + " tangram, " + PN.bulmacalar.length + " pentomino, " + SM.seviyeler.length + " simetri)");

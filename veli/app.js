@@ -12,7 +12,7 @@
    Piyano Stüdyosu: "gulce.piyano" (piyano/logic.js özet): bu haftanın pratik dakikası, öğrenilen notalar, çalışılan şarkılar.
    Aile yarışması: "gulce.yarisma" (yarisma/logic.js özet): son oyunlar. Veli cihazında "Aile yarışmasına katıl" düğmesi
    yarisma/?katil=1'i açar (Gülce tablette "Ailemi davet et" ile oda açınca). ?sahte=1 ile deneme kanalı.
-   Şekil Atölyesi: "gulce.sekil" (sekil/logic.js özet): tangram, pentomino, simetri çözülen sayısı, ipucu, küp açınımı doğruları.
+   Şekil Atölyesi: "gulce.sekil" (sekil/logic.js özet): tangram, pentomino, simetri çözülen sayısı, ipucu, küp açınımı doğruları, küp çevir turları.
    Gülce'nin kitapları: biten hikâye kitapları salt okunur okuyucuda (resimler buluttaki hikayeResim belgelerinden).
    Duygu Pusulası: "gulce.duygu" (duygu/logic.js haftalik): bu hafta kaç nefes molası ve kaç etkinlik. Duygu içeriği gösterilmez
    (kayıtta da yoktur); çocuğun günlük duygu seçimi tabletteki yerel anahtarda kalır, burada okunmaz. */
@@ -44,7 +44,7 @@
     return ((d && d.sessions) || []).filter(function (s) { return s && s.date; }).map(function (s) {
       if (key === "gulce.rover") return { key: key, date: s.date, time: s.time || "", total: 0, correct: 0, secs: Number(s.secs) || 0, title: roverAdi(s.level) };
       if (key === "gulce.sekil") return { key: key, date: s.date, time: s.time || "", total: Number(s.toplam) || 0, correct: Number(s.dogru) || 0, secs: Number(s.secs) || 0,
-        title: ({ tangram: "Tangram", pentomino: "Pentomino", simetri: "Simetri", kup: "Küp açınımı" })[s.tur] || "" };
+        title: ({ tangram: "Tangram", pentomino: "Pentomino", simetri: "Simetri", kup: "Küp açınımı", cevir: "Küp çevir" })[s.tur] || "" };
       if (key === "gulce.piyano") return { key: key, date: s.date, time: s.time || "", total: Number(s.soru) || 0, correct: Number(s.dogru) || 0, secs: Number(s.secs) || 0, title: PIYANO_TUR[s.tur] || "" };
       if (key === "gulce.dersler") return { key: key, date: s.date, time: s.time || "", total: Number(s.soru) || 0, correct: Number(s.dogru) || 0, secs: Number(s.secs) || 0, title: dersAdi(s.ders) };
       return { key: key, date: s.date, time: s.time || "", total: Number(key === "gulce.stats" ? s.asked : s.total) || 0, correct: Number(s.correct) || 0, secs: Number(s.secs) || 0, title: s.title || "" };
@@ -125,7 +125,7 @@
   }
 
   /* BİLSEM: son 5 oturumda başarısı %60'ın altında kalan soru türleri */
-  var BILSEM_TUR = { oruntu: "Örüntü", matris: "Tablo", analoji: "Şekil benzetme", farkli: "Farklı olan", sayi: "Sayı dizisi", kodlama: "Şifre çözme", ayna: "Ayna ve su", kup: "Küp sayma", hafiza: "Görsel hafıza" };
+  var BILSEM_TUR = { oruntu: "Örüntü", matris: "Tablo", analoji: "Şekil benzetme", farkli: "Farklı olan", sayi: "Sayı dizisi", kodlama: "Şifre çözme", ayna: "Ayna ve su", kup: "Küp sayma", "kup-cevir": "Küp çevirme", hafiza: "Görsel hafıza" };
   function hardBilsem(d) {
     var sum = {};
     ((d && d.sessions) || []).slice(-5).forEach(function (s) {
@@ -463,6 +463,7 @@
       var ipsuz = o.tangram.ipucsuz + o.pentomino.ipucsuz + o.simetri.ipucsuz;
       var c = [ipsuz + " bulmaca ipucusuz", o.ipucu + " ipucu kullandı"];
       if (o.kup.toplam) c.push("Küp açınımı: " + o.kup.dogru + "/" + o.kup.toplam + " doğru (" + o.kup.tur + " tur)");
+      if (o.cevir && o.cevir.tur) c.push("Küp çevir: " + o.cevir.tur + " tur, " + o.cevir.enKisa + "/" + o.cevir.gorev + " görev en kısa yoldan");
       if (o.bugun) c.push("Bugün " + o.bugun + " bulmaca");
       box.appendChild(cipler(c, "ok"));
     });
