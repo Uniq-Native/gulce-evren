@@ -54,7 +54,12 @@ html, body { overflow-x: hidden; }
 .kontrol { flex: none; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; }
 .kontrol .key { padding: clamp(10px, 1.8vh, 15px) 10px; font-size: clamp(15px, 2.1vh, 18px); white-space: nowrap; }
 .kontrol .calistir { font-size: clamp(17px, 2.5vh, 21px); }
-.kontrol .nova-dugme { grid-column: 1 / -1; padding: clamp(6px, 1.1vh, 10px) 10px; font-size: 15px; background: rgba(155,140,255,.18);
+/* Nova düğmesi ve şeridi aynı hücre, aynı yükseklik: yer değiştirme yok (kurucu: bitince yanlışlıkla Nova yeniden çağrılıyordu) */
+.kontrol .nova-dugme, .kontrol .nova-bar { grid-column: 1 / -1; height: 52px; box-sizing: border-box; }
+.kontrol .nova-bar { padding: 4px 8px; overflow: hidden; }
+.kontrol .nova-bar .nova-yazi span { -webkit-line-clamp: 1; }
+.kontrol .nova-dugme:disabled { opacity: .45; }
+.kontrol .nova-dugme { padding: clamp(6px, 1.1vh, 10px) 10px; font-size: 15px; background: rgba(155,140,255,.18);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 3px 0 #2B2470; color: #DCD6FF; }
 .kod { min-height: 0; min-width: 0; padding: 0; overflow: hidden; position: relative; }
 .blok-alan { position: absolute; inset: 0; }

@@ -404,10 +404,17 @@
     if (izinKapali) return "Mikrofon izni kapalı, Captain Nova seni duyamıyor. (Adres çubuğundaki simge → Site settings → Microphone → Allow)";
     return "";
   }
-  function novaDugme() { $("novaBtn").hidden = novaAktif(); }
+  /* Nova gidince düğme aynı yerde yeniden görünür; 2,5 sn basılmaz ki "Bitir"e ikinci dokunuş Nova'yı yeniden çağırmasın */
+  var novaKilitSaat = 0;
+  function novaDugme() {
+    var b = $("novaBtn"), aktif = novaAktif(), az = b.hidden && !aktif;
+    b.hidden = aktif;
+    if (az) { b.disabled = true; clearTimeout(novaKilitSaat); novaKilitSaat = setTimeout(function () { b.disabled = false; }, 2500); }
+  }
   $("novaBtn").addEventListener("click", function () {
     var engel = novaEngeli();
     if (engel) { mesaj(engel + " Sen yine oynamaya devam edebilirsin.", "yeni"); return; }
+    $("novaBtn").hidden = true; /* şerit aynı hücreye girer; ikisi bir an bile alt alta durmaz */
     $("novaBar").hidden = false; $("novaBar").setAttribute("data-durum", "izin"); $("novaDurum").textContent = NOVA_YAZI.izin;
     K.baslat();
   });
