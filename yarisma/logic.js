@@ -18,16 +18,27 @@
                   yakın kenarlı "hangisi farklı", büyüyen/iki kurallı örüntü
        muzik      hangi ses en ince (Web Audio ile çalınır), nota sırası (Do Re Mi), sorular.json çalgı ve müzik bilgisi
        saat       SVG analog saat; çocuk: tam, buçuk, çeyrek (sözle), yetişkin: 5 dakikalık okuma ve "… dakika sonra"
+       fen        Fen Bilimleri, sorular.json (elle yazılmış); çocuk: MEB 3. sınıf Fen Bilimleri üniteleri, yetişkin biraz daha zor
+       hayat      Hayat Bilgisi, sorular.json (elle yazılmış); çocuk: MEB 3. sınıf Hayat Bilgisi üniteleri, yetişkin biraz daha zor
+   - Konu seçimi: "karisik" (bütün açık konular) ya da en çok 3 konu; çoklu seçim "matematik+uzay" gibi KATEGORILER
+     sırasıyla yazılır (konuAnahtari). Çoklu ve karışık oyunda turun konusu oyun başında karıştırılan sıradan döner
+     (karisikSira), aynı konu art arda gelmez. Karışık seçilince öteki konular kalkar, bir konu seçilince karışık kalkar
+     (konuSec); 4. konu eklenmez, nazik uyarı verilir.
    - Soru nesnesi (oda belgesinde veli cihazına da aynen gider): { id, kategori, seviye, tur, baslik, metin, gorsel?,
      cizim? (cizim.js verisi), ses? ({notalar:[midi]}), secenekler:[metin], secenekGorsel?:[yol], secenekCizim?:[cizim],
      dogru, aciklama, sureMs }. secenekGorsel/secenekCizim varsa şıklar resim olarak çizilir.
-   - Adalet: herkes kendi seviyesindeki soruyu cevaplar; hız puanı yok (yalnız doğruya 10 puan), çocuğun süresi uzun.
+   - Zorluk (Kolay / Orta / Zor, varsayılan Orta): oyunda herkes aynı soruyu aynı sürede cevaplar; hız puanı yok (yalnız
+     doğruya 10 puan). Kolay = çocuk seviyesi üreticileri, Orta = yetişkin seviyesi, Zor = matematik ve saatte daha zor
+     üretici, elle yazılmış konularda "zor" listesi (yoksa Orta ile aynı). Aynı tablette doğru cevap tur sonunda,
+     herkes cevaplayınca gösterilir (app.js).
    - Aynı tablet oyunu: sırayla, oyuncu başına N tur. Tek kişilik oyun (tek:true): yalnız çocuk, isteğe bağlı süre,
      kategori+tur sayısı başına kişisel rekor, yanlışların tekrarı. İki cihaz odası: Gülce tablette, veli kendi cihazında; aynı
      turda ikisi aynı anda kendi sorusunu cevaplar. Oda durum makinesi burada (odaKur, katilimUygula, turBaslat, cevapKaydet,
      turTamamMi, turKapat, bitir, eskiMi); ağ katmanı yarisma/kanal.js.
    - Kayıt "gulce.yarisma": { sessions: [{date, time, oyuncular:[ad], kazanan, kategori, mod: "tablet"|"iki-cihaz"|"tek",
      puan:[sayı], dogru?, toplam?}], oyuncular: [{ad, seviye}], rekorlar: {"<kategori>/<tur>": {dogru, toplam, date}} }
+     kategori tek konu ("uzay"), "karisik" ya da çoklu seçim ("matematik+uzay"); rekor anahtarı da aynı biçimde
+     ("matematik+uzay/5"), eski tek konulu anahtarlar olduğu gibi geçerli.
    Tarayıcıda window.GulceYarisma, Node'da module.exports (scripts/test-yarisma.mjs). */
 (function (root, factory) {
   var api = factory();
@@ -41,6 +52,8 @@
     { id: "matematik", ad: "Çarpma ve bölme", kisa: "Matematik", ikon: "×" },
     { id: "kelime", ad: "İngilizce kelime", kisa: "Kelime", ikon: "Aa" },
     { id: "turkce", ad: "Türkçe", kisa: "Türkçe", ikon: "Ç" },
+    { id: "fen", ad: "Fen Bilimleri", kisa: "Fen Bilimleri", ikon: "🔬" },
+    { id: "hayat", ad: "Hayat Bilgisi", kisa: "Hayat Bilgisi", ikon: "🏡" },
     { id: "bilgi", ad: "Genel kültür", kisa: "Genel kültür", ikon: "?" },
     { id: "uzay", ad: "Uzay", kisa: "Uzay", ikon: "✦" },
     { id: "dunya", ad: "Bayraklar", kisa: "Dünya", ikon: "⚑" },
@@ -51,11 +64,18 @@
     { id: "saat", ad: "Saat okuma", kisa: "Saat", ikon: "◷" }
   ];
   var KARISIK = { id: "karisik", ad: "Karışık", kisa: "Karışık", ikon: "★" };
-  var SEVIYELER = { cocuk: { ad: "Çocuk", secenek: 3, sureMs: 30000 }, yetiskin: { ad: "Yetişkin", secenek: 4, sureMs: 20000 } };
+  /* Soru seviyeleri (üreticilerin dili). Oyunda seçilen zorluk bunlardan birine eşlenir (ZORLUKLAR). */
+  var SEVIYELER = { cocuk: { ad: "Çocuk", secenek: 3, sureMs: 30000 }, yetiskin: { ad: "Yetişkin", secenek: 4, sureMs: 25000 },
+    zor: { ad: "Zor", secenek: 4, sureMs: 25000 } };
+  /* Oyunun zorluğu: herkes aynı soruyu aynı sürede cevaplar. Kolay = eski çocuk düzeyi, Orta = eski yetişkin düzeyi,
+     Zor = matematik ve saatte daha zor üretici, elle yazılmış soruların "zor" listesi (Fen, Hayat); ötekilerde Orta ile aynı. */
+  var ZORLUKLAR = [{ id: "kolay", ad: "Kolay", seviye: "cocuk" }, { id: "orta", ad: "Orta", seviye: "yetiskin" }, { id: "zor", ad: "Zor", seviye: "zor" }];
+  var VARSAYILAN_ZORLUK = "orta";
   var PUAN = 10;
   var ODA_OMRU = 2 * 3600 * 1000;      /* oda 2 saat sonra eski sayılır, silinir */
   var VELI_PAYI = 3000;                /* veli cevabı ağdan gelir: süre bitiminden sonra 3 sn daha kabul */
   var TUR_SECENEK = [3, 5, 8];
+  var EN_COK_KONU = 3;                 /* çoklu konu seçiminde üst sınır */
 
   /* ---------------- yardımcılar ---------------- */
 
@@ -85,7 +105,10 @@
     var s = String(ad == null ? "" : ad).replace(/[^A-Za-zÇĞİÖŞÜçğıöşü \-]/g, "").replace(/\s+/g, " ").trim().slice(0, 12).trim();
     return s ? s.charAt(0).toLocaleUpperCase("tr-TR") + s.slice(1) : "";
   }
-  function seviyeOf(s) { return s === "yetiskin" ? "yetiskin" : "cocuk"; }
+  function seviyeOf(s) { return s === "yetiskin" || s === "zor" ? s : "cocuk"; }
+  function zorlukOf(z) { return z === "kolay" || z === "zor" ? z : VARSAYILAN_ZORLUK; }
+  function zorlukSeviye(z) { z = zorlukOf(z); for (var i = 0; i < ZORLUKLAR.length; i++) if (ZORLUKLAR[i].id === z) return ZORLUKLAR[i].seviye; return "yetiskin"; }
+  function zorlukAdi(z) { z = zorlukOf(z); return ZORLUKLAR.filter(function (x) { return x.id === z; })[0].ad; }
 
   /* Doğru cevap + çeldiriciler → karışık seçenekler */
   function secenekKur(rnd, dogru, celdiriciler, n) {
@@ -243,7 +266,7 @@
   /* Çocuğa sorulan duygu resimleri (yüzü açık, kelimesi tanıdık); yetişkine görseli olan hepsi */
   var DUYGU_COCUK = ["mutlu", "uzgun", "kizgin", "korkmus", "saskin", "heyecanli", "sikilmis", "gururlu", "utanmis", "yorgun",
     "merakli", "igrenmis", "sakin", "yalniz", "sevilmis", "endiseli"];
-  var ELLE_KATEGORI = ["bilgi", "uzay", "hayvan", "turkce", "duygu", "muzik"];
+  var ELLE_KATEGORI = ["bilgi", "uzay", "hayvan", "turkce", "duygu", "muzik", "fen", "hayat"];
   var GORSEL_RE = /^(img\/(kelime|yolculuk|duygu)\/[a-z0-9-]+\.webp|dunya\/bayrak\/[a-z]{2}\.svg)$/;
 
   function havuzKur(veri) {
@@ -301,9 +324,9 @@
     /* elle yazılmış sorular: geçersiz satır sessizce atlanır (test hepsini ayrıca denetler) */
     var sorular = obj(veri.sorular);
     ELLE_KATEGORI.forEach(function (kat) {
-      h.elle[kat] = { cocuk: [], yetiskin: [] };
+      h.elle[kat] = { cocuk: [], yetiskin: [], zor: [] };
       h.baslik[kat] = String(obj(sorular.varsayilanBaslik)[kat] || "Soru");
-      ["cocuk", "yetiskin"].forEach(function (sev) {
+      ["cocuk", "yetiskin", "zor"].forEach(function (sev) {
         var gor = {};
         dizi(obj(sorular[kat])[sev]).forEach(function (it) {
           if (!elleGecerli(it, sev) || gor[it.id]) return;
@@ -343,7 +366,7 @@
       switch (k.id) {
         case "matematik": case "sekil": case "saat": case "muzik": return true;
         case "kelime": return h.kelime.cocuk.length >= 8 && h.kelime.yetiskin.length >= 8;
-        case "turkce": return e("turkce", "cocuk") >= 8 && e("turkce", "yetiskin") >= 8;
+        case "turkce": case "fen": case "hayat": return e(k.id, "cocuk") >= 8 && e(k.id, "yetiskin") >= 8;
         case "bilgi": return e("bilgi", "cocuk") >= 8 && h.bilgi.length >= 8;
         case "uzay": return (h.uzayResim.cocuk.length + e("uzay", "cocuk")) >= 8 && (h.uzayResim.yetiskin.length + h.uzayBilgi.length) >= 8;
         case "dunya": return h.ulke.cocuk.length >= 8 && h.ulke.yetiskin.length >= 8;
@@ -367,6 +390,17 @@
       a = tam(rnd, 2, 10); b = tam(rnd, 2, 10);
       if (bolme) { dogru = b; metin = (a * b) + " ÷ " + a + " = ?"; id = "m:" + (a * b) + "/" + a; cel = [b + 1, b - 1, b + 2, b - 2, a]; }
       else { dogru = a * b; metin = a + " × " + b + " = ?"; id = "m:" + Math.min(a, b) + "x" + Math.max(a, b); cel = [a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b, dogru + 1, dogru - 1]; }
+    } else if (seviye === "zor") {
+      if (bolme) {
+        b = tam(rnd, 3, 9); a = tam(rnd, Math.ceil(1000 / b), Math.floor(9999 / b)); dogru = a;
+        metin = (a * b) + " ÷ " + b + " = ?"; id = "m:" + (a * b) + "/" + b; cel = [a + 1, a - 1, a + 10, a - 10, a + 100, a - 100];
+      } else if (rnd() < 0.5) {
+        a = tam(rnd, 101, 499); b = tam(rnd, 3, 9); dogru = a * b; metin = a + " × " + b + " = ?"; id = "m:" + a + "x" + b;
+        cel = [dogru + b, dogru - b, dogru + 10, dogru - 10, dogru + 100, dogru - 100];
+      } else {
+        a = tam(rnd, 21, 59); b = tam(rnd, 21, 59); dogru = a * b; metin = a + " × " + b + " = ?"; id = "m:" + Math.min(a, b) + "x" + Math.max(a, b);
+        cel = [dogru + a, dogru - a, dogru + b, dogru - b, dogru + 10, dogru - 10];
+      }
     } else if (bolme) {
       b = tam(rnd, 3, 9); a = tam(rnd, Math.ceil(100 / b), Math.floor(999 / b)); dogru = a;
       metin = (a * b) + " ÷ " + b + " = ?"; id = "m:" + (a * b) + "/" + b; cel = [a + 1, a - 1, a + 10, a - 10, a + 2, a - 2];
@@ -459,7 +493,7 @@
 
   /* Elle yazılmış soru (sorular.json) */
   function elle(rnd, seviye, h, kullanilan, kat) {
-    var havuz = h.elle[kat] ? h.elle[kat][seviye] : [], n = SEVIYELER[seviye].secenek;
+    var havuz = h.elle[kat] ? h.elle[kat][seviye] || [] : [], n = SEVIYELER[seviye].secenek;
     var it = adayAl(rnd, havuz, kullanilan, function (x) { return "e:" + kat + ":" + x.id; });
     if (!it) return null;
     var s = secenekKur(rnd, it.d, karistir(rnd, it.y), n);
@@ -606,11 +640,13 @@
       q = soruTaban("st:" + h + ":" + d, "saat", seviye, "saat", "Saat kaç?", "");
       q.cizim = { t: "saat", s: h, d: d }; q.aciklama = saatYaz(h, d) + " · " + saatSoz(h, d).toLocaleLowerCase("tr-TR");
     } else {
-      var dk = 5 * tam(rnd, 0, 11), sonra = rnd() < 0.35 ? sec(rnd, [10, 15, 20, 25, 35, 40, 45]) : 0;
+      var zor = seviye === "zor";
+      var dk = zor ? tam(rnd, 0, 59) : 5 * tam(rnd, 0, 11);
+      var sonra = rnd() < (zor ? 0.45 : 0.35) ? sec(rnd, zor ? [7, 13, 18, 24, 35, 42, 48, 55] : [10, 15, 20, 25, 35, 40, 45]) : 0;
       var top = (h % 12) * 60 + dk + sonra, h2 = bas12(Math.floor(top / 60) % 12 || 12), d2 = top % 60;
-      var swH = dk === 0 ? 12 : dk / 5, swD = (h % 12) * 5;
-      cel = sonra ? [saatYaz(h2, (d2 + 5) % 60), saatYaz(bas12(h2 + 1), d2), saatYaz(h, d2), saatYaz(h2, (d2 + 55) % 60), saatYaz(bas12(h2 - 1), d2)]
-        : [saatYaz(swH, swD), saatYaz(h, (dk + 5) % 60), saatYaz(h, (dk + 55) % 60), saatYaz(bas12(h + 1), dk), saatYaz(bas12(h - 1), dk)];
+      var swH = dk === 0 ? 12 : bas12(Math.floor(dk / 5) || 12), swD = (h % 12) * 5, adim = zor ? 1 : 5;
+      cel = sonra ? [saatYaz(h2, (d2 + adim) % 60), saatYaz(bas12(h2 + 1), d2), saatYaz(h, d2), saatYaz(h2, (d2 + 60 - adim) % 60), saatYaz(bas12(h2 - 1), d2)]
+        : [saatYaz(swH, swD), saatYaz(h, (dk + adim) % 60), saatYaz(h, (dk + 60 - adim) % 60), saatYaz(bas12(h + 1), dk), saatYaz(bas12(h - 1), dk)];
       cel = (sonra ? karistir(rnd, cel) : [cel[0]].concat(karistir(rnd, cel.slice(1))));
       s = secenekKur(rnd, saatYaz(h2, d2), cel, n);
       q = soruTaban("st:" + h + ":" + dk + (sonra ? "+" + sonra : ""), "saat", seviye, "saat", sonra ? "Bu saatten " + sonra + " dakika sonra saat kaç olur?" : "Saat kaç?", "");
@@ -691,7 +727,7 @@
     switch (kategori) {
       case "matematik": return [matematikU];
       case "kelime": return [kelime];
-      case "turkce": return [elleU("turkce")];
+      case "turkce": case "fen": case "hayat": return [elleU(kategori)];
       case "bilgi": return c ? [elleU("bilgi")] : [function (rnd, s, h, k) { return boslukHavuzdan(rnd, s, h.bilgi, k, "bilgi", "b"); }];
       case "uzay":
         if (c) return [function (rnd, s, h, k) { return resimSorusu(rnd, s, h.uzayResim.cocuk, k); }, elleU("uzay")];
@@ -714,29 +750,78 @@
   }
 
   /* Bir soru üretir. kullanilan: {soruId: kategori} (oyun boyunca tekrar yok; kategorinin havuzu biterse yalnız o kategori sıfırlanır). */
+  /* Zor seviyesinin kendi üreticisi olan konular: matematik, saat; elle yazılmışlarda "zor" listesi yeterliyse */
+  function zorVar(h, kategori) {
+    if (kategori === "matematik" || kategori === "saat") return true;
+    return !!(h && h.elle && h.elle[kategori] && h.elle[kategori].zor.length >= 8);
+  }
   function soruUret(h, kategori, seviye, rnd, kullanilan) {
     seviye = seviyeOf(seviye); kullanilan = kullanilan || {};
     if (!h) return null;
-    var q = null;
+    var q = null, uretSev = seviye === "zor" && !zorVar(h, kategori) ? "yetiskin" : seviye;
     for (var deneme = 0; deneme < 2 && !q; deneme++) {
-      var l = karistir(rnd, ureticiler(kategori, seviye));
-      for (var i = 0; i < l.length && !q; i++) q = l[i](rnd, seviye, h, kullanilan);
+      var l = karistir(rnd, ureticiler(kategori, uretSev));
+      for (var i = 0; i < l.length && !q; i++) q = l[i](rnd, uretSev, h, kullanilan);
       /* havuz bitti: bu kategorinin kullanılanlarını unut (uzun oyunda tekrar kaçınılmaz) */
       if (!q) Object.keys(kullanilan).forEach(function (k) { if (kullanilan[k] === kategori) delete kullanilan[k]; });
     }
-    if (q) kullanilan[q.id] = kategori;
+    if (q) { kullanilan[q.id] = kategori; q.seviye = seviye; q.sureMs = SEVIYELER[seviye].sureMs; }
     return q;
   }
 
-  /* Karışık oyunun konu sırası: oyun başında bir kez karıştırılır (11 konunun hepsi sırayla gelir) */
-  function karisikSira(rnd, acik) {
-    var l = acik && acik.length ? acik : KATEGORILER;
-    return karistir(rnd, l.map(function (k) { return k.id; }));
+  /* ---- konu seçimi (karışık ya da en çok 3 konu) ---- */
+  function katIndex(id) { for (var i = 0; i < KATEGORILER.length; i++) if (KATEGORILER[i].id === id) return i; return -1; }
+  /* Kayıttaki kategori yazısından konu listesi: "karisik" ya da geçersiz → [] (karışık), "uzay" → ["uzay"],
+     "matematik+uzay" → ["matematik", "uzay"]. Bilinmeyen ve tekrarlanan konular atılır, en çok 3, KATEGORILER sırasıyla. */
+  function konuListesi(kategori) {
+    var gor = {}, l = String(kategori == null ? "" : kategori).split("+").filter(function (id) {
+      if (katIndex(id) < 0 || gor[id]) return false;
+      gor[id] = 1; return true;
+    });
+    l.sort(function (a, b) { return katIndex(a) - katIndex(b); });
+    return l.length > EN_COK_KONU ? [] : l;
   }
-  /* Karışık oyunda turun kategorisi: tur sırasıyla döner (aynı turda herkese aynı kategori). sira: karisikSira sonucu */
+  /* Konu listesinden kayıt yazısı: [] → "karisik", ["uzay"] → "uzay", ["uzay", "matematik"] → "matematik+uzay" */
+  function konuAnahtari(konular) {
+    var l = konuListesi(dizi(konular).join("+"));
+    return l.length ? l.join("+") : "karisik";
+  }
+  /* Konu düğmesine dokunuş. secili: seçili konular ([] = karışık). Dönüş { secili, uyari }:
+     "karisik" → [] (öteki seçimler kalkar); seçili konu → çıkar (son konu çıkınca karışığa döner);
+     yeni konu → eklenir (karışık kalkar); 3 konu doluyken yeni konu eklenmez, uyari: "en-cok". */
+  function konuSec(secili, id) {
+    var l = konuListesi(dizi(secili).join("+"));
+    if (id === KARISIK.id) return { secili: [], uyari: null };
+    if (katIndex(id) < 0) return { secili: l, uyari: null };
+    if (l.indexOf(id) >= 0) return { secili: l.filter(function (x) { return x !== id; }), uyari: null };
+    if (l.length >= EN_COK_KONU) return { secili: l, uyari: "en-cok" };
+    return { secili: konuListesi(l.concat([id]).join("+")), uyari: null };
+  }
+  /* Ekranda konu adı: "Karışık", "Uzay", "Matematik + Uzay" */
+  function konuAdi(kategori) {
+    var l = konuListesi(kategori);
+    if (!l.length) return KARISIK.kisa;
+    return l.map(function (id) { return KATEGORILER[katIndex(id)].kisa; }).join(" + ");
+  }
+
+  /* Konu sırası: oyun başında bir kez karıştırılır. Karışıkta açık konuların hepsi, çoklu seçimde seçilenler
+     (açık olanlar) sırayla gelir; turlar bu sırada döner, aynı konu art arda gelmez. */
+  function karisikSira(rnd, acik, kategori) {
+    var l = acik && acik.length ? acik : KATEGORILER;
+    var ids = l.map(function (k) { return k.id; }), sec = konuListesi(kategori);
+    if (sec.length) {
+      var acikSec = sec.filter(function (id) { return ids.indexOf(id) >= 0; });
+      ids = acikSec.length ? acikSec : ids;
+    }
+    return karistir(rnd, ids);
+  }
+  /* Turun kategorisi: tek konuda hep o; karışık ve çoklu seçimde tur sırasıyla döner (aynı turda herkese aynı konu).
+     sira: karisikSira sonucu */
   function turKategorisi(kategori, tur, acik, sira) {
-    if (kategori !== "karisik") return kategori;
+    var sec = konuListesi(kategori);
+    if (sec.length === 1) return sec[0];
     if (sira && sira.length) return sira[tur % sira.length];
+    if (sec.length) return sec[tur % sec.length];
     var l = acik && acik.length ? acik : KATEGORILER;
     return l[tur % l.length].id;
   }
@@ -753,9 +838,11 @@
     var oy = dizi(ayar.oyuncular).map(function (o) { return { ad: adTemizle(o && o.ad), seviye: seviyeOf(o && o.seviye) }; })
       .filter(function (o) { return o.ad; }).slice(0, tek ? 1 : 4);
     if (oy.length < (tek ? 1 : 2)) return null;
-    if (tek) oy[0].seviye = "cocuk";
+    var zorluk = zorlukOf(ayar.zorluk);
+    /* herkes aynı soruyu alır: oyuncunun seviyesi oyunun zorluğundan gelir */
+    oy.forEach(function (o) { o.seviye = zorlukSeviye(zorluk); });
     var tur = TUR_SECENEK.indexOf(Number(ayar.turSayisi)) >= 0 ? Number(ayar.turSayisi) : 5;
-    return { oyuncular: oy, kategori: ayar.kategori || "karisik", turSayisi: tur, tur: 0, sira: 0, tek: tek, sureli: tek ? ayar.sureli === true : true,
+    return { oyuncular: oy, kategori: konuAnahtari(konuListesi(ayar.kategori)), zorluk: zorluk, seviye: zorlukSeviye(zorluk), turSayisi: tur, tur: 0, sira: 0, tek: tek, sureli: tek ? ayar.sureli === true : true,
       puan: oy.map(function () { return 0; }), dogru: oy.map(function () { return 0; }), yanlislar: [], bitti: false };
   }
   /* Sıradaki oyuncu cevapladı: puanı yaz, sırayı ilerlet. Dönüş: kazanılan puan.
@@ -793,12 +880,15 @@
 
   /* ---------------- kayıt ---------------- */
 
-  function oturum(oyuncular, puan, kategori, mod, tarih, saat) {
+  /* zorluk verilirse oturuma yazılır (eski kayıtlarda yok: o oyunlar kişiye göre seviyeliydi) */
+  function oturum(oyuncular, puan, kategori, mod, tarih, saat, zorluk) {
     var k = kazananlar(puan);
-    return { date: tarih, time: saat || "", oyuncular: oyuncular.map(function (o) { return adTemizle(o.ad); }),
+    var ot = { date: tarih, time: saat || "", oyuncular: oyuncular.map(function (o) { return adTemizle(o.ad); }),
       kazanan: k.length > 1 ? "berabere" : adTemizle(oyuncular[k[0]].ad), kategori: kategori, mod: mod, puan: puan.slice() };
+    if (zorluk) ot.zorluk = zorlukOf(zorluk);
+    return ot;
   }
-  var REKOR_RE = /^[a-z]+\/\d+$/;
+  var REKOR_RE = /^[a-z]+(\+[a-z]+){0,2}\/\d+(\/(orta|zor))?$/;
   function rekorlarOku(r) {
     var out = {};
     Object.keys(obj(r)).forEach(function (k) {
@@ -825,14 +915,20 @@
     if (oyuncular) k.oyuncular = oyuncular.map(function (o) { return { ad: adTemizle(o.ad), seviye: seviyeOf(o.seviye) }; }).filter(function (o) { return o.ad; }).slice(0, 4);
     return k;
   }
-  function rekorAnahtari(kategori, tur) { return String(kategori) + "/" + Number(tur); }
+  /* "uzay/5", "karisik/3", "matematik+uzay/8/orta" (konu sırası seçim sırasından bağımsız). Kolay oyunun anahtarı
+     eski biçimdedir (eski tek kişilik oyunlar çocuk seviyesiydi = Kolay, rekorları olduğu gibi geçerli); Orta ve Zor ekli. */
+  function rekorAnahtari(kategori, tur, zorluk) {
+    var z = zorluk == null ? "kolay" : zorlukOf(zorluk);
+    return konuAnahtari(konuListesi(kategori)) + "/" + Number(tur) + (z === "kolay" ? "" : "/" + z);
+  }
   /* Tek kişilik oyunun kaydı: oturum (mod "tek", dogru/toplam) + kategori ve tur sayısı başına rekor.
      Rekor: daha çok doğru (ilk oyunda en az bir doğru). Dönüş: { kayit, yeniRekor, onceki (eski rekor ya da null), rekor } */
   function tekKaydet(v, oyun, tarih, saat) {
     var k = kayitOku(v);
-    var dogru = oyun.dogru[0], toplam = oyun.turSayisi, an = rekorAnahtari(oyun.kategori, toplam);
+    var dogru = oyun.dogru[0], toplam = oyun.turSayisi, an = rekorAnahtari(oyun.kategori, toplam, oyun.zorluk);
     var ot = { date: tarih, time: saat || "", oyuncular: [adTemizle(oyun.oyuncular[0].ad)], kazanan: "", kategori: oyun.kategori, mod: "tek",
       puan: [oyun.puan[0]], dogru: dogru, toplam: toplam, sureli: !!oyun.sureli };
+    if (oyun.zorluk) ot.zorluk = zorlukOf(oyun.zorluk);
     k.sessions = k.sessions.concat([ot]).slice(-100);
     var onceki = k.rekorlar[an] || null, yeni = dogru > 0 && (!onceki || dogru > onceki.dogru);
     if (yeni) k.rekorlar[an] = { dogru: dogru, toplam: toplam, date: tarih };
@@ -869,14 +965,14 @@
   function odaKur(kod, ayar, simdi) {
     ayar = obj(ayar);
     if (!KOD_RE.test(String(kod))) return null;
-    var tablet = obj(ayar.tablet), veli = obj(ayar.veli);
+    var tablet = obj(ayar.tablet), veli = obj(ayar.veli), zorluk = ayar.zorluk ? zorlukOf(ayar.zorluk) : null;
     return {
-      v: 1, kod: String(kod), durum: "bekliyor", olusturma: simdi, guncel: simdi,
-      kategori: ayar.kategori || "karisik", turSayisi: TUR_SECENEK.indexOf(Number(ayar.turSayisi)) >= 0 ? Number(ayar.turSayisi) : 5,
+      v: 1, kod: String(kod), durum: "bekliyor", olusturma: simdi, guncel: simdi, zorluk: zorluk,
+      kategori: konuAnahtari(konuListesi(ayar.kategori)), turSayisi: TUR_SECENEK.indexOf(Number(ayar.turSayisi)) >= 0 ? Number(ayar.turSayisi) : 5,
       acik: dizi(ayar.acik),
       oyuncular: [
-        { ad: adTemizle(tablet.ad) || "Gülce", seviye: seviyeOf(tablet.seviye || "cocuk"), yer: "tablet" },
-        { ad: adTemizle(veli.ad) || "Baba", seviye: seviyeOf(veli.seviye || "yetiskin"), yer: "veli" }
+        { ad: adTemizle(tablet.ad) || "Gülce", seviye: zorluk ? zorlukSeviye(zorluk) : seviyeOf(tablet.seviye || "cocuk"), yer: "tablet" },
+        { ad: adTemizle(veli.ad) || "Baba", seviye: zorluk ? zorlukSeviye(zorluk) : seviyeOf(veli.seviye || "yetiskin"), yer: "veli" }
       ],
       veliKatildi: false, tur: -1, faz: null, baslangic: 0, sorular: {}, cevaplar: {}, puan: [0, 0], dogru: [0, 0], gecmis: []
     };
@@ -965,7 +1061,9 @@
   }
 
   return {
-    ANAHTAR: ANAHTAR, KATEGORILER: KATEGORILER, KARISIK: KARISIK, SEVIYELER: SEVIYELER, PUAN: PUAN, ODA_OMRU: ODA_OMRU,
+    ANAHTAR: ANAHTAR, KATEGORILER: KATEGORILER, KARISIK: KARISIK, EN_COK_KONU: EN_COK_KONU,
+    ZORLUKLAR: ZORLUKLAR, VARSAYILAN_ZORLUK: VARSAYILAN_ZORLUK, zorlukOf: zorlukOf, zorlukSeviye: zorlukSeviye, zorlukAdi: zorlukAdi,
+    konuListesi: konuListesi, konuAnahtari: konuAnahtari, konuSec: konuSec, konuAdi: konuAdi, SEVIYELER: SEVIYELER, PUAN: PUAN, ODA_OMRU: ODA_OMRU,
     VELI_PAYI: VELI_PAYI, TUR_SECENEK: TUR_SECENEK, UZAY_COCUK: UZAY_COCUK, UZAY_YETISKIN: UZAY_YETISKIN,
     rastgele: rastgele, karistir: karistir, adTemizle: adTemizle, seviyeOf: seviyeOf,
     sayiBosluk: sayiBosluk, sayiCeldirici: sayiCeldirici, sayiYaz: sayiYaz,

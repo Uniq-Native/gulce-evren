@@ -27,7 +27,8 @@ const bilgi = json("content/bilgi.json"), duraklar = json("yolculuk/content/dura
 const kelimeler = json("kelime/content/kelimeler.json"), kelimeGorsel = json("img/kelime/index.json"), ulkeler = json("dunya/content/ulkeler.json");
 const sorular = json("yarisma/content/sorular.json"), duygular = json("duygu/content/duygular.json");
 const h = L.havuzKur({ bilgi, duraklar, durakAdlari: Y.DURAKLAR, kelimeler, kelimeGorsel, ulkeler, sorular, duygular });
-const TUM = ["matematik", "kelime", "turkce", "bilgi", "uzay", "dunya", "hayvan", "duygu", "sekil", "muzik", "saat"];
+const TUM = ["matematik", "kelime", "turkce", "fen", "hayat", "bilgi", "uzay", "dunya", "hayvan", "duygu", "sekil", "muzik", "saat"];
+const SEVLER = ["cocuk", "yetiskin", "zor"];
 const ulkeById = {}; ulkeler.ulkeler.forEach((u) => { ulkeById[u.id] = u; });
 
 // --- havuz
@@ -62,7 +63,7 @@ for (const id of cocukUlke) {
 // --- elle yazılmış sorular (sorular.json)
 const duyguByAd = {}; duygular.duygular.forEach((d) => { duyguByAd[d.tr] = d; });
 for (const kat of L.ELLE_KATEGORI) {
-  for (const sev of ["cocuk", "yetiskin"]) {
+  for (const sev of SEVLER) {
     const l = (sorular[kat] && sorular[kat][sev]) || [];
     eq(h.elle[kat][sev].length, l.length, kat + "/" + sev + ": her elle soru geçerli");
     ok(new Set(l.map((x) => x.id)).size === l.length, kat + "/" + sev + ": id tekil");
@@ -79,6 +80,22 @@ for (const kat of L.ELLE_KATEGORI) {
   }
 }
 for (const kat of L.ELLE_KATEGORI) ok(h.elle[kat].cocuk.length >= 20, kat + ": çocuğa en az 20 elle soru");
+// Fen Bilimleri ve Hayat Bilgisi: üç düzeyde 40+ elle yazılmış soru, görselsiz, ekrana sığan uzunlukta
+for (const kat of ["fen", "hayat"]) {
+  for (const sev of SEVLER) {
+    const l = sorular[kat][sev];
+    ok(l.length >= 40 && h.elle[kat][sev].length === l.length, kat + "/" + sev + ": 40+ geçerli soru (" + l.length + ")");
+    for (const it of l) {
+      ok(!it.g && it.s.length <= 90 && it.d.length <= 30 && it.y.every((y) => y.length <= 30), kat + "/" + sev + "/" + it.id + ": görselsiz, kısa");
+      ok(/[?]$/.test(it.s.trim()), kat + "/" + sev + "/" + it.id + ": soru cümlesi");
+      ok(new Set(it.y.map((y) => y.toLocaleLowerCase("tr-TR"))).size === it.y.length, kat + "/" + sev + "/" + it.id + ": yanlış şıklar tekrarsız");
+    }
+  }
+  ok(L.KATEGORILER.some((k) => k.id === kat) && L.kategoriler(h).some((k) => k.id === kat), kat + ": konu listesinde ve açık");
+}
+eq([L.KATEGORILER.find((k) => k.id === "fen").ikon, L.KATEGORILER.find((k) => k.id === "hayat").ikon], ["🔬", "🏡"], "yeni konu ikonları");
+for (const [kat, id, d] of [["fen", "goz", "Göz"], ["fen", "ses-bosluk", "Hayır, yayılamaz"], ["hayat", "acil-112", "112"], ["hayat", "baskent", "Ankara"], ["hayat", "bolge-sayi", "7"], ["hayat", "il-sayi", "81"]])
+  ok(SEVLER.some((sev) => sorular[kat][sev].some((x) => x.id === id && x.d === d)), "doğru cevap denetimi: " + kat + "/" + id);
 for (const kat of ["hayvan", "turkce", "duygu", "muzik"]) ok(h.elle[kat].yetiskin.length >= 25, kat + ": yetişkine en az 25 elle soru");
 ok(h.elle.bilgi.cocuk.length >= 30 && h.elle.turkce.cocuk.length >= 30 && h.elle.turkce.yetiskin.length >= 30 && h.elle.hayvan.yetiskin.length >= 30, "tek kaynaklı havuzlar 30+");
 
@@ -120,7 +137,9 @@ function soruDenetle(q, kat, sev, w) {
   }
   // soru nesnesi JSON'dan (oda belgesi) aynen geçer
   eq(JSON.parse(JSON.stringify(q)), q, w + ": JSON ile serileşir");
-  const elleIt = /^e:/.test(q.id) ? (sorular[kat][sev] || []).find((x) => "e:" + kat + ":" + x.id === q.id) : null;
+  /* zor listesi olmayan konuda Zor, Orta (yetişkin) havuzundan gelir */
+  const elleHavuz = sev === "zor" && !((sorular[kat] || {}).zor || []).length ? "yetiskin" : sev;
+  const elleIt = /^e:/.test(q.id) ? (sorular[kat][elleHavuz] || []).find((x) => "e:" + kat + ":" + x.id === q.id) : null;
   if (/^e:/.test(q.id)) {
     ok(elleIt, w + ": elle soru sorular.json'da " + q.id);
     eq([q.tur, q.metin, cevap], ["elle", elleIt.s, elleIt.d], w + ": elle sorunun doğru cevabı");
@@ -133,7 +152,8 @@ function soruDenetle(q, kat, sev, w) {
     const a = +m[1], b = +m[3], sonuc = m[2] === "×" ? a * b : a / b;
     ok(Number.isInteger(sonuc) && String(sonuc) === cevap, w + ": işlemin sonucu doğru " + q.metin + " " + cevap);
     if (sev === "cocuk") ok(m[2] === "×" ? a <= 10 && b <= 10 : b <= 10 && a / b <= 10 && a <= 100, w + ": çocukta çarpım tablosu içinde");
-    else ok(m[2] === "×" ? a >= 11 : a >= 100, w + ": yetişkinde iki basamaklı çarpma / üç basamaklı bölme");
+    else if (sev === "yetiskin") ok(m[2] === "×" ? a >= 11 : a >= 100 && a < 1000, w + ": yetişkinde iki basamaklı çarpma / üç basamaklı bölme");
+    else ok(m[2] === "×" ? (a >= 101 || (a >= 21 && b >= 21)) : a >= 1000, w + ": zorda üç basamaklı × bir basamaklı, iki basamaklı × iki basamaklı, dört basamaklı bölme");
   } else if (kat === "kelime") {
     const kw = kelimeById[q.id.slice(2)];
     ok(kw, w + ": kelime bankada " + q.id);
@@ -158,7 +178,7 @@ function soruDenetle(q, kat, sev, w) {
       else { eq(q.tur, "resim", w + ": bayrak sorusu"); }
     }
   } else if (q.tur === "bosluk") {
-    ok(sev === "yetiskin", w + ": sayı tahmini yalnız yetişkinde");
+    ok(sev !== "cocuk", w + ": sayı tahmini yalnız Orta ve Zor'da");
     ok(kaynakMi(q.aciklama), w + ": cümle depodaki doğrulanmış içerikten: " + q.aciklama);
     eq(q.metin.split("____").length, 2, w + ": tek boşluk");
     eq(q.metin.replace("____", cevap), q.aciklama, w + ": doğru cevap cümlenin kendisi");
@@ -169,7 +189,7 @@ function soruDenetle(q, kat, sev, w) {
     ok(d && q.gorsel === "img/yolculuk/" + d.id + ".webp", w + ": resim ve ad aynı durak");
     ok((sev === "cocuk" ? L.UZAY_COCUK : L.UZAY_YETISKIN).includes(d.id), w + ": seviyeye uygun gök cismi");
   } else if (kat === "hayvan") {
-    ok(sev === "cocuk" && q.tur === "resim", w + ": resimli hayvan sorusu yalnız çocukta");
+    ok(sev === "cocuk" && q.tur === "resim", w + ": resimli hayvan sorusu yalnız Kolay'da");
     const x = L.HAYVAN_RESIM.find((a) => "h:" + a.id === q.id);
     ok(x && cevap === x.ad && q.gorsel === kelimeGorsel[x.id], w + ": resim ve ad aynı hayvan");
     const gr = q.secenekler.map((ad) => { const a = L.HAYVAN_RESIM.find((b) => b.ad === ad); return a.g || a.id; });
@@ -197,12 +217,12 @@ function soruDenetle(q, kat, sev, w) {
       const periyot = (f) => [1, 2, 3].find((p) => p < s5.length - 1 && s5.every((x, i) => i < p || f(x) === f(s5[i - p])));
       const pk = periyot((x) => x.k), pr = periyot((x) => x.r);
       const artan = s5.every((x, i) => i === 0 || L.SEKIL_KENAR[x.k] === L.SEKIL_KENAR[s5[i - 1].k] + 1);
-      if (artan && sev === "yetiskin") eq([L.SEKIL_KENAR[d.k], d.r], [L.SEKIL_KENAR[s5[s5.length - 1].k] + 1, s5[0].r], w + ": artan örüntü");
+      if (artan && sev !== "cocuk") eq([L.SEKIL_KENAR[d.k], d.r], [L.SEKIL_KENAR[s5[s5.length - 1].k] + 1, s5[0].r], w + ": artan örüntü");
       else { ok(pk && pr, w + ": tekrarlayan örüntü"); eq([d.k, d.r], [s5[s5.length - pk].k, s5[s5.length - pr].r], w + ": örüntünün devamı doğru"); }
       if (sev === "cocuk") ok(s5.every((x, i) => i < pk || (x.k === s5[i - pk].k && x.r === s5[i - pk].r)), w + ": çocukta tek kural (şekil ve renk birlikte)");
     } else if (/toplam/.test(q.baslik)) {
       eq(Number(cevap), q.cizim.o.reduce((a, x) => a + L.SEKIL_KENAR[x.k], 0), w + ": toplam kenar");
-      ok(sev === "yetiskin", w + ": toplam yalnız yetişkinde");
+      ok(sev !== "cocuk", w + ": toplam yalnız Orta ve Zor'da");
     } else if (/kenar/.test(q.baslik)) {
       eq(Number(cevap), L.SEKIL_KENAR[q.cizim.k], w + ": kenar sayısı");
       ok(sev === "cocuk" ? L.SEKIL_KENAR[q.cizim.k] <= 6 : L.SEKIL_KENAR[q.cizim.k] >= 5, w + ": seviyeye uygun şekil");
@@ -216,7 +236,7 @@ function soruDenetle(q, kat, sev, w) {
       ok([0, 15, 30, 45].includes(c.d), w + ": çocukta tam, buçuk, çeyrek");
       eq(cevap, L.saatSoz(c.s, c.d), w + ": saatin sözle söylenişi");
     } else {
-      ok(c.d % 5 === 0, w + ": 5 dakikalık");
+      if (sev === "yetiskin") ok(c.d % 5 === 0, w + ": Orta'da 5 dakikalık");
       const m = /(\d+) dakika sonra/.exec(q.baslik), ek = m ? +m[1] : 0, top = (c.s % 12) * 60 + c.d + ek;
       eq(cevap, L.saatYaz(Math.floor(top / 60) % 12 || 12, top % 60), w + ": okunan saat");
     }
@@ -245,7 +265,7 @@ function soruDenetle(q, kat, sev, w) {
 }
 
 for (const kat of TUM) {
-  for (const sev of ["cocuk", "yetiskin"]) {
+  for (const sev of SEVLER) {
     for (let tohum = 1; tohum <= 40; tohum++) {
       const rnd = L.rastgele(tohum * 7919 + kat.length), kullanilan = {}, idler = [];
       for (let t = 0; t < 8; t++) {
@@ -259,8 +279,8 @@ for (const kat of TUM) {
 }
 // Her kategori ve seviyede en az 30 soru tekrarsız gelir (kullanılanlar sıfırlanmadan)
 for (const kat of TUM) {
-  for (const sev of ["cocuk", "yetiskin"]) {
-    const rnd = L.rastgele(kat.length * 31 + (sev === "cocuk" ? 1 : 2)), kullanilan = {}, idler = new Set();
+  for (const sev of SEVLER) {
+    const rnd = L.rastgele(kat.length * 31 + SEVLER.indexOf(sev) + 1), kullanilan = {}, idler = new Set();
     for (let t = 0; t < 30; t++) {
       const q = L.soruUret(h, kat, sev, rnd, kullanilan);
       ok(q && !idler.has(q.id), kat + "/" + sev + ": 30 soruda tekrar yok (" + t + ")");
@@ -333,12 +353,81 @@ eq([0, 1, 2, 3, 4, 5].map((t) => L.turKategorisi("karisik", t, L.KATEGORILER)), 
 eq(L.turKategorisi("karisik", 1, [{ id: "matematik" }, { id: "uzay" }]), "uzay", "karışık yalnız açık kategorilerden");
 eq(L.turKategorisi("uzay", 3), "uzay", "tek konu");
 
+// --- çoklu konu seçimi (en çok 3) ve karışık
+eq(L.EN_COK_KONU, 3, "en çok 3 konu");
+{
+  let r = L.konuSec([], "fen"); eq(r, { secili: ["fen"], uyari: null }, "bir konu seçilince karışık kalkar");
+  r = L.konuSec(r.secili, "matematik"); r = L.konuSec(r.secili, "hayat");
+  eq(r.secili, ["matematik", "fen", "hayat"], "3 konu, KATEGORILER sırasıyla");
+  const dort = L.konuSec(r.secili, "uzay");
+  eq(dort, { secili: ["matematik", "fen", "hayat"], uyari: "en-cok" }, "4. konu eklenmez, uyarı");
+  eq(L.konuSec(r.secili, "karisik"), { secili: [], uyari: null }, "karışık seçilince öteki seçimler kalkar");
+  eq(L.konuSec(r.secili, "fen").secili, ["matematik", "hayat"], "seçili konuya dokununca çıkar");
+  eq(L.konuSec(["fen"], "fen").secili, [], "son konu çıkınca karışığa döner");
+  eq(L.konuSec(["fen"], "yok").secili, ["fen"], "bilinmeyen konu yok sayılır");
+  eq([L.konuAnahtari([]), L.konuAnahtari(["uzay"]), L.konuAnahtari(["uzay", "matematik"]), L.konuAnahtari(["uzay", "uzay"])], ["karisik", "uzay", "matematik+uzay", "uzay"], "kayıt yazısı");
+  eq([L.konuListesi("karisik"), L.konuListesi("hayat+fen"), L.konuListesi("a+b"), L.konuListesi("matematik+uzay+fen+hayat")], [[], ["fen", "hayat"], [], []], "kayıt yazısından konular (geçersiz/4 konu → karışık)");
+  eq([L.konuAdi("karisik"), L.konuAdi("uzay"), L.konuAdi("fen+matematik")], ["Karışık", "Uzay", "Matematik + Fen Bilimleri"], "konu adı");
+  const acik = L.kategoriler(h);
+  for (let tohum = 1; tohum <= 30; tohum++) {
+    for (const kat of ["matematik+fen", "fen+hayat+uzay"]) {
+      const rnd = L.rastgele(tohum), sira = L.karisikSira(rnd, acik, kat), sec = L.konuListesi(kat), kul = {};
+      eq(sira.slice().sort(), sec.slice().sort(), kat + ": sıra yalnız seçilen konular");
+      const gelen = [];
+      for (let t = 0; t < 8; t++) {
+        const k = L.turKategorisi(kat, t, acik, sira), q = L.soruUret(h, k, "yetiskin", rnd, kul);
+        ok(sec.includes(q.kategori), kat + ": soru seçilen konudan " + q.kategori);
+        gelen.push(q.kategori);
+      }
+      ok(gelen.every((k, i) => i === 0 || k !== gelen[i - 1]), kat + ": aynı konu art arda gelmez " + gelen);
+      ok(sec.every((k) => gelen.includes(k)), kat + ": her seçilen konu gelir");
+    }
+  }
+  eq(L.turKategorisi("matematik+uzay", 3), "uzay", "sırasız çoklu seçim de döner");
+  eq(L.karisikSira(L.rastgele(1), acik, "karisik").length, acik.length, "karışık: bütün açık konular");
+  eq(L.oyunKur({ oyuncular: [{ ad: "A" }, { ad: "B" }], kategori: "uzay+matematik" }).kategori, "matematik+uzay", "oyunda çoklu kategori düzgün yazılır");
+  eq(L.oyunKur({ oyuncular: [{ ad: "A" }, { ad: "B" }], kategori: "a+b+c+d" }).kategori, "karisik", "geçersiz seçim karışık");
+  const ot2 = L.oturum([{ ad: "Gülce" }, { ad: "Baba" }], [20, 10], "fen+hayat", "tablet", "2026-12-15", "10:00", "orta");
+  eq([ot2.kategori, ot2.zorluk], ["fen+hayat", "orta"], "oturumda çoklu kategori ve zorluk");
+  ok(!("zorluk" in L.oturum([{ ad: "Gülce" }, { ad: "Baba" }], [20, 10], "uzay", "tablet", "2026-12-15")), "zorluksuz eski biçim de yazılabilir");
+  eq(L.kayitOku({ sessions: [ot2, { date: "2026-12-01", kategori: "uzay", mod: "tablet", oyuncular: ["Gülce", "Baba"], kazanan: "Gülce", puan: [10, 0] }] }).sessions.length, 2, "eski ve yeni oturumlar birlikte okunur");
+}
+
+// --- zorluk: Kolay / Orta / Zor, herkese aynı soru
+eq(L.ZORLUKLAR.map((z) => [z.id, z.seviye]), [["kolay", "cocuk"], ["orta", "yetiskin"], ["zor", "zor"]], "zorluk eşlemesi");
+eq([L.zorlukOf(), L.zorlukOf("x"), L.zorlukOf("zor"), L.VARSAYILAN_ZORLUK], ["orta", "orta", "zor", "orta"], "varsayılan Orta");
+for (const sev of SEVLER) ok(L.SEVIYELER[sev].sureMs > 0, "süre seviyeye (zorluğa) bağlı, oyuncuya değil: " + sev);
+{
+  // Zor yalnız anlamlı konularda farklı; ötekilerde Orta havuzundan gelir ama seviye/süre Zor
+  const q = L.soruUret(h, "hayvan", "zor", L.rastgele(5), {});
+  eq([q.seviye, q.sureMs, q.secenekler.length], ["zor", L.SEVIYELER.zor.sureMs, 4], "zor istenen konuda Orta havuzu, Zor etiketi");
+  for (const kat of ["fen", "hayat"]) ok(h.elle[kat].zor.length >= 40, kat + ": Zor listesi 40+");
+  for (let t = 1; t <= 20; t++) {
+    const m = L.soruUret(h, "matematik", "zor", L.rastgele(t), {});
+    const x = /^(\d+) ([×÷]) (\d+)/.exec(m.metin);
+    ok(x[2] === "×" ? +x[1] * +x[3] >= 303 : +x[1] >= 1000, "zor matematik büyük sayılar " + m.metin);
+  }
+  let birDakika = 0;
+  for (let t = 1; t <= 40; t++) if (L.soruUret(h, "saat", "zor", L.rastgele(t), {}).cizim.d % 5) birDakika++;
+  ok(birDakika > 10, "zor saat: 1 dakikalık okuma");
+  // aynı tablet: tur başına bir soru, herkes aynı soruyu cevaplar
+  const o = L.oyunKur({ oyuncular: [{ ad: "Gülce", seviye: "cocuk" }, { ad: "Baba", seviye: "yetiskin" }], kategori: "hayvan", turSayisi: 3 });
+  const rnd = L.rastgele(11), kul = {};
+  while (!o.bitti) {
+    const q2 = L.soruUret(h, o.kategori, o.seviye, rnd, kul);
+    eq(q2.seviye, "yetiskin", "aile oyununda soru oyunun zorluğunda (Orta)");
+    L.oyunCevap(o, q2, q2.dogru); L.oyunCevap(o, q2, (q2.dogru + 1) % 4);
+  }
+  eq([o.puan, o.dogru], [[30, 0], [3, 0]], "aynı soruya iki cevap: yalnız doğruya puan");
+}
+
 // --- puanlama ve aynı tablet oyunu
 ok(L.puanla({ dogru: 2 }, 2) === 10 && L.puanla({ dogru: 2 }, 1) === 0 && L.puanla({ dogru: 2 }, -1) === 0, "doğruya 10, yanlış/süre bitti 0");
 eq(L.oyunKur({ oyuncular: [{ ad: "Gülce" }] }), null, "aile oyunu tek oyuncuyla kurulmaz");
 const oyun = L.oyunKur({ oyuncular: [{ ad: "Gülce", seviye: "cocuk" }, { ad: "Baba", seviye: "yetiskin" }, { ad: "Anne", seviye: "yetiskin" }, { ad: "Dede" }, { ad: "Fazla" }], turSayisi: 3, kategori: "uzay" });
 eq(oyun.oyuncular.length, 4, "en çok 4 oyuncu");
-eq(oyun.oyuncular[3].seviye, "cocuk", "seviyesiz oyuncu çocuk sayılır");
+eq(oyun.oyuncular.map((o) => o.seviye), ["yetiskin", "yetiskin", "yetiskin", "yetiskin"], "herkes aynı seviyede: varsayılan Orta (eski yetişkin düzeyi)");
+eq([oyun.zorluk, oyun.seviye], ["orta", "yetiskin"], "varsayılan zorluk Orta");
 eq(L.oyunKur({ oyuncular: [{ ad: "A" }, { ad: "B" }], turSayisi: 99 }).turSayisi, 5, "geçersiz tur sayısı 5");
 const q = { dogru: 0 };
 const sira = [];
@@ -352,8 +441,9 @@ eq(L.siralama([10, 30, 30, 0]).map((x) => [x.i, x.yer]), [[1, 1], [2, 1], [0, 3]
 
 // --- tek kişilik oyun
 {
-  const t = L.oyunKur({ oyuncular: [{ ad: "Gülce", seviye: "yetiskin" }, { ad: "Baba" }], tek: true, kategori: "saat", turSayisi: 3 });
-  ok(t && t.tek && t.oyuncular.length === 1 && t.oyuncular[0].seviye === "cocuk", "tek kişilik oyun: tek oyuncu, çocuk seviyesi");
+  ok(L.oyunKur({ oyuncular: [{ ad: "Gülce" }], tek: true }).zorluk === "orta", "tek kişide de varsayılan Orta");
+  const t = L.oyunKur({ oyuncular: [{ ad: "Gülce", seviye: "yetiskin" }, { ad: "Baba" }], tek: true, kategori: "saat", turSayisi: 3, zorluk: "kolay" });
+  ok(t && t.tek && t.oyuncular.length === 1 && t.oyuncular[0].seviye === "cocuk" && t.seviye === "cocuk", "tek kişilik oyun: tek oyuncu, Kolay = çocuk seviyesi");
   eq(t.sureli, false, "tek kişide süre varsayılan kapalı");
   ok(L.oyunKur({ oyuncular: [{ ad: "Gülce" }], tek: true, sureli: true }).sureli, "süreli anahtarı");
   eq(L.oyunKur({ oyuncular: [], tek: true }), null, "oyuncusuz tek oyun yok");
@@ -372,20 +462,33 @@ eq(L.siralama([10, 30, 30, 0]).map((x) => [x.i, x.yer]), [[1, 1], [2, 1], [0, 3]
   // rekor
   let r1 = L.tekKaydet(null, t, "2026-12-13", "10:00");
   ok(r1.yeniRekor && !r1.onceki && r1.rekor.dogru === 2, "ilk oyun rekor");
-  eq(r1.kayit.sessions[0], { date: "2026-12-13", time: "10:00", oyuncular: ["Gülce"], kazanan: "", kategori: "saat", mod: "tek", puan: [20], dogru: 2, toplam: 3, sureli: false }, "tek oturum kaydı");
+  eq(r1.kayit.sessions[0], { date: "2026-12-13", time: "10:00", oyuncular: ["Gülce"], kazanan: "", kategori: "saat", mod: "tek", puan: [20], dogru: 2, toplam: 3, sureli: false, zorluk: "kolay" }, "tek oturum kaydı (zorlukla)");
   const az = Object.assign({}, t, { dogru: [1], puan: [10] });
   let r2 = L.tekKaydet(r1.kayit, az, "2026-12-14", "10:00");
   ok(!r2.yeniRekor && r2.rekor.dogru === 2 && r2.kayit.sessions.length === 2, "daha az doğru rekor değil");
   const cok = Object.assign({}, t, { dogru: [3], puan: [30] });
   let r3 = L.tekKaydet(r2.kayit, cok, "2026-12-15", "10:00");
-  ok(r3.yeniRekor && r3.onceki.dogru === 2 && r3.kayit.rekorlar["saat/3"].dogru === 3, "yeni rekor, önceki hatırlanır");
+  ok(r3.yeniRekor && r3.onceki.dogru === 2 && r3.kayit.rekorlar["saat/3"].dogru === 3, "yeni rekor, önceki hatırlanır (Kolay: eski anahtar biçimi)");
+  // zorluk ve konu kombinasyonu başına rekor; eski kayıt (zorluksuz, "saat/3") Kolay rekoru sayılır
+  const orta = Object.assign({}, t, { zorluk: "orta", dogru: [1], puan: [10] });
+  const r4 = L.tekKaydet(r3.kayit, orta, "2026-12-16");
+  ok(r4.yeniRekor && !r4.onceki && r4.kayit.rekorlar["saat/3/orta"].dogru === 1 && r4.kayit.rekorlar["saat/3"].dogru === 3, "Orta rekoru ayrı, Kolay rekoru korunur");
+  const coklu = Object.assign({}, t, { kategori: "uzay+matematik", zorluk: "zor", dogru: [2], puan: [20] });
+  const r5 = L.tekKaydet(r4.kayit, coklu, "2026-12-16");
+  ok(r5.yeniRekor && r5.kayit.rekorlar["matematik+uzay/3/zor"], "çoklu konu rekoru KATEGORILER sırasıyla, zorlukla");
+  eq(r5.kayit.sessions[r5.kayit.sessions.length - 1].kategori, "uzay+matematik", "oturuma oyunun kategorisi yazılır");
+  eq(L.rekorAnahtari("uzay+matematik", 5, "orta"), L.rekorAnahtari("matematik+uzay", 5, "orta"), "rekor anahtarı seçim sırasından bağımsız");
+  eq([L.rekorAnahtari("saat", 3), L.rekorAnahtari("saat", 3, "kolay"), L.rekorAnahtari("karisik", 8, "zor")], ["saat/3", "saat/3", "karisik/8/zor"], "rekor anahtarları");
+  const eskiYeni = L.kayitOku(JSON.parse(JSON.stringify(r5.kayit)));
+  eq(Object.keys(eskiYeni.rekorlar).sort(), ["matematik+uzay/3/zor", "saat/3", "saat/3/orta"].sort(), "eski ve yeni rekor anahtarları birlikte okunur");
   const bes = Object.assign({}, t, { turSayisi: 5, dogru: [1], puan: [10] });
   ok(L.tekKaydet(r3.kayit, bes, "2026-12-15").yeniRekor, "rekor kategori ve soru sayısına göre ayrı");
   const sifir = Object.assign({}, t, { kategori: "uzay", dogru: [0], puan: [0] });
   ok(!L.tekKaydet(null, sifir, "2026-12-15").yeniRekor, "hiç doğru yoksa rekor yok");
   // kayıt okuma rekorları korur, bozukları atar
-  const ko = L.kayitOku({ sessions: [], rekorlar: { "saat/3": { dogru: 3, toplam: 3, date: "x" }, "bozuk": { dogru: 1, toplam: 3 }, "uzay/5": { dogru: 9, toplam: 5 }, "kelime/5": "x" } });
-  eq(Object.keys(ko.rekorlar), ["saat/3"], "rekorlar okunur, bozukları atılır");
+  const ko = L.kayitOku({ sessions: [], rekorlar: { "saat/3": { dogru: 3, toplam: 3, date: "x" }, "bozuk": { dogru: 1, toplam: 3 }, "uzay/5": { dogru: 9, toplam: 5 }, "kelime/5": "x",
+    "a+b+c+d/5": { dogru: 1, toplam: 5 }, "saat/5/cokzor": { dogru: 1, toplam: 5 }, "fen+hayat/5/orta": { dogru: 2, toplam: 5 } } });
+  eq(Object.keys(ko.rekorlar), ["saat/3", "fen+hayat/5/orta"], "rekorlar okunur, bozukları atılır");
   eq(L.kayitEkle(r3.kayit, null, [{ ad: "Gülce", seviye: "cocuk" }, { ad: "Baba", seviye: "yetiskin" }]).rekorlar["saat/3"].dogru, 3, "aile oyunu kaydı rekorları silmez");
   // özet: tek oyunlar ayrı
   const karma = { sessions: r3.kayit.sessions.concat([L.oturum([{ ad: "Gülce" }, { ad: "Baba" }], [20, 10], "kelime", "tablet", "2026-12-15")]), rekorlar: r3.kayit.rekorlar };
@@ -456,7 +559,8 @@ async function ikiCihaz() {
   await kanal.yaz("oda/1111/katilim/veli", { ad: "Baba" });
   await kanal.yaz("oda/2222", { kod: "2222", durum: "bitti", olusturma: saat - 60 * 60000, bitis: saat - 30 * 60000 });
   const ev = new K.EvSahibi(kanal, now), m = new K.Misafir(kanal, now);
-  const oda = await ev.ac({ tablet: { ad: "Gülce", seviye: "cocuk" }, veli: { ad: "Baba", seviye: "yetiskin" }, turSayisi: 3, kategori: "karisik" }, L.rastgele(9));
+  const oda = await ev.ac({ tablet: { ad: "Gülce", seviye: "cocuk" }, veli: { ad: "Baba", seviye: "yetiskin" }, turSayisi: 3, kategori: "karisik", zorluk: "orta" }, L.rastgele(9));
+  eq([oda.zorluk, oda.oyuncular.map((o) => o.seviye)], ["orta", ["yetiskin", "yetiskin"]], "odada oyunun zorluğu, ikisine aynı seviye");
   eq(await kanal.oku("oda/1111"), null, "eski oda silindi");
   eq(await kanal.oku("oda/1111/katilim/veli"), null, "eski odanın katılımı silindi");
   eq(await kanal.oku("oda/2222"), null, "biten oda silindi");
@@ -473,13 +577,14 @@ async function ikiCihaz() {
   const rnd = L.rastgele(5), kul = {};
   const sorular = () => {
     const kat = L.turKategorisi(ev.oda.kategori, ev.oda.tur + 1, L.KATEGORILER);
-    return { tablet: L.soruUret(h, kat, "cocuk", rnd, kul), veli: L.soruUret(h, kat, "yetiskin", rnd, kul) };
+    const q = L.soruUret(h, kat, L.zorlukSeviye(ev.oda.zorluk), rnd, kul);
+    return { tablet: q, veli: q };
   };
   // Tur 0: ikisi de doğru
   saat += 1000; ok(await ev.turBaslat(sorular()), "tur 0 başladı");
   let g = await m.adim();
-  eq([g.faz, g.tur, g.soru.seviye, g.soru.kategori], ["soru", 0, "yetiskin", "matematik"], "veli kendi (yetişkin) sorusunu görüyor");
-  ok(ev.oda.sorular.tablet.seviye === "cocuk" && ev.oda.sorular.tablet.kategori === g.soru.kategori, "tablette aynı konuda çocuk sorusu");
+  eq([g.faz, g.tur, g.soru.seviye, g.soru.kategori], ["soru", 0, "yetiskin", "matematik"], "veli sorusunu görüyor (Orta)");
+  eq(ev.oda.sorular.tablet, g.soru, "tablet ve veli aynı soruyu alır");
   saat += 4000; ok(await m.cevap(0, g.soru.dogru), "veli cevap yazdı");
   ok(!(await m.cevap(0, 0)), "veli aynı tura ikinci kez yazamaz");
   let r = await ev.adim();
@@ -494,7 +599,7 @@ async function ikiCihaz() {
   const yanlis = (ev.oda.sorular.tablet.dogru + 1) % ev.oda.sorular.tablet.secenekler.length;
   saat += 1000; r = await ev.cevap(yanlis);
   ok(r && !r.kapandi, "tablet cevapladı, veli bekleniyor");
-  saat += 20000 + L.VELI_PAYI + 10; await m.cevap(1, g.soru.dogru);
+  saat += L.SEVIYELER.yetiskin.sureMs + L.VELI_PAYI + 10; await m.cevap(1, g.soru.dogru);
   r = await ev.adim();
   eq(r.kapandi, [false, false], "veli süre + pay sonrası yazdı: sayılmadı, tur kapandı");
   eq(ev.oda.puan, [10, 10], "puan değişmedi");
@@ -583,6 +688,13 @@ for (const s of ["../shared/bulut-ayar.js", "../shared/bulut.js", "../shared/gul
 for (const u of ["content/sorular.json", "../duygu/content/duygular.json"]) ok(app.includes('"' + u + '"'), "içerik yüklenir: " + u);
 for (const id of ["giris", "tekSec", "aileSec", "sureliBtn", "tekOzet", "tekYanlis", "soruCizim"]) ok(html.includes('id="' + id + '"'), "sayfada: " + id);
 ok(/class="cipler izgara"/.test(html), "kategori seçimi ızgara");
+for (const id of ["konuSayac", "zorluklar", "turlar"]) ok(html.includes('id="' + id + '"'), "kurulumda: " + id);
+ok(!/id="adil"/.test(html) && !/"seviye "/.test(app), "oyuncu başına seviye düğmesi ve 'çocuğa çocuk sorusu' açıklaması yok");
+ok(/turSoru = L\.soruUret\(havuz, kat, oyun\.seviye/.test(app), "aynı tablet: turun sorusu bir kez üretilir");
+ok(/if \(!son\) \{[^}]*cevapAlindi\(soru, secim/.test(app), "aynı tablette tur bitmeden doğru şık gösterilmez");
+ok(/var sorular = \{ tablet: soru, veli: soru \}/.test(app), "iki cihaz: ikisine aynı soru");
+ok(/cevapAlindi\(soru, secim, \{ diger: g\.oyuncular\[g\.cocuk\]/.test(app), "veli cihazında doğru şık tur kapanınca");
+ok(/localStorage\.setItem\("yarisma\.zorluk"/.test(app), "zorluk hatırlanır");
 ok(html.indexOf("bulut.js") < html.indexOf("gulce.js"), "bulut.js gulce.js'ten önce (veli eki)");
 ok(!/<audio|\.mp3|\.wav/i.test(html + app), "kayıtlı ses dosyası yok (Web Audio)");
 ok((app.match(/\.ogg/g) || []).length === 1 && app.includes('fetch("../piyano/ses/" + ad + ".ogg")'), "müzik notaları yalnız Piyano Stüdyosu örnekleri");
@@ -593,6 +705,7 @@ ok(/G\.store\.set\(L\.ANAHTAR/.test(app), "kayıt Gulce.store ile");
 ok(!/gstatic|firebasejs|from ["']firebase/i.test(app + kanalJs + html), "Firebase SDK yüklenmez (REST)");
 const veliHtml = read("veli/index.html"), veliApp = read("veli/app.js");
 ok(veliHtml.includes('"../yarisma/logic.js"') && veliHtml.includes('id="yarismaKatil"') && veliHtml.includes('href="../yarisma/?katil=1"'), "veli ekranı: kart ve katıl düğmesi");
+ok(veliHtml.indexOf('id="yarismaKatil"') > veliHtml.indexOf("</header>") && veliHtml.indexOf('id="yarismaKatil"') < veliHtml.indexOf("<main>"), "veli ekranı: katıl düğmesi başlığın hemen altında, en üstte");
 ok(/renderYarisma\(data\["gulce\.yarisma"\]\)/.test(veliApp) && veliApp.includes('"gulce.yarisma"]'), "veli ekranı: gulce.yarisma okunur");
 ok(/o\.tek\.son/.test(veliApp) && veliApp.includes("Tek başına"), "veli ekranı: tek kişilik oyunlar ayrı");
 const kontrol = read(".github/workflows/kontrol.yml");

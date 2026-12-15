@@ -1,5 +1,7 @@
-/* Aile Yarışması. Bütün ekranlar kaydırmasız sığar (1280x800, 800x1280, telefon 390x844):
-   body pencere yüksekliğinde, ekran esner, ölçüler vh/vmin ile küçülür. */
+/* Aile Yarışması. Bütün ekranlar kaydırmasız sığar, bütün düğmeler görünür. Denetlenen görünür alanlar
+   (scripts/sigma-denetim.mjs): yatay 1280x650, 1280x700, 1340x720, 1180x640 (tablette durum ve gezinme çubukları
+   alanı küçültür), dikey 800x1180, 752x1100, telefon 390x700. body pencere yüksekliğinde (100dvh), ekran esner,
+   ölçüler dvh/clamp ile küçülür; alçak ekranda süs (kupa, büyük avatar) küçülür ya da gizlenir. */
 body {
   height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column;
   padding-top: calc(env(safe-area-inset-top) + clamp(8px, 1.6vh, 14px));
@@ -8,7 +10,7 @@ body {
 .bar { flex: none; margin-bottom: clamp(6px, 1.4vh, 16px); }
 .sesBtn { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,.05); font-size: 22px; cursor: pointer; }
 .sesBtn[aria-pressed="false"] { opacity: .5; }
-.ekran { display: none; flex: 1 1 auto; min-height: 0; flex-direction: column; gap: clamp(8px, 1.6vh, 16px); width: 100%; max-width: 1180px; margin: 0 auto; }
+.ekran { display: none; flex: 1 1 auto; min-height: 0; flex-direction: column; gap: clamp(6px, 1.4dvh, 16px); width: 100%; max-width: 1180px; margin: 0 auto; }
 .ekran.on { display: flex; }
 h2 { margin: 0 0 clamp(6px, 1.2vh, 12px); font-size: clamp(17px, 2.2vh, 21px); }
 h2.ara { margin-top: clamp(10px, 2vh, 20px); }
@@ -218,3 +220,74 @@ h2.ara { margin-top: clamp(10px, 2vh, 20px); }
 .tek-yanlis .s { font-weight: 700; font-size: 15px; }
 .tek-yanlis .c { color: var(--lime); font-size: 14px; font-weight: 700; }
 #son.tek .kupa { font-size: clamp(48px, 9vh, 90px); }
+
+/* ---------- kurulum: çoklu konu, zorluk, kaydırmasız ---------- */
+.kur-izgara { grid-auto-rows: auto; }
+@media (min-aspect-ratio: 1/1) and (min-width: 700px) { .kur-izgara { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: stretch; } }
+.kur-kutu { display: flex; flex-direction: column; min-height: 0; }
+.konu-bas { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.konu-sayac { font-size: clamp(13px, 1.8dvh, 15px); font-weight: 800; color: var(--star); padding: 2px 10px; border-radius: 999px; background: rgba(255,209,102,.12); }
+.konu-sayac.uyari { color: #2B0D05; background: var(--coral); }
+.cipler.izgara { grid-template-columns: repeat(auto-fill, minmax(clamp(128px, 12vw, 158px), 1fr)); gap: clamp(5px, .9dvh, 9px); }
+.cipler.izgara .cip { padding: clamp(5px, 1dvh, 10px) 9px; font-size: clamp(14px, 1.9dvh, 16px); }
+.cipler.izgara .cip.karisik[aria-pressed="true"] { background: var(--nova); border-color: var(--nova); color: #120C3A; }
+.cip.salla { animation: salla .4s ease; border-color: var(--coral); }
+.kur-satir { display: flex; flex-wrap: wrap; gap: 4px clamp(14px, 3vw, 32px); }
+.kur-satir h2.ara { margin-top: clamp(6px, 1.4dvh, 16px); }
+.oyuncular { gap: clamp(5px, .9dvh, 10px); }
+.oyuncu input { height: clamp(36px, 5.4dvh, 48px); }
+.avatar { width: clamp(34px, 5.4dvh, 48px); height: clamp(34px, 5.4dvh, 48px); }
+.kur-alt .key { padding-top: clamp(9px, 1.6dvh, 14px); padding-bottom: clamp(9px, 1.6dvh, 14px); }
+.kur-alt .key.buyuk { padding-top: clamp(10px, 1.8dvh, 18px); padding-bottom: clamp(10px, 1.8dvh, 18px); }
+.tek-kutu { gap: clamp(8px, 1.6dvh, 20px); }
+
+/* ---------- aynı tablet: cevap alındı (doğru şık gizli) ---------- */
+.secenek.secildi { outline: 4px solid var(--star); outline-offset: 2px; }
+.geri-baslik.notr { color: var(--sky); }
+
+/* ---------- alçak ekran (tablet yatay, çubuklar açık): sıkı ölçüler ---------- */
+@media (max-height: 760px) {
+  .bar { margin-bottom: 6px; }
+  .home, .sesBtn { height: 42px; }
+  .sesBtn { width: 42px; }
+  h2 { margin-bottom: 6px; font-size: 17px; }
+  .kur-kutu { padding: 10px 14px; }
+  .giris-kart { min-height: 0; }
+  .soru-kart { padding: 10px 16px; gap: 6px; }
+  .avatar.dev { width: clamp(64px, 13dvh, 110px); height: clamp(64px, 13dvh, 110px); font-size: clamp(30px, 6dvh, 50px); }
+  .kupa { font-size: clamp(40px, 9dvh, 80px); }
+  #son.tek .kupa { font-size: clamp(34px, 7dvh, 64px); }
+}
+/* ---------- telefon: dar ve alçak ---------- */
+@media (max-width: 520px) {
+  body { padding-left: 10px; padding-right: 10px; }
+  .home { padding: 0 12px; font-size: 15px; }
+  .kur-izgara { align-content: start; }
+  .cipler.izgara { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .cipler.izgara .cip { padding: 5px 6px; font-size: 13px; gap: 3px; border-radius: 10px; }
+  .cipler.izgara .cip b { width: 1.2em; }
+  .kur-kutu { padding: 8px 10px; }
+  h2 { font-size: 15px; margin-bottom: 4px; }
+  .kur-satir { flex-direction: column; gap: 4px; margin-top: 6px; }
+  .kur-satir > div { display: flex; align-items: center; gap: 8px; }
+  .kur-satir h2.ara { margin: 0; flex: none; width: 5.4em; white-space: nowrap; }
+  .tur-yazi { display: none; }
+  .cip { padding: 5px 11px; font-size: 14px; }
+  .ekle-satir { margin-top: 6px; gap: 6px; }
+  .ekle-satir button { padding: 4px 10px; font-size: 14px; }
+  .oyuncu input { height: 34px; padding: 0 8px; }
+  .oyuncular { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .oyuncu { gap: 5px; }
+  .cikar { width: 24px; height: 34px; font-size: 18px; }
+  .avatar { width: 32px; height: 32px; font-size: 15px; }
+  .kur-alt { gap: 8px; }
+  .kur-alt .key { padding: 9px 14px; font-size: 16px; }
+  .key.davet small { display: none; }
+  .giris-kart { padding: 12px; }
+  .giris-alt { font-size: 14px; }
+}
+/* Yüklü uygulama (Android, kenardan kenara): gezinme düğmeleri sayfanın üstüne biner, env() tablette 0 gelebilir.
+   shared/ui.css'teki 48px alt dolgu burada da geçerli (yukarıdaki body kuralı onu ezmesin). */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  body { padding-bottom: calc(max(env(safe-area-inset-bottom), 48px) + 6px); }
+}
