@@ -58,17 +58,18 @@
       <p class="hedef" id="oHedef"></p>
       <div class="harita" id="harita" role="img" aria-label="Mars haritası"></div>
       <p class="mesaj" id="mesaj" role="status" aria-live="polite"></p>
-      <div class="nova-bar" id="novaBar" data-durum="" hidden>
-        <span class="nova-yuz" aria-hidden="true">🚀</span>
-        <span class="nova-yazi"><b id="novaDurum">Nova geliyor…</b><span id="novaSoz" lang="en"></span></span>
-        <span class="nova-kalan" id="novaKalan" title="Bugün kalan Nova süresi"></span>
-        <button class="key small" id="novaBitir" type="button">Bitir</button>
-      </div>
       <div class="kontrol">
         <button class="key primary calistir" id="calistirBtn" type="button"><span aria-hidden="true">▶</span> Çalıştır</button>
         <button class="key" id="bastanBtn" type="button"><span aria-hidden="true">↺</span> Baştan</button>
         <button class="key" id="hizBtn" type="button" aria-label="Hız"></button>
         <button class="key nova-dugme" id="novaBtn" type="button"><span aria-hidden="true">🧑‍🚀</span> Nova'ya anlat</button>
+        <!-- Nova şeridi düğmeyle aynı yerde ve aynı yükseklikte: Nova gelip gidince öteki düğmeler yer değiştirmez -->
+        <div class="nova-bar" id="novaBar" data-durum="" hidden>
+          <span class="nova-yuz" aria-hidden="true">🚀</span>
+          <span class="nova-yazi"><b id="novaDurum">Nova geliyor…</b><span id="novaSoz" lang="en"></span></span>
+          <span class="nova-kalan" id="novaKalan" title="Bugün kalan Nova süresi"></span>
+          <button class="key small" id="novaBitir" type="button">Bitir</button>
+        </div>
       </div>
     </div>
     <div class="kod panel"><div id="blokAlan" class="blok-alan"></div></div>

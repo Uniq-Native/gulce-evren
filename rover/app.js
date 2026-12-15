@@ -146,6 +146,7 @@
   }
 
   /* ---------------- çalıştırma ve canlandırma ---------------- */
+  var BASA_DON_MS = 1600, basaDonSaat = 0;
   var calisiyor = false, saat = 0, deneme = 0, sonSonuc = "", basZaman = 0, novaKullandi = false;
   function hizMs() { return HIZ[data.hiz] ? HIZ[data.hiz].ms : 380; }
   function durdur() {
@@ -155,6 +156,7 @@
     if (ws) ws.highlightBlock(null);
   }
   function calistir() {
+    clearTimeout(basaDonSaat);
     if (calisiyor) { durdur(); return; }
     sifirla();
     var prog = RB.program(ws), blok = R.blokSayisi(prog), r = R.calistir(sev, prog);
@@ -212,6 +214,9 @@
     } else {
       deneme++;
       mesaj(R.ipucu(r.sonuc, sev, deneme), "hata");
+      /* kurucu isteği: başarısız denemede rover görüntüde başa döner (hata yeri kısa süre görünsün diye bekleyerek) */
+      clearTimeout(basaDonSaat);
+      basaDonSaat = setTimeout(function () { if (!calisiyor) sifirla(); }, BASA_DON_MS);
       if (novaAktif()) K.bilgi(T.roverSonucNotu(r.sonuc));
     }
   }
@@ -271,6 +276,13 @@
     RB.yukle(ws, data.taslak[sev.id] || null, sev.bloklar);
     ws.addChangeListener(Blockly.Events.disableOrphans);
     ws.addChangeListener(degisti);
+    /* kurucu isteği: çalışma alanındaki "Başla" bloğuna dokunmak Çalıştır düğmesi gibi (çalışırken dokunmak durdurur).
+       CLICK olayı sürüklemede gelmez; yalnız dokunma/tıklama. */
+    ws.addChangeListener(function (e) {
+      if (e.type !== Blockly.Events.CLICK || e.targetType !== "block" || !e.blockId) return;
+      var b = ws.getBlockById(e.blockId);
+      if (b && b.type === "rover_basla") calistir();
+    });
     sayacYaz();
   }
 
@@ -392,10 +404,17 @@
     if (izinKapali) return "Mikrofon izni kapalı, Captain Nova seni duyamıyor. (Adres çubuğundaki simge → Site settings → Microphone → Allow)";
     return "";
   }
-  function novaDugme() { $("novaBtn").hidden = novaAktif(); }
+  /* Nova gidince düğme aynı yerde yeniden görünür; 2,5 sn basılmaz ki "Bitir"e ikinci dokunuş Nova'yı yeniden çağırmasın */
+  var novaKilitSaat = 0;
+  function novaDugme() {
+    var b = $("novaBtn"), aktif = novaAktif(), az = b.hidden && !aktif;
+    b.hidden = aktif;
+    if (az) { b.disabled = true; clearTimeout(novaKilitSaat); novaKilitSaat = setTimeout(function () { b.disabled = false; }, 2500); }
+  }
   $("novaBtn").addEventListener("click", function () {
     var engel = novaEngeli();
     if (engel) { mesaj(engel + " Sen yine oynamaya devam edebilirsin.", "yeni"); return; }
+    $("novaBtn").hidden = true; /* şerit aynı hücreye girer; ikisi bir an bile alt alta durmaz */
     $("novaBar").hidden = false; $("novaBar").setAttribute("data-durum", "izin"); $("novaDurum").textContent = NOVA_YAZI.izin;
     K.baslat();
   });

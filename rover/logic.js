@@ -219,7 +219,7 @@
   var IPUCU = {
     carpti: "Hop! Rover kayaya çarpacaktı, son anda durdu. Kayadan önce dönmeyi dene.",
     kenar: "Dikkat, orası haritanın kenarı! Rover'ın burnu hangi yöne bakıyor? Önce dönmesi gerekebilir.",
-    bos: "Burada numune yok. 'Numune al' bloğunu rover numunenin üstündeyken kullan.",
+    bos: "Burada numune yok. 'Topla' bloğunu rover numunenin üstündeyken kullan.",
     eksik: "Üsse vardın ama numune kaldı. Önce bütün numuneleri topla.",
     varmadi: "Rover durdu ama üsse varmadı. Birkaç blok daha ekle ya da sayıları kontrol et.",
     sonsuz: "Rover hep aynı yerde dönüp duruyor. Döngünün içine bak: rover gerçekten ilerliyor mu?",

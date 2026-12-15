@@ -231,4 +231,21 @@ const app = readFileSync(join(root, "rover", "app.js"), "utf8");
 ok(/media:\s*"lib\/blockly\/media\/"/.test(app), "Blockly medyası yerelden");
 ok(!/localStorage\./.test(app), "app.js localStorage'a doğrudan yazmaz (Gulce.store)");
 
+// Kurucu istekleri (15 Ara): başarısızlıkta başa dönüş, Başla bloğuna dokununca çalıştır, "topla" adı
+ok(/basaDonSaat = setTimeout\(function \(\) \{ if \(!calisiyor\) sifirla\(\); \}, BASA_DON_MS\)/.test(app), "başarısız denemede rover başa döner");
+ok(/function calistir\(\) \{\s*clearTimeout\(basaDonSaat\);/.test(app), "yeni çalıştırma bekleyen başa dönüşü iptal eder");
+ok(/Blockly\.Events\.CLICK[\s\S]{0,200}rover_basla[\s\S]{0,40}calistir\(\)/.test(app), "Başla bloğuna dokunmak çalıştırır");
+{
+  const bl = readFileSync(join(root, "rover/bloklar.js"), "utf8"), sevMetin = readFileSync(join(root, "rover/content/seviyeler.json"), "utf8");
+  ok(/basit\("rover_al", "topla"/.test(bl), "al bloğunun adı: topla");
+  ok(!/numune al/i.test(bl + sevMetin + readFileSync(join(root, "rover/logic.js"), "utf8")), "'numune al' ifadesi kalmadı");
+}
+{
+  const h = readFileSync(join(root, "rover/index.html"), "utf8"), css = readFileSync(join(root, "rover/style.css"), "utf8");
+  const kon = h.slice(h.indexOf('<div class="kontrol">'), h.indexOf('<div class="kod panel">'));
+  ok(kon.includes('id="novaBtn"') && kon.includes('id="novaBar"'), "Nova şeridi düğmeyle aynı satırda (kontrol içinde)");
+  ok(/\.kontrol \.nova-dugme, \.kontrol \.nova-bar \{[^}]*height: \d+px/.test(css), "Nova düğmesi ve şeridi sabit, eşit yükseklikte");
+  ok(/b\.disabled = true;[\s\S]{0,120}setTimeout\(function \(\) \{ b\.disabled = false; \}, \d{4}\)/.test(app), "Nova bitince düğme kısa süre basılmaz");
+  ok(/\$\("novaBtn"\)\.hidden = true;[^\n]*\n\s*\$\("novaBar"\)\.hidden = false;/.test(app), "çağırınca düğme hemen gizlenir");
+}
 console.log("test-rover: " + n + " kontrol geçti (" + SEV.length + " seviye)");
