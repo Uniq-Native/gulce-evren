@@ -147,7 +147,7 @@ ok(/last chat/.test(T.basNotu("Gülce", true)) && !/last chat/.test(T.basNotu("G
   const d = lessons.find((x) => x.id === "multiplication");
   const t = T.dersTalimati(d, "Gülce", { notlar: ["She knows equal groups."], zorlandigi: ["product"] });
   for (const p of ["Captain Nova", "Gülce", "8-9", "Turkey", "3rd grade", "A1-A2", "Multiplication", "grade 3", "times", "factor", "product", "Goals (numbered)", "1. Say times",
-    "very simple English", "Never just lecture", "every other turn", "apples, toys, pizza slices", "ask her to say the word", "What is 3 times 4?", "Is ice a solid or a liquid?",
+    "very simple English", "Never just lecture", "every other turn", "apples, toys, pizza slices", "ask her to say the word", "ONLY ONCE in the whole lesson", "Never ask her to say the same word again", "What is 3 times 4?", "Is ice a solid or a liquid?",
     "small hint", "stuck twice", "ONE short Turkish hint", "back to English", "3 to 5 questions", "6 to 8 minutes", "recap", "goodbye",
     "terimi_goster", "hedef_tamam", "ders_bitti", "SAFETY", "personal information", "Gemini", "Are you still there?", "She knows equal groups.", "Q: 3 bags with 4 apples"])
     ok(t.includes(p), "ders talimatında geçmeli: " + p);
