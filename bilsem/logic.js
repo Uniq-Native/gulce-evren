@@ -15,15 +15,16 @@
   var CNAMES = ["lime", "sky", "amber", "coral", "nova"];
   var SHAPES = ["circle", "square", "triangle", "star", "hex", "diamond"];
   var TEXT = "#EEF1FF", FRAME = "#2E3866", CELL = "#121937";
-  var TYPES = ["oruntu", "matris", "analoji", "farkli", "sayi", "kodlama", "ayna", "kup", "kup-cevir", "hafiza"];
+  var TYPES = ["oruntu", "matris", "analoji", "farkli", "sayi", "kodlama", "ayna", "kup", "kup-cevir", "kup-acinim", "hafiza"];
   var TYPE_NAME = {
     oruntu: "Örüntü", matris: "Tablo", analoji: "Şekil benzetme", farkli: "Farklı olan",
-    sayi: "Sayı dizisi", kodlama: "Şifre çözme", ayna: "Ayna ve su", kup: "Küp sayma", "kup-cevir": "Küp çevirme", hafiza: "Görsel hafıza"
+    sayi: "Sayı dizisi", kodlama: "Şifre çözme", ayna: "Ayna ve su", kup: "Küp sayma", "kup-cevir": "Küp çevirme", "kup-acinim": "Küp açınımı", hafiza: "Görsel hafıza"
   };
-  var TYPE_ICON = { oruntu: "🔁", matris: "▦", analoji: "⇄", farkli: "🔎", sayi: "🔢", kodlama: "🔐", ayna: "🪞", kup: "🧊", "kup-cevir": "🎲", hafiza: "🧠" };
-  /* Tam deneme: 40 soru (sayı resmi değil), 10 türün her birinden 4. Kısa deneme: her türden 2 (20 soru). */
-  var FULL = { oruntu: 4, matris: 4, analoji: 4, farkli: 4, sayi: 4, kodlama: 4, ayna: 4, kup: 4, "kup-cevir": 4, hafiza: 4 };
-  var SECS = { oruntu: 45, matris: 50, analoji: 45, farkli: 35, sayi: 50, kodlama: 60, ayna: 45, kup: 50, "kup-cevir": 60, hafiza: 25 };
+  var TYPE_ICON = { oruntu: "🔁", matris: "▦", analoji: "⇄", farkli: "🔎", sayi: "🔢", kodlama: "🔐", ayna: "🪞", kup: "🧊", "kup-cevir": "🎲", "kup-acinim": "📦", hafiza: "🧠" };
+  /* Tam deneme: 40 soru (sayı resmi değil): 11 türden yedisinden 4, farklı olan, sayı dizisi, şifre çözme ve
+     görsel hafızadan 3. Kısa deneme: her türden 2 (22 soru). */
+  var FULL = { oruntu: 4, matris: 4, analoji: 4, farkli: 3, sayi: 3, kodlama: 3, ayna: 4, kup: 4, "kup-cevir": 4, "kup-acinim": 4, hafiza: 3 };
+  var SECS = { oruntu: 45, matris: 50, analoji: 45, farkli: 35, sayi: 50, kodlama: 60, ayna: 45, kup: 50, "kup-cevir": 60, "kup-acinim": 60, hafiza: 25 };
 
   /* ---------------- rastgele ---------------- */
   function int(rng, lo, hi) { return lo + Math.floor(rng() * (hi - lo + 1)); }
@@ -466,7 +467,10 @@
      (topaç gibi dikey eksende ya da takla atarak), kutulardan biri soru işaretli. Yüzler düz renk (sembol yok).
      Çeldiriciler: ayna görüntüsü (sol ile sağ yer değiştirmiş), karşılıklı iki rengin birlikte görünmesi, başka kutunun kopyası.
      Cevabın tek olduğu kupCevirCoz ile denetlenir: 24 olası adım dönmesinden görünen kutulara uyan her biri
-     soru kutusu için aynı görünümü vermeli ve o görünümün her rengi kutulardan okunabilmeli. */
+     soru kutusu için aynı görünümü vermeli ve o görünümün her rengi kutulardan okunabilmeli.
+     Yüz sorusu (sınavdaki biçim, kolay seviyede çoğunlukla bu): tek çerçevede dört küp, bir küpün tek yüzü beyaz ve soru
+     işaretli, şıklar tek renkli kareler (önceki küpteki aynı yüzün rengi ve dizide görünen öteki renkler çeldirici).
+     Cevap kupYuzCoz ile aynı yoldan denetlenir; görünen yüzlerden belirlenemeyen soru üretilmez. */
   var KRENK = { kirmizi: "#F0483E", sari: "#FFD23F", mavi: "#2F8FEA", yesil: "#34C759", mor: "#A35BE0", turuncu: "#FF8C1A", pembe: "#FF6FB5" };
   var KRENK_AD = { kirmizi: "kırmızı", sari: "sarı", mavi: "mavi", yesil: "yeşil", mor: "mor", turuncu: "turuncu", pembe: "pembe" };
   var KC_KURAL = {
@@ -510,7 +514,78 @@
     var ks = Object.keys(tahmin);
     return { tek: !belirsiz && ks.length === 1, gorunum: ks.length === 1 ? tahmin[ks[0]] : null, kurallar: kurallar };
   }
+  /* Yüz sorusu: kutular dört küp, soru kutusunun P yüzü null. Dönen: { tek, renk, kurallar }.
+     24 olası adım dönmesinden görünen yüzlere uyan her biri soru yüzüne aynı rengi vermeli ve o renk başka bir kutuda görünmeli. */
+  function kupYuzCoz(kutular, q, P) {
+    var tahmin = {}, kurallar = 0, belirsiz = false;
+    K3.DONMELER.forEach(function (Q) {
+      var govde = {}, kim = {}, ok = true;
+      for (var k = 0; k < kutular.length && ok; k++) {
+        var Rk = K3.us(Q, k);
+        K3.GORUNEN.forEach(function (P2) {
+          var c = kutular[k][P2];
+          if (c == null) return;
+          var b = K3.govdeYuzu(Rk, P2);
+          if (govde[b] !== undefined && govde[b] !== c) ok = false;
+          if (kim[c] !== undefined && kim[c] !== b) ok = false;
+          govde[b] = c; kim[c] = b;
+        });
+      }
+      if (!ok) return;
+      kurallar++;
+      var b = K3.govdeYuzu(K3.us(Q, q), P);
+      if (govde[b] === undefined) belirsiz = true; else tahmin[govde[b]] = 1;
+    });
+    var ks = Object.keys(tahmin);
+    return { tek: !belirsiz && ks.length === 1, renk: ks.length === 1 ? ks[0] : null, kurallar: kurallar };
+  }
+  /* izometrik küp; soru yüzü (soruYuz: "U" | "F" | "R") beyaz ve üstünde soru işareti */
+  function kcCiz(cx, cy, a, g, soruYuz) {
+    var yuz = {};
+    K3.GORUNEN.forEach(function (P) { yuz[P] = { renk: P === soruYuz ? "#F4F6FF" : KRENK[g[P]] }; });
+    var s = K3.izoKup(cx, cy, a, yuz);
+    if (soruYuz) {
+      var h = a / 2, m = { U: [0, -1], F: [-0.866, 0.5], R: [0.866, 0.5] }[soruYuz], fs = r1(a * 0.62);
+      s += '<text x="' + r1(cx + m[0] * h) + '" y="' + r1(cy + m[1] * h + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="#1E4FD8">?</text>';
+    }
+    return s;
+  }
+  function renkKare(ad) {
+    return svg(100, 100, '<rect x="16" y="16" width="68" height="68" rx="6" fill="' + KRENK[ad] + '" stroke="#0A0F24" stroke-width="3"/>', KRENK_AD[ad]);
+  }
+  /* Sınavdaki biçim: tek çerçevede dört küp aynı yöne döner, bir küpün tek yüzü soru işaretli; şıklar tek renkli kareler. */
+  function kupCevirYuz(rng, level) {
+    var kurallar = level === 1 ? ["topacSag", "topacSol"] : Object.keys(KC_KURAL);
+    for (var t = 0; t < 400; t++) {
+      var renkAd = sample(rng, Object.keys(KRENK), 6), renk = {};
+      K3.YUZLER.forEach(function (y, i) { renk[y] = renkAd[i]; });
+      var kural = pick(rng, kurallar), Q = K3.HAMLE[kural], R = pick(rng, K3.DONMELER), dizi = [];
+      for (var k = 0; k < 4; k++) { dizi.push(kcGorunum(renk, R)); R = K3.carp(Q, R); }
+      var q = level === 1 ? (rng() < 0.7 ? 3 : pick(rng, [1, 2])) : pick(rng, [1, 2, 3]);
+      var degisen = K3.GORUNEN.filter(function (P) { return dizi[q][P] !== dizi[q - 1][P]; });
+      if (!degisen.length) continue;
+      var P = pick(rng, degisen), ans = dizi[q][P];
+      var kutular = dizi.map(function (g, i) { var c = { U: g.U, F: g.F, R: g.R }; if (i === q) c[P] = null; return c; });
+      var coz = kupYuzCoz(kutular, q, P);
+      if (!coz.tek || coz.renk !== ans) continue;
+      var secim = [ans], gor = {}; gor[ans] = 1;
+      var gorunen = [];
+      kutular.forEach(function (c) { K3.GORUNEN.forEach(function (Y) { if (c[Y] && gorunen.indexOf(c[Y]) < 0) gorunen.push(c[Y]); }); });
+      [dizi[q - 1][P]].concat(shuffle(rng, gorunen), shuffle(rng, Object.keys(KRENK))).forEach(function (c) {
+        if (secim.length < 4 && !gor[c]) { gor[c] = 1; secim.push(c); }
+      });
+      var order = shuffle(rng, [0, 1, 2, 3]), opts = order.map(function (i) { return secim[i]; });
+      var body = frame(0, 0, 400, 100) + dizi.map(function (g, i) { return kcCiz(i * 100 + 50, 50, 38, g, i === q ? P : null); }).join("");
+      var qq = finish("kup-cevir", level, "Küp her adımda aynı yöne dönüyor. Soru işaretli yüz hangi renk olmalı?", svg(400, 100, body),
+        { options: opts.map(renkKare), keys: opts, answer: order.indexOf(0) },
+        KC_KURAL[kural](dizi[0]) + " Soru işaretli yüz " + KRENK_AD[ans] + ".");
+      qq.kural = kural; qq.dizi = dizi; qq.q = q; qq.yuz = P; qq.renk = renk;
+      return qq;
+    }
+    return null;
+  }
   function kupCevir(rng, level) {
+    if (rng() < (level === 1 ? 0.85 : level === 2 ? 0.5 : 0.2)) { var y = kupCevirYuz(rng, level); if (y) return y; }
     var kurallar = level === 1 ? ["topacSag", "topacSol"] : Object.keys(KC_KURAL);
     var yerler = level === 1 ? [2] : level === 2 ? [1, 2, 3] : [0, 4, 1, 3];
     for (var t = 0; t < 400; t++) {
@@ -539,7 +614,7 @@
       });
       if (secim.length < 4) continue;
       var order = shuffle(rng, [0, 1, 2, 3]), opts = order.map(function (i) { return secim[i]; });
-      var body = dizi.map(function (g, i) { return frame(i * 100, 0, 100, 100, i === q) + (i === q ? qmark(i * 100 + 50, 50, 52) : K3.izoKup(i * 100 + 50, 50, 38, { U: { renk: KRENK[g.U] }, F: { renk: KRENK[g.F] }, R: { renk: KRENK[g.R] } })); }).join("");
+      var body = dizi.map(function (g, i) { return frame(i * 100, 0, 100, 100, i === q) + (i === q ? qmark(i * 100 + 50, 50, 52) : kcCiz(i * 100 + 50, 50, 38, g)); }).join("");
       var qq = finish("kup-cevir", level, "Küp dönünce hangi yüz görünür? Soru işaretinin yerine hangisi gelmeli?", svg(500, 100, body),
         { options: opts.map(function (g) { return kcSvg(g); }), keys: opts.map(kcKey), answer: order.indexOf(0) },
         KC_KURAL[kural](dizi[0]));
@@ -549,7 +624,256 @@
     throw new Error("küp çevirme sorusu kurulamadı");
   }
 
-  /* ---------------- 10. görsel hafıza ---------------- */
+  /* ---------------- 10. küp açınımı ----------------
+     Sınavdaki biçim: üstte tek izometrik küp, altta dört açınım ("Bu küpün açınımı hangisidir?"); seviye 2-3'te bazen ters yön:
+     üstte açınım, şıklarda dört küp. Yüzler düz renk. Doğruluk açınımı gerçekten katlayarak denetlenir (K3.katla):
+     bir açınım "bu küptür" sayılır ancak 11 küp açınımından biriyse ve katlanınca 24 duruştan birinde üst, sol, sağ
+     yüzler resimdeki renkleri gösteriyorsa. Her soruda bunu tam bir şık sağlar; çeldiricilerin hiçbiri sağlamaz.
+     1. seviye: iki renk, renk sayısına bakmak yeter (çeldirici: 5 ya da 7 kare, renk sayıları ters, küpte olmayan renk).
+     2. seviye: üç renk görünür (çeldirici: renk sayıları farklı, 11 açınımdan olmayan 6 kare, küpte olmayan renk).
+     3. seviye: altı yüz ayrı renk (çeldirici: görünen iki renk karşılıklı, ayna düzeni, 11 açınımdan olmayan 6 kare). */
+  var ACINIMLAR = [
+    [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2], [2, 3]], [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2], [1, 3]],
+    [[0, 0], [0, 1], [1, 1], [1, 2], [1, 3], [2, 3]], [[0, 0], [0, 1], [1, 1], [2, 1], [1, 2], [1, 3]],
+    [[0, 0], [0, 1], [0, 2], [1, 2], [1, 3], [1, 4]], [[1, 0], [0, 1], [1, 1], [1, 2], [2, 2], [1, 3]],
+    [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]], [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1], [2, 2]],
+    [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1], [3, 2]], [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1], [0, 2]],
+    [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2], [1, 3]]
+  ];
+  var KOMSU4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  function acBoyut(cells) {
+    var w = 0, h = 0; cells.forEach(function (c) { w = Math.max(w, c[0] + 1); h = Math.max(h, c[1] + 1); });
+    return { w: w, h: h };
+  }
+  /* sol üst köşe (0,0) olsun; net: { cells, renk } (renk[i] i. karenin rengi) */
+  function acNormal(net) {
+    var mx = Infinity, my = Infinity;
+    net.cells.forEach(function (c) { mx = Math.min(mx, c[0]); my = Math.min(my, c[1]); });
+    return { cells: net.cells.map(function (c) { return [c[0] - mx, c[1] - my]; }), renk: net.renk.slice() };
+  }
+  /* 8 duruştan biri (döndürme ve çevirme); geniş olanlar yeğlenir (tablette yatay sığsın) */
+  function acYon(rng, cells) {
+    var hepsi = [];
+    for (var f = 0; f < 2; f++) for (var r = 0; r < 4; r++) {
+      var c = cells.map(function (p) { return [f ? -p[0] : p[0], p[1]]; });
+      for (var i = 0; i < r; i++) c = c.map(function (p) { return [-p[1], p[0]]; });
+      hepsi.push(acNormal({ cells: c, renk: [] }).cells);
+    }
+    var genis = hepsi.filter(function (c) { var b = acBoyut(c); return b.w >= b.h; });
+    return pick(rng, genis.length ? genis : hepsi);
+  }
+  function acKey(net) {
+    var n = acNormal(net);
+    return n.cells.map(function (c, i) { return c[0] + "," + c[1] + ":" + n.renk[i]; }).sort().join(" ");
+  }
+  function acBagli(cells) {
+    if (!cells.length) return false;
+    var yer = {}, gor = {}, kuyruk = [cells[0]], n = 0;
+    cells.forEach(function (c) { yer[c[0] + "," + c[1]] = 1; });
+    gor[cells[0][0] + "," + cells[0][1]] = 1;
+    while (kuyruk.length) {
+      var c = kuyruk.shift(); n++;
+      KOMSU4.forEach(function (d) { var k = (c[0] + d[0]) + "," + (c[1] + d[1]); if (yer[k] && !gor[k]) { gor[k] = 1; kuyruk.push([c[0] + d[0], c[1] + d[1]]); } });
+    }
+    return n === cells.length;
+  }
+  function acBos(cells) {
+    var yer = {}, out = [], gor = {};
+    cells.forEach(function (c) { yer[c[0] + "," + c[1]] = 1; });
+    cells.forEach(function (c) { KOMSU4.forEach(function (d) { var x = c[0] + d[0], y = c[1] + d[1], k = x + "," + y; if (!yer[k] && !gor[k]) { gor[k] = 1; out.push([x, y]); } }); });
+    return out;
+  }
+  /* Açınımın yüz renkleri (gövde yüzü → renk) ya da null (küp olmaz) */
+  function acinimRenk(net) {
+    var f = K3.katla(net.cells); if (!f) return null;
+    var r = {}; f.forEach(function (y, i) { r[y] = net.renk[i]; });
+    return r;
+  }
+  /* Açınım katlanınca küp, g görünümünü (üst, sol, sağ renkleri) verebilir mi? */
+  function acinimGosterir(net, g) {
+    var r = acinimRenk(net); if (!r) return false;
+    var k = kcKey(g);
+    return K3.DONMELER.some(function (R) { return kcKey(kcGorunum(r, R)) === k; });
+  }
+  /* küp boyaması (gövde yüzü → renk) verilen biçimdeki açınıma giydirilir; rastgele bir dönme yüzleri kaydırır (ayna yok) */
+  function acGiydir(rng, cells, renk) {
+    var f = K3.katla(cells), R = pick(rng, K3.DONMELER);
+    return { cells: cells, renk: f.map(function (y) { return renk[K3.govdeYuzu(R, y)]; }) };
+  }
+  function acSekil(rng) { return acYon(rng, pick(rng, ACINIMLAR)); }
+  /* 7 kare: bir kare fazla (renk çoğunluk renginden) */
+  function acEkle(rng, net, renk) {
+    var yeni = pick(rng, acBos(net.cells));
+    return acNormal({ cells: net.cells.concat([yeni]), renk: net.renk.concat([renk]) });
+  }
+  /* 5 kare: bağlılığı bozmadan bir kare eksik */
+  function acCikar(rng, net) {
+    var adaylar = net.cells.map(function (_, i) { return i; }).filter(function (i) { return acBagli(net.cells.filter(function (_, j) { return j !== i; })); });
+    var i = pick(rng, adaylar);
+    return acNormal({ cells: net.cells.filter(function (_, j) { return j !== i; }), renk: net.renk.filter(function (_, j) { return j !== i; }) });
+  }
+  /* 11 açınımdan olmayan 6 kare: bir kare başka yere kayar (renk onunla gider); benzer görünür ama katlanmaz */
+  function acBoz(rng, net) {
+    for (var t = 0; t < 60; t++) {
+      var i = int(rng, 0, 5), kalan = net.cells.filter(function (_, j) { return j !== i; });
+      if (!acBagli(kalan)) continue;
+      var yer = pick(rng, acBos(kalan).filter(function (c) { return c[0] !== net.cells[i][0] || c[1] !== net.cells[i][1]; }));
+      var cells = net.cells.slice(); cells[i] = yer;
+      if (K3.katla(cells)) continue;
+      var b = acBoyut(acNormal({ cells: cells, renk: [] }).cells);
+      if (Math.max(b.w, b.h) > 5) continue;
+      return acNormal({ cells: cells, renk: net.renk });
+    }
+    return null;
+  }
+  function acSvg(net, W, H) {
+    var u = 26, pad = 8, b = acBoyut(net.cells), ox = pad + (W - b.w) * u / 2, oy = pad + (H - b.h) * u / 2;
+    var body = net.cells.map(function (c, i) {
+      return '<rect x="' + r1(ox + c[0] * u) + '" y="' + r1(oy + c[1] * u) + '" width="' + u + '" height="' + u + '" fill="' + KRENK[net.renk[i]] + '" stroke="#0A0F24" stroke-width="2.2" stroke-linejoin="round"/>';
+    }).join("");
+    return svg(W * u + 2 * pad, H * u + 2 * pad, body);
+  }
+  function renkSay(liste) { var o = {}; liste.forEach(function (c) { o[c] = (o[c] || 0) + 1; }); return o; }
+  var SAYI_AD = ["", "bir", "iki", "üç", "dört", "beş", "altı"];
+  function kupBoya(rng, level) {
+    var renkAd = Object.keys(KRENK), renk = {}, cols;
+    if (level === 1) {
+      cols = sample(rng, renkAd, 2);
+      K3.YUZLER.forEach(function (y) { renk[y] = cols[0]; });
+      var b = sample(rng, K3.YUZLER, rng() < 0.7 ? 1 : 2);
+      b.forEach(function (y) { renk[y] = cols[1]; });
+    } else if (level === 2) {
+      cols = sample(rng, renkAd, 3);
+      var yz = shuffle(rng, K3.YUZLER);
+      yz.forEach(function (y, i) { renk[y] = i < 3 ? cols[i] : pick(rng, cols); });
+    } else {
+      cols = sample(rng, renkAd, 6);
+      K3.YUZLER.forEach(function (y, i) { renk[y] = cols[i]; });
+    }
+    return { renk: renk, cols: cols };
+  }
+  function acDuz(rng, level) {
+    var boya = kupBoya(rng, level), renk = boya.renk, cols = boya.cols;
+    var R0 = pick(rng, K3.DONMELER), g = kcGorunum(renk, R0), farkli = renkSay([g.U, g.F, g.R]);
+    if (level === 1 && Object.keys(farkli).length !== 2) return null;
+    if (level >= 2 && Object.keys(farkli).length !== 3) return null;
+    var dogru = acGiydir(rng, acSekil(rng), renk);
+    if (!acinimGosterir(dogru, g)) return null;
+    var yabanci = Object.keys(KRENK).filter(function (c) { return cols.indexOf(c) < 0; });
+    var aday = [];   // { net, tur }
+    function yeniden(fn) { for (var i = 0; i < 40; i++) { var n = fn(); if (n && !acinimGosterir(n, g)) return n; } return null; }
+    if (level === 1) {
+      var say = renkSay(dogru.renk), cok = say[cols[0]] >= say[cols[1]] ? cols[0] : cols[1];
+      aday.push({ tur: "kare", net: rng() < 0.5 ? acEkle(rng, dogru, cok) : acCikar(rng, dogru) });
+      aday.push({ tur: "ters", net: { cells: dogru.cells, renk: dogru.renk.map(function (c) { return c === cols[0] ? cols[1] : cols[0]; }) } });
+      var C = pick(rng, yabanci);
+      aday.push({ tur: "yabanci", net: yeniden(function () {
+        var s = sample(rng, [0, 1, 2, 3, 4, 5], int(rng, 3, 4));
+        return { cells: dogru.cells, renk: dogru.renk.map(function (c, i) { return s.indexOf(i) >= 0 ? C : c; }) };
+      }) });
+    } else if (level === 2) {
+      aday.push({ tur: "sayi", net: yeniden(function () {
+        var r2 = {}; K3.YUZLER.forEach(function (y) { r2[y] = renk[y]; });
+        sample(rng, K3.YUZLER, int(rng, 1, 3)).forEach(function (y) { r2[y] = pick(rng, cols.filter(function (c) { return c !== r2[y]; })); });
+        return acGiydir(rng, acSekil(rng), r2);
+      }) });
+      aday.push({ tur: "gecersiz", net: acBoz(rng, dogru) });
+      if (rng() < 0.5) {
+        aday.push({ tur: "sayi", net: yeniden(function () {
+          var r2 = {}; K3.YUZLER.forEach(function (y) { r2[y] = renk[y]; });
+          sample(rng, K3.YUZLER, int(rng, 2, 3)).forEach(function (y) { r2[y] = pick(rng, cols.filter(function (c) { return c !== r2[y]; })); });
+          return acGiydir(rng, acSekil(rng), r2);
+        }) });
+      } else {
+        var C2 = pick(rng, yabanci);
+        aday.push({ tur: "yabanci", net: yeniden(function () {
+          var r2 = {}; K3.YUZLER.forEach(function (y) { r2[y] = renk[y]; });
+          var gor = K3.gorunum(R0);
+          r2[pick(rng, [gor.U.yuz, gor.F.yuz, gor.R.yuz])] = C2;
+          return acGiydir(rng, acSekil(rng), r2);
+        }) });
+      }
+    } else {
+      var v = K3.gorunum(R0), gy = shuffle(rng, [v.U.yuz, v.F.yuz, v.R.yuz]);
+      var rk = {}; K3.YUZLER.forEach(function (y) { rk[y] = renk[y]; });
+      var t1 = rk[K3.KARSI[gy[0]]]; rk[K3.KARSI[gy[0]]] = rk[gy[1]]; rk[gy[1]] = t1;   // görünen iki renk karşılıklı
+      aday.push({ tur: "karsi", net: acGiydir(rng, acSekil(rng), rk) });
+      var ra = {}; K3.YUZLER.forEach(function (y) { ra[y] = renk[y]; });
+      ra.R = renk.L; ra.L = renk.R;                                                   // ayna: sağ ile sol yer değiştirir
+      aday.push({ tur: "ayna", net: acGiydir(rng, acSekil(rng), ra) });
+      aday.push({ tur: "gecersiz", net: acBoz(rng, dogru) });
+    }
+    var secim = [{ tur: "dogru", net: dogru }], gor = {}; gor[acKey(dogru)] = 1;
+    for (var i = 0; i < aday.length; i++) {
+      var a = aday[i];
+      if (!a.net || gor[acKey(a.net)] || acinimGosterir(a.net, g)) return null;
+      gor[acKey(a.net)] = 1; secim.push(a);
+    }
+    var order = shuffle(rng, [0, 1, 2, 3]), opts = order.map(function (i) { return secim[i]; });
+    var W = 0, H = 0;
+    opts.forEach(function (o) { var b = acBoyut(o.net.cells); W = Math.max(W, b.w); H = Math.max(H, b.h); });
+    var stem = svg(260, 170, frame(0, 0, 260, 170) + kcCiz(130, 85, 66, g));
+    var why;
+    if (level === 1) {
+      var sy = renkSay([g.U, g.F, g.R]), parca = Object.keys(sy).map(function (c) { return SAYI_AD[sy[c]] + " " + KRENK_AD[c]; });
+      why = "Küpte " + parca.join(", ") + " yüz görünüyor. Açınım tam 6 kare olmalı ve bu renkler açınımda en az bu kadar olmalı.";
+    } else if (level === 2) {
+      why = "Açınım 6 kareyle küp olmalı ve katlanınca üstte " + KRENK_AD[g.U] + ", solda " + KRENK_AD[g.F] + ", sağda " + KRENK_AD[g.R] + " bir köşede buluşmalı.";
+    } else {
+      why = "Karşılıklı yüzler aynı anda görünmez. " + KRENK_AD[g.U].charAt(0).toUpperCase() + KRENK_AD[g.U].slice(1) + ", " + KRENK_AD[g.F] + " ve " + KRENK_AD[g.R] + " açınımda birbirine komşu olmalı; sıra da tutmalı (üst " + KRENK_AD[g.U] + ", sol " + KRENK_AD[g.F] + ", sağ " + KRENK_AD[g.R] + "). Ayna düzenindeki açınım ters döner.";
+    }
+    var qq = finish("kup-acinim", level, "Bu küpün açınımı hangisidir?", stem,
+      { options: opts.map(function (o) { return acSvg(o.net, W, H); }), keys: opts.map(function (o) { return acKey(o.net); }), answer: order.indexOf(0) }, why);
+    qq.ters = false; qq.gorunum = g; qq.nets = opts.map(function (o) { return o.net; }); qq.turler = opts.map(function (o) { return o.tur; });
+    return qq;
+  }
+  function acTers(rng, level) {
+    var cols = sample(rng, Object.keys(KRENK), 6), renk = {};
+    K3.YUZLER.forEach(function (y, i) { renk[y] = cols[i]; });
+    var net = acGiydir(rng, acSekil(rng), renk), r = acinimRenk(net);
+    var R0 = pick(rng, K3.DONMELER), g = kcGorunum(r, R0), v = K3.gorunum(R0);
+    var yabanci = Object.keys(KRENK).filter(function (c) { return cols.indexOf(c) < 0; })[0];
+    var aday = { ayna: [], karsi: [], yabanci: [] };
+    aday.ayna.push({ U: g.U, F: g.R, R: g.F }, { U: g.F, F: g.U, R: g.R }, { U: g.R, F: g.F, R: g.U });
+    K3.GORUNEN.forEach(function (P) {
+      K3.GORUNEN.forEach(function (P2) {
+        if (P2 === P) return;
+        var h = { U: g.U, F: g.F, R: g.R }; h[P] = r[K3.KARSI[v[P2].yuz]]; aday.karsi.push(h);
+      });
+      var y = { U: g.U, F: g.F, R: g.R }; y[P] = yabanci; aday.yabanci.push(y);
+    });
+    var sira = level === 2 ? ["yabanci", "karsi", "karsi"] : ["ayna", "karsi", rng() < 0.5 ? "ayna" : "karsi"];
+    var secim = [g], gor = {}; gor[kcKey(g)] = 1;
+    sira.forEach(function (tur) {
+      var l = shuffle(rng, aday[tur]);
+      for (var i = 0; i < l.length; i++) {
+        var h = l[i], k = kcKey(h);
+        if (gor[k] || h.U === h.F || h.F === h.R || h.U === h.R || acinimGosterir(net, h)) continue;
+        gor[k] = 1; secim.push(h); break;
+      }
+    });
+    if (secim.length < 4) return null;
+    var order = shuffle(rng, [0, 1, 2, 3]), opts = order.map(function (i) { return secim[i]; });
+    var b = acBoyut(net.cells), W = Math.max(4, b.w), H = Math.max(3, b.h), u = 26;
+    var ic = acSvg(net, W, H).replace(/^<svg[^>]*>|<\/svg>$/g, "");
+    var w = W * u + 16, h = H * u + 16;
+    var stem = svg(w + 24, h + 24, frame(0, 0, w + 24, h + 24) + '<g transform="translate(12 12)">' + ic + "</g>");
+    var qq = finish("kup-acinim", level, "Bu açınım katlanınca hangi küp olur?", stem,
+      { options: opts.map(function (o) { return kcSvg(o); }), keys: opts.map(kcKey), answer: order.indexOf(0) },
+      "Açınımı kafanda katla: karşılıklı iki yüz aynı anda görünmez; " + KRENK_AD[g.U] + ", " + KRENK_AD[g.F] + " ve " + KRENK_AD[g.R] + " bir köşede bu sırayla (üst, sol, sağ) buluşur.");
+    qq.ters = true; qq.net = net; qq.gorunumler = opts;
+    return qq;
+  }
+  function kupAcinim(rng, level) {
+    var ters = level >= 2 && rng() < 0.3;
+    for (var t = 0; t < 400; t++) {
+      var q = ters ? acTers(rng, level) : acDuz(rng, level);
+      if (q) return q;
+    }
+    throw new Error("küp açınımı sorusu kurulamadı");
+  }
+
+  /* ---------------- 11. görsel hafıza ---------------- */
   function hafiza(rng, level) {
     var n = level === 1 ? 3 : level === 2 ? 4 : 5;
     var sh = distinctShapes(rng, n), co = [];
@@ -584,7 +908,7 @@
   function finish(type, level, ask, stem, ch, why) {
     return { type: type, level: level, ask: ask, stem: stem, options: ch.options, keys: ch.keys, answer: ch.answer, why: why, secs: SECS[type] };
   }
-  var GEN = { oruntu: oruntu, matris: matris, analoji: analoji, farkli: farkli, sayi: sayi, kodlama: kodlama, ayna: ayna, kup: kup, "kup-cevir": kupCevir, hafiza: hafiza };
+  var GEN = { oruntu: oruntu, matris: matris, analoji: analoji, farkli: farkli, sayi: sayi, kodlama: kodlama, ayna: ayna, kup: kup, "kup-cevir": kupCevir, "kup-acinim": kupAcinim, hafiza: hafiza };
   function make(type, level, rng) { return GEN[type](rng || Math.random, level || 1); }
 
   /* Deneme: türler karışık, aynı tür art arda gelmez; zorluk sona doğru artar. */
@@ -613,6 +937,7 @@
   return {
     TYPES: TYPES, TYPE_NAME: TYPE_NAME, TYPE_ICON: TYPE_ICON, FULL: FULL, SECS: SECS,
     make: make, exam: exam, practice: practice, key: key, fig: fig, figSvg: figSvg,
-    KRENK: KRENK, kupCevirCoz: kupCevirCoz, kcGorunum: kcGorunum, kcKey: kcKey
+    KRENK: KRENK, kupCevirCoz: kupCevirCoz, kupYuzCoz: kupYuzCoz, kcGorunum: kcGorunum, kcKey: kcKey,
+    ACINIMLAR: ACINIMLAR, acinimRenk: acinimRenk, acinimGosterir: acinimGosterir, acKey: acKey
   };
 });

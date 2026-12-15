@@ -31,11 +31,11 @@
     <div class="hero-text">
       <div class="kicker">Kâşif testi</div>
       <div class="big">Hazırsan kalkışa geçelim!</div>
-      <div class="muted">Tabletteki sınava benzer: her sorunun süresi var, son 10 saniye sağ üstte sayılır, geri dönülmez.</div>
+      <div class="muted">Tabletteki sınava benzer: soru yazısı yok, şekillere bakıp ne istendiğini anlarsın. Her sorunun süresi var, son 10 saniye sağ üstte sayılır, geri dönülmez.</div>
     </div>
     <div class="launch">
       <button class="key primary" id="fullBtn">Tam deneme · 40 soru</button>
-      <button class="key" id="shortBtn">Kısa deneme · 20 soru</button>
+      <button class="key" id="shortBtn">Kısa deneme · 22 soru</button>
     </div>
   </div>
   <div class="stats">
@@ -45,7 +45,8 @@
   </div>
 
   <h2>Soru türleriyle çalış</h2>
-  <p class="muted sub">6 soru, süre yok. Her cevaptan sonra kuralı görürsün.</p>
+  <p class="muted sub">6 soru, süre yok. Her cevaptan sonra kuralı görürsün. Sınavdaki gibi soru yazısı yoktur.</p>
+  <label class="alistirma"><input type="checkbox" id="alistirma"> Alıştırma: soru yazısını göster</label>
   <div class="types" id="types"></div>
 
   <h2>Son denemeler</h2>
@@ -72,8 +73,8 @@
     </div>
     <div class="timebar"><i id="timeBar"></i></div>
   </div>
-  <div class="panel qcard kay">
-    <div class="ask" id="qAsk"></div>
+  <div class="panel qcard kay" id="qCard" role="group">
+    <div class="ask" id="qAsk" hidden></div>
     <div class="stem" id="qStem"></div>
     <div class="opts" id="qOpts"></div>
     <div class="qfoot">

@@ -1,14 +1,19 @@
 // BİLSEM Deneme Uçuşu mantık testleri: node scripts/test-bilsem.mjs
 // Her türde ve seviyede: 4 farklı seçenek, tek doğru cevap, SVG'de NaN/undefined yok,
-// deneme dağılımı ve sırası, bazı türlerde cevabın yeniden hesaplanması.
+// deneme dağılımı ve sırası, bazı türlerde cevabın yeniden hesaplanması; küp açınımı katlama doğruluğu,
+// küp çevirme yüz sorusu, deneme kipinde soru yazısının ekranda olmaması (app.js küçük bir sahte DOM'da).
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
 
 const require = createRequire(import.meta.url);
 const L = require(join(dirname(fileURLToPath(import.meta.url)), "..", "bilsem", "logic.js"));
 const K = require(join(dirname(fileURLToPath(import.meta.url)), "..", "shared", "kup3b.js"));
+const S = require(join(dirname(fileURLToPath(import.meta.url)), "..", "sekil", "logic.js"));
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -50,7 +55,7 @@ for (let seed = 1; seed <= 1500; seed++) {
 for (let seed = 1; seed <= 300; seed++) {
   const full = L.exam("full", rng(seed)), short = L.exam("short", rng(seed + 7));
   ok(full.length === 40, "tam deneme 40 soru");
-  ok(short.length === 20, "kısa deneme 20 soru (10 türün her birinden 2)");
+  ok(short.length === 22, "kısa deneme 22 soru (11 türün her birinden 2)");
   for (const ex of [full, short]) {
     for (let i = 1; i < ex.length; i++) ok(ex[i].type !== ex[i - 1].type, "aynı tür art arda gelmez");
     ok(ex[0].level === 1 && ex[ex.length - 1].level === 3, "zorluk sona doğru artar");
@@ -98,9 +103,29 @@ for (let seed = 1; seed <= 300; seed++) {
 // ---------- küp çevirme soruları ----------
 {
   let topac = 0, takla = 0;
+  const yuzSay = { 1: 0, 2: 0, 3: 0 };
   for (let seed = 1; seed <= 600; seed++) for (const lv of [1, 2, 3]) {
     const q = L.make("kup-cevir", lv, rng(seed * 7 + lv)), w = `kup-cevir/${lv}/seed ${seed}`;
     const Q = K.HAMLE[q.kural];
+    if (q.yuz) {
+      // yüz sorusu: 4 küp, tek yüz soru işaretli, şıklar renk
+      yuzSay[lv]++;
+      ok(q.dizi.length === 4 && q.q >= 1 && q.q <= 3 && K.GORUNEN.includes(q.yuz), w + ": dört küp, soru 2.-4. küpte, tek yüz");
+      for (let k = 1; k < 4; k++) for (const P of K.GORUNEN) {
+        const nereye = K.yonAdi(K.uygula(Q, K.YON[P]));
+        if (K.GORUNEN.includes(nereye)) ok(q.dizi[k][nereye] === q.dizi[k - 1][P], w + ": renk dönmeyle yer değiştirir");
+      }
+      const kutular = q.dizi.map((g, i) => { const c = { ...g }; if (i === q.q) c[q.yuz] = null; return c; });
+      const coz = L.kupYuzCoz(kutular, q.q, q.yuz);
+      ok(coz.tek && coz.renk === q.keys[q.answer] && coz.renk === q.dizi[q.q][q.yuz], w + ": görünen yüzlerden tek renk çıkar, o doğru şık");
+      ok(new Set(q.keys).size === 4 && q.keys.every((k) => L.KRENK[k]), w + ": dört ayrı renk şıkkı");
+      ok(q.dizi[q.q][q.yuz] !== q.dizi[q.q - 1][q.yuz], w + ": sorulan yüz önceki küpte başka renk (bedava değil)");
+      ok(!["U", "F", "R"].filter((P) => P !== q.yuz).some((P) => q.dizi[q.q][P] === q.keys[q.answer]), w + ": cevap aynı küpün başka yüzünde görünmüyor");
+      ok((q.stem.match(/>\?</g) || []).length === 1 && q.stem.includes("#F4F6FF"), w + ": tek beyaz soru yüzü");
+      if (lv === 1) ok(/^topac/.test(q.kural), w + ": 1. seviye topaç");
+      ok(q.secs === 60, w + ": süre");
+      continue;
+    }
     for (let k = 1; k < 5; k++) {
       // dizi gerçekten aynı dönmeyle ilerliyor: k. kutudaki renkler (k-1).'in dönmüş hâli
       const onceki = q.dizi[k - 1], simdi = q.dizi[k];
@@ -121,12 +146,188 @@ for (let seed = 1; seed <= 300; seed++) {
     if (/^topac/.test(q.kural)) topac++; else takla++;
     ok(q.secs === 60, w + ": süre");
   }
-  ok(topac > 300 && takla > 300, "hem topaç hem takla soruları çıkıyor");
+  ok(topac > 150 && takla > 150, "hem topaç hem takla soruları çıkıyor");
+  ok(yuzSay[1] > 420 && yuzSay[2] > 200 && yuzSay[2] < 400 && yuzSay[3] < 200 && yuzSay[3] > 40, "yüz sorusu kolayda çoğunlukta, zorda azınlıkta " + JSON.stringify(yuzSay));
+  // belirlenemeyen yüz: önceki ve sonraki hiçbir küpte görünmeyen bir renk sorulursa tek cevap yok
+  ok(!L.kupYuzCoz([{ U: "sari", F: "mavi", R: "kirmizi" }, { U: "sari", F: "kirmizi", R: null }], 1, "R").tek, "sağ yüzü hiç görülmemiş renk sorulamaz");
   // eksik bilgi: tek kutu görünürse cevap belirsizdir
   ok(!L.kupCevirCoz([{ U: "mavi", F: "sari", R: "mor" }, null, null, null, null], 1).tek, "tek kutudan cevap çıkmaz");
   // ayna görüntüsü hiçbir kurala uymaz (karşılıklı ters sıralı küp)
-  const q = L.make("kup-cevir", 2, rng(99)), ans = q.dizi[q.q], ayna = { U: ans.U, F: ans.R, R: ans.F };
+  let q, sd = 99; do q = L.make("kup-cevir", 2, rng(sd++)); while (q.yuz);
+  const ans = q.dizi[q.q], ayna = { U: ans.U, F: ans.R, R: ans.F };
   const dizi = q.dizi.slice(); dizi[q.q] = ayna;
   ok(L.kupCevirCoz(dizi, -1).kurallar === 0, "ayna görüntüsü konursa dizi hiçbir dönmeye uymaz");
+}
+// ---------- küp açınımı: katlama (shared/kup3b.js katla) ----------
+const sekizYon = (cells) => {
+  const out = [];
+  for (let f = 0; f < 2; f++) for (let r = 0; r < 4; r++) {
+    let c = cells.map(([x, y]) => [f ? -x : x, y]);
+    for (let i = 0; i < r; i++) c = c.map(([x, y]) => [-y, x]);
+    out.push({ c, ayna: f === 1 });
+  }
+  return out;
+};
+const renkler = ["kirmizi", "sari", "mavi", "yesil", "mor", "turuncu"];
+const gorunebilir = (r, g) => K.DONMELER.some((R) => L.kcKey(L.kcGorunum(r, R)) === L.kcKey(g));
+{
+  // 35 altılının tam 11'i katlanır ve bunlar Şekil Atölyesi'nin zar yuvarlama denetimiyle aynı
+  const hex = S.altililar();
+  ok(hex.length === 35, "35 altılı");
+  let iyi = 0;
+  for (const c of hex) {
+    const k = K.katla(c);
+    ok(!!k === S.kupOlur(c), "katla ile kupOlur aynı karar: " + JSON.stringify(c));
+    if (k) iyi++;
+  }
+  ok(iyi === 11, "11 küp açınımı");
+  const kan = (c) => sekizYon(c).map(({ c }) => { const mx = Math.min(...c.map((p) => p[0])), my = Math.min(...c.map((p) => p[1])); return JSON.stringify(c.map(([x, y]) => [x - mx, y - my]).sort((a, b) => a[0] - b[0] || a[1] - b[1])); }).sort()[0];
+  ok(new Set(L.ACINIMLAR.map(kan)).size === 11 && L.ACINIMLAR.every((c) => hex.filter(S.kupOlur).some((h) => kan(h) === kan(c))), "ACINIMLAR = 11 küp açınımı");
+  // 11 açınım × 8 duruş × her kareden başlama: altı ayrı yüz, karşılıklı yüzler açınımda hiç komşu değil
+  for (const net of L.ACINIMLAR) for (const { c, ayna } of sekizYon(net)) for (let bas = 0; bas < 6; bas++) {
+    const cells = c.slice(bas).concat(c.slice(0, bas)), f = K.katla(cells);
+    ok(f && new Set(f).size === 6, "katlanan açınım altı ayrı yüz verir");
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) {
+      const kom = Math.abs(cells[i][0] - cells[j][0]) + Math.abs(cells[i][1] - cells[j][1]) === 1;
+      if (kom) ok(K.KARSI[f[i]] !== f[j], "açınımda komşu kareler karşılıklı yüz olmaz");
+    }
+    // renkli küp: aynı açınım hangi kareden katlanırsa katlansın aynı küp (dönme farkıyla), aynası ise ayrı küp
+    const net0 = { cells: c, renk: renkler }, r0 = L.acinimRenk(net0), g0 = L.kcGorunum(r0, K.I);
+    ok(L.acinimGosterir({ cells, renk: renkler.slice(bas).concat(renkler.slice(0, bas)) }, g0), "başlangıç karesi küpü değiştirmez");
+    const ayn = { cells: c.map(([x, y]) => [-x, y]), renk: renkler };
+    ok(!L.acinimGosterir(ayn, g0), "açınımın aynası (renkler aynı yerde) ayna küptür: aynı köşeyi göstermez");
+    ok(L.acinimGosterir(ayn, { U: g0.U, F: g0.R, R: g0.F }), "ayna küp aynı köşeyi ters sırayla gösterir");
+  }
+  // elle çözülmüş: haç açınımı, ortadaki kare ön (sol görünen), üstteki kare üst, sağdaki sağ
+  const hac = { cells: [[1, 1], [1, 0], [2, 1], [0, 1], [1, 2], [1, 3]], renk: ["mavi", "sari", "kirmizi", "yesil", "mor", "turuncu"] };
+  ok(L.acinimGosterir(hac, { U: "sari", F: "mavi", R: "kirmizi" }), "haç: üst sarı, sol mavi, sağ kırmızı");
+  ok(!L.acinimGosterir(hac, { U: "sari", F: "kirmizi", R: "mavi" }), "haç: aynası görünmez");
+  ok(!L.acinimGosterir(hac, { U: "sari", F: "mor", R: "kirmizi" }), "haç: karşılıklı sarı ile mor birlikte görünmez");
+  ok(L.acinimGosterir(hac, { U: "mavi", F: "mor", R: "kirmizi" }), "haç: öne devrilmiş hâli de görünür");
+  ok(L.acinimRenk(hac).B === "turuncu" && L.acinimRenk(hac).D === "mor", "haç: alttaki iki kare alt ve arka yüz");
+  // geçersiz şekiller reddedilir: 5 ve 7 kare, bağlı olmayan, 2x2 blok, 5'li sıra, iki kanat aynı tarafta
+  for (const c of [
+    [[0, 0], [1, 0], [2, 0], [3, 0], [1, 1]],
+    [[0, 1], [1, 1], [2, 1], [3, 1], [1, 0], [1, 2], [2, 2]],
+    [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [5, 5]],
+    [[0, 0], [1, 0], [0, 1], [1, 1], [2, 1], [3, 1]],
+    [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [1, 0]],
+    [[0, 1], [1, 1], [2, 1], [3, 1], [0, 0], [3, 0]],
+    [[0, 1], [1, 1], [2, 1], [3, 1], [1, 0], [3, 0]],
+    [[0, 0], [0, 0], [1, 0], [2, 0], [3, 0], [1, 1]]
+  ]) ok(K.katla(c) === null && !L.acinimGosterir({ cells: c, renk: c.map(() => "mavi") }, { U: "mavi", F: "mavi", R: "mavi" }), "geçersiz şekil reddedilir: " + JSON.stringify(c));
+}
+// ---------- küp açınımı soruları ----------
+{
+  const tur = { 1: {}, 2: {}, 3: {} }; let ters = 0, duz23 = 0;
+  for (let seed = 1; seed <= 1500; seed++) for (const lv of [1, 2, 3]) {
+    const q = L.make("kup-acinim", lv, rng(seed * 13 + lv)), w = `kup-acinim/${lv}/seed ${seed}`;
+    ok(q.secs === 60 && q.options.length === 4, w + ": süre, 4 şık");
+    if (!q.ters) {
+      const g = q.gorunum, kac = new Set([g.U, g.F, g.R]).size;
+      ok(lv === 1 ? kac === 2 : kac === 3, w + ": görünen renk sayısı seviyeye uygun");
+      // tek doğru: yalnız cevap şıkkı katlanınca resimdeki küp olur
+      q.nets.forEach((net, i) => ok(L.acinimGosterir(net, g) === (i === q.answer), w + ": " + (i === q.answer ? "doğru şık katlanınca bu küp" : "çeldirici (" + q.turler[i] + ") bu küp olamaz")));
+      q.nets.forEach((net, i) => ok(L.acKey(net) === q.keys[i], w + ": anahtar açınımla aynı"));
+      const d = q.nets[q.answer];
+      ok(d.cells.length === 6 && K.katla(d.cells), w + ": doğru şık 11 açınımdan biri");
+      const cizim = q.stem.match(/<polygon/g) || [];
+      ok(cizim.length === 3, w + ": üstte tek izometrik küp");
+      q.turler.forEach((t, i) => {
+        const net = q.nets[i];
+        tur[lv][t] = (tur[lv][t] || 0) + 1;
+        if (t === "kare") ok(net.cells.length === 5 || net.cells.length === 7, w + ": kare sayısı yanlış");
+        if (t === "gecersiz") ok(net.cells.length === 6 && !K.katla(net.cells), w + ": 6 kare ama küp olmaz");
+        if (t === "ters" || t === "sayi" || t === "karsi" || t === "ayna") ok(net.cells.length === 6 && K.katla(net.cells), w + ": " + t + " şekli geçerli açınım (renk yanlış)");
+        if (t === "yabanci") ok(net.renk.some((c) => ![g.U, g.F, g.R].includes(c)), w + ": küpte olmayan renk var");
+        if (t === "ayna") {
+          // ayna: altı renk aynı, karşılıklı çiftler aynı, ama görünen köşe ters sırayla
+          const r = L.acinimRenk(net);
+          ok(gorunebilir(r, { U: g.U, F: g.R, R: g.F }), w + ": ayna şıkkı aynı köşeyi ters sırayla gösterir");
+        }
+        if (t === "karsi") {
+          const r = L.acinimRenk(net), yer = {}; for (const y of K.YUZLER) yer[r[y]] = y;
+          ok([[g.U, g.F], [g.U, g.R], [g.F, g.R]].some(([a, b]) => K.KARSI[yer[a]] === yer[b]), w + ": görünen iki renk karşılıklı");
+        }
+      });
+      if (lv === 1) ok(q.turler.includes("kare") && q.turler.includes("ters") && q.turler.includes("yabanci"), w + ": 1. seviye çeldiricileri");
+      if (lv === 3) ok(new Set(q.nets[q.answer].renk).size === 6 && ["karsi", "ayna", "gecersiz"].every((t) => q.turler.includes(t)), w + ": 3. seviye altı renk ve çeldiricileri");
+      if (lv > 1) duz23++;
+    } else {
+      ters++;
+      ok(lv >= 2, w + ": ters yön yalnız 2-3. seviyede");
+      ok(K.katla(q.net.cells), w + ": üstteki açınım geçerli");
+      q.gorunumler.forEach((g, i) => ok(L.acinimGosterir(q.net, g) === (i === q.answer), w + ": şıklardan yalnız doğrusu bu açınımın küpü"));
+      q.gorunumler.forEach((g, i) => ok(L.kcKey(g) === q.keys[i] && new Set([g.U, g.F, g.R]).size === 3, w + ": şık küpü üç ayrı renk"));
+      ok((q.options.join("").match(/<polygon/g) || []).length === 12, w + ": dört küp şıkkı");
+    }
+  }
+  ok(ters > 400 && duz23 > 1500, "ters yön bazen çıkıyor: " + ters);
+  for (const lv of [1, 2, 3]) ok(Object.keys(tur[lv]).length >= 3, lv + ". seviye çeldirici türleri: " + JSON.stringify(tur[lv]));
+  ok(tur[2].gecersiz > 500 && tur[2].sayi > 500, "2. seviye: geçersiz şekil ve renk sayısı çeldiricileri");
+}
+// ---------- deneme kipinde soru yazısı ekranda yok (app.js sahte DOM'da) ----------
+{
+  const els = {};
+  const mk = (tag, id) => {
+    const e = {
+      tag, id, children: [], attrs: {}, hidden: false, disabled: false, style: {}, _text: "", _html: "", onclick: null,
+      classList: { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, toggle(c, v) { (v ?? !this._s.has(c)) ? this._s.add(c) : this._s.delete(c); }, contains(c) { return this._s.has(c); } },
+      set className(v) { this.classList._s = new Set(String(v).split(" ").filter(Boolean)); },
+      get textContent() { return this._text + this.children.map((c) => c.textContent).join(""); },
+      set textContent(v) { this._text = String(v); this.children = []; this._html = ""; },
+      get innerHTML() { return this._html; }, set innerHTML(v) { this._html = String(v); this.children = []; this._text = ""; },
+      appendChild(c) { this.children.push(c); return c; }, insertBefore(c) { this.children.unshift(c); return c; },
+      setAttribute(k, v) { this.attrs[k] = String(v); }, scrollIntoView() {}, parentNode: null,
+      get firstChild() { return this.children[0]; }
+    };
+    e.parentNode = { classList: e.classList };
+    return e;
+  };
+  const doc = {
+    getElementById: (id) => (els[id] = els[id] || mk("div", id)),
+    createElement: (t) => mk(t), createTextNode: (t) => ({ textContent: String(t) })
+  };
+  const store = {};
+  const timers = [];
+  const ctx = {
+    document: doc, window: {}, console, Math, Date, JSON, Array, Object, String,
+    setTimeout: (f) => { timers.push(f); return 1; }, setInterval: () => 1, clearInterval: () => {}, scrollTo: () => {}, confirm: () => true,
+    Gulce: { KID: "Gülce", DEFAULT_KID: "Gülce", withKid: (x) => x, today: () => "2026-12-15", registerSW() {}, store: { get: (k, d) => store[k] ?? d, set: (k, v) => { store[k] = v; } } },
+    BilsemLogic: L
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(readFileSync(join(ROOT, "bilsem", "app.js"), "utf8"), ctx);
+  const gorunurMetin = (e) => (e.hidden ? "" : e._text + e.children.map(gorunurMetin).join(""));
+  const sahne = () => ["qAsk", "qStem", "qOpts", "qTopic", "qCount", "fbText"].map((id) => gorunurMetin(doc.getElementById(id))).join(" ");
+  for (const mod of ["fullBtn", "shortBtn"]) {
+    els[mod].onclick();
+    while (timers.length) timers.shift()();
+    for (let i = 0; i < 25; i++) {
+      const ask = els.qCard.attrs["aria-label"];
+      ok(ask && ask.length > 8, mod + ": kök metin aria-label'da");
+      ok(els.qAsk.hidden && els.qAsk._text === "", mod + ": soru yazısı gizli");
+      ok(!sahne().includes(ask), mod + ": kök metin ekranda görünür yazı olarak yok");
+      ok(els.qOpts.children.length === 4 || els.qStem.classList.contains("memo"), mod + ": şıklar ya da hafıza resmi");
+      if (els.qStem.classList.contains("memo")) break;   // sayaç sahte, bakma aşamasında kal
+      els.qOpts.children[0].onclick();
+      while (timers.length) timers.shift()();
+    }
+    els.quitBtn.onclick();
+  }
+  // tür çalışması: alıştırma kapalıyken gizli, açıkken görünür
+  const tipKutu = els.types.children.find((b) => b.children[1].textContent === L.TYPE_NAME["kup-acinim"]);
+  ok(tipKutu, "ana ekranda Küp açınımı türü");
+  tipKutu.onclick(); while (timers.length) timers.shift()();
+  ok(els.qAsk.hidden && ["Bu küpün açınımı hangisidir?", "Bu açınım katlanınca hangi küp olur?"].includes(els.qCard.attrs["aria-label"]), "çalışma: alıştırma kapalı, yazı gizli");
+  els.quitBtn.onclick();
+  els.alistirma.checked = true; els.alistirma.onchange.call(els.alistirma);
+  tipKutu.onclick(); while (timers.length) timers.shift()();
+  ok(!els.qAsk.hidden && els.qAsk._text === els.qCard.attrs["aria-label"], "çalışma: alıştırma açık, yazı görünür");
+  ok(store["gulce.bilsem"].alistirma === true, "alıştırma tercihi kaydedilir");
+  els.quitBtn.onclick();
+  els.fullBtn.onclick(); while (timers.length) timers.shift()();
+  ok(els.qAsk.hidden, "alıştırma açıkken de denemede yazı gizli");
 }
 console.log("BİLSEM testleri geçti: " + n + " kontrol");
