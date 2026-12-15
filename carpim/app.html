@@ -89,6 +89,11 @@ button:focus-visible,
   width: 100%;
 }
 
+/* Yüklü uygulama (Android, kenardan kenara): gezinme düğmeleri sayfanın üstüne biner, alt dolgu en az 48px (shared/ui.css ile aynı) */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .app { padding-bottom: calc(max(env(safe-area-inset-bottom), 48px) + 6px); }
+}
+
 /* ---------- üst çubuk ---------- */
 
 .bar {
@@ -192,18 +197,20 @@ button:focus-visible,
 .studytop {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px 10px;
   flex: none;
+  flex-wrap: wrap;               /* dar ekranda sesli okuma alt satıra iner, hiçbir sayı kırpılmaz */
 }
 .studytop .pill { margin-left: auto; }
 
+/* Sayılar kaydırmasız: sığmazsa alt satıra sarar (kurucu: bütün düğmeler bir bakışta görünsün) */
 .picker {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
-  overflow-x: auto;
-  padding: 2px;
-  scrollbar-width: none;
+  padding: 2px 2px 5px;
+  min-width: 0;
 }
 .picker::-webkit-scrollbar { display: none; }
 

@@ -79,6 +79,24 @@ body:has(.screen.fit.on) > .screen.fit.on { flex: 1 1 auto; min-height: 0; width
 .screen.fit.on .esnek > * { flex: none; }
 .screen.fit.on .kay { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .screen.fit.on .esnek > .kay { flex: 0 1 auto; }
+/* Kaydırmasız açılış ekranı (kurucu, 15 Ara: "her ekranda bir bakışta bütün butonlar gözükmeli, kaydırmaya gerek
+   olmadan"): <div class="ana-izgara"><div class="ana-sol">…</div><div class="ana-sag">…</div></div>.
+   Yatay tablette iki sütun (oran --ana-oran), dik tablette tek sütun (sol doğal boyunda, sağ kalan yeri alır).
+   Uzun listeler ".kay": kendi kutusunda kayar. Telefonda (dar ya da alçak ekran) bütün ızgara tek kutuda kayar. */
+.screen.fit.on .ana-izgara { flex: 1 1 auto; min-height: 0; display: grid; gap: clamp(10px, 2vh, 20px) clamp(14px, 2.4vw, 28px);
+  grid-template-columns: var(--ana-oran, minmax(0, 1fr) minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+.screen.fit.on .ana-sol, .screen.fit.on .ana-sag { display: flex; flex-direction: column; min-height: 0; gap: clamp(6px, 1.2vh, 12px); }
+.screen.fit.on .ana-sol > *, .screen.fit.on .ana-sag > * { flex: none; }
+.screen.fit.on .ana-izgara .kay { flex: 1 1 auto; min-height: 0; align-content: start; }
+.screen.fit.on .ana-izgara h2 { margin: clamp(2px, .8vh, 8px) 0 0; }
+@media (max-aspect-ratio: 1/1) {
+  .screen.fit.on .ana-izgara { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+}
+@media (max-width: 600px), (max-height: 500px) {
+  .screen.fit.on .ana-izgara { display: block; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .screen.fit.on .ana-sol, .screen.fit.on .ana-sag { margin-bottom: 12px; }
+  .screen.fit.on .ana-izgara .kay { overflow: visible; }
+}
 /* Soru ve bitiş ekranlarının ortak parçaları yüksekliğe göre sıkışır */
 .screen.fit.on .progress { height: clamp(6px, 1.2vh, 10px); margin-bottom: clamp(6px, 1.4vh, 14px); }
 .screen.fit.on .qhead { margin-bottom: clamp(6px, 1.2vh, 10px); }

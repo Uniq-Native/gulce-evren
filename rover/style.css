@@ -147,3 +147,11 @@ html, body { overflow-x: hidden; }
 @media (prefers-reduced-motion: reduce) { .partycard, .burst span, .nova-yuz, .rv-parilti, .yildizlar span { animation: none !important; } }
 /* Kutlama açıkken üst şerit (geri ve Ana sayfa) üstte ve dokunulabilir kalır */
 body:has(#party:not([hidden])) > .bar { position: relative; z-index: 1001; }
+
+/* Seviye listesi kaydırmasız (kurucu: "her ekranda bir bakışta bütün butonlar gözükmeli"): özet ve "Başla" düğmesi
+   hep görünür, 25 seviyelik liste kendi kutusunda kayar (shared/ui.css .kay) */
+#liste.screen.fit.on .ozet { padding: clamp(8px, 1.4vh, 14px) 18px; margin-bottom: clamp(8px, 1.6vh, 18px); }
+#liste.screen.fit.on .oz-rover { width: clamp(52px, 9vh, 76px); height: clamp(52px, 9vh, 76px); }
+#liste.screen.fit.on #kademeler { padding: 2px 2px 6px; margin: -2px; }
+#liste.screen.fit.on .kademe:last-child { margin-bottom: 0; }
+#liste.screen.fit.on .not { margin: clamp(6px, 1.2vh, 14px) 0 0; }

@@ -30,8 +30,8 @@
   <span class="badge" id="todayBadge">Bugün ders yok</span>
 </header>
 
-<!-- DERS SEÇİMİ (liste, kayabilir) -->
-<section id="secim" class="screen on">
+<!-- DERS SEÇİMİ: sayfa kaymaz; sıradaki ders ve sekmeler sabit, ders kartları kendi kutusunda (sığmazsa) kayar -->
+<section id="secim" class="screen fit on">
   <button class="panel siradaki" id="siradaki" type="button" hidden>
     <span class="s-emo" id="sEmo" aria-hidden="true">🚀</span>
     <span class="s-yazi"><small>Sıradaki ders</small><b id="sBaslik" lang="en"></b><span id="sTr"></span></span>
@@ -41,7 +41,7 @@
     <button type="button" role="tab" id="sekmeMath" data-konu="math" aria-selected="true"><span lang="en">Math</span> <small id="ilerMath"></small></button>
     <button type="button" role="tab" id="sekmeScience" data-konu="science" aria-selected="false"><span lang="en">Science</span> <small id="ilerScience"></small></button>
   </div>
-  <div class="kartlar" id="kartlar" role="tabpanel"></div>
+  <div class="kartlar kay" id="kartlar" role="tabpanel"></div>
   <p class="muted small not" id="secimNot"></p>
 </section>
 

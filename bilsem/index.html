@@ -27,38 +27,43 @@
   <h1 id="title">BİLSEM Deneme Uçuşu</h1>
 </header>
 
-<!-- ANA EKRAN -->
-<section id="home" class="screen on">
-  <div class="hero panel">
-    <div class="hero-text">
-      <div class="kicker">Kâşif testi</div>
-      <div class="big">Hazırsan kalkışa geçelim!</div>
-      <div class="muted">Tabletteki sınava benzer: soru yazısı yok, şekillere bakıp ne istendiğini anlarsın. Her sorunun süresi var, son 10 saniye sağ üstte sayılır, geri dönülmez.</div>
+<!-- ANA EKRAN: kaydırmasız (yatay tablette iki sütun); yalnız "Son denemeler" listesi kendi kutusunda kayar -->
+<section id="home" class="screen fit on">
+  <div class="ana-izgara">
+    <div class="ana-sol">
+      <div class="hero panel">
+        <div class="hero-text">
+          <div class="kicker">Kâşif testi</div>
+          <div class="big">Hazırsan kalkışa geçelim!</div>
+          <div class="muted">Tabletteki sınava benzer: soru yazısı yok, şekillere bakıp ne istendiğini anlarsın. Her sorunun süresi var, son 10 saniye sağ üstte sayılır, geri dönülmez.</div>
+        </div>
+        <div class="launch">
+          <button class="key primary" id="fullBtn">Tam deneme · 40 soru</button>
+          <button class="key" id="shortBtn">Kısa deneme · 24 soru</button>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat panel"><b id="stCount">0</b><span>deneme</span></div>
+        <div class="stat panel"><b id="stLast">-</b><span>son deneme</span></div>
+        <div class="stat panel"><b id="stBest">-</b><span>en iyi</span></div>
+      </div>
+
+      <h2>Son denemeler</h2>
+      <div id="recent" class="list kay"></div>
+
+      <details class="panel parent">
+        <summary>Veliler için: sınav takvimi</summary>
+        <p>MEB 2026-2027 Kılavuzu'na göre ön değerlendirme tablet ile yapılır. Giriş belgeleri <b>15 Aralık 2026</b>'da yayımlanır, uygulamalar <b>21 Aralık 2026 - 26 Şubat 2027</b> arasında, hafta içi 09.00, 10.15, 11.30, 13.30 ve 14.45 oturumlarında. Bireysel değerlendirmeye kalanlar <b>5 Mart 2027</b>'de açıklanır.</p>
+        <p class="muted">MEB soru sayısını, süreyi ve soru içeriğini yayımlamıyor. Buradaki 40 soru, süreler ve soru türleri hazırlık kaynaklarından derlenmiş bir tahmindir.</p>
+      </details>
     </div>
-    <div class="launch">
-      <button class="key primary" id="fullBtn">Tam deneme · 40 soru</button>
-      <button class="key" id="shortBtn">Kısa deneme · 24 soru</button>
+    <div class="ana-sag">
+      <h2>Soru türleriyle çalış</h2>
+      <p class="muted sub">6 soru, süre yok. Her cevaptan sonra kuralı görürsün. Sınavdaki gibi soru yazısı yoktur.</p>
+      <label class="alistirma"><input type="checkbox" id="alistirma"> Alıştırma: soru yazısını göster</label>
+      <div class="types" id="types"></div>
     </div>
   </div>
-  <div class="stats">
-    <div class="stat panel"><b id="stCount">0</b><span>deneme</span></div>
-    <div class="stat panel"><b id="stLast">-</b><span>son deneme</span></div>
-    <div class="stat panel"><b id="stBest">-</b><span>en iyi</span></div>
-  </div>
-
-  <h2>Soru türleriyle çalış</h2>
-  <p class="muted sub">6 soru, süre yok. Her cevaptan sonra kuralı görürsün. Sınavdaki gibi soru yazısı yoktur.</p>
-  <label class="alistirma"><input type="checkbox" id="alistirma"> Alıştırma: soru yazısını göster</label>
-  <div class="types" id="types"></div>
-
-  <h2>Son denemeler</h2>
-  <div id="recent" class="list"></div>
-
-  <details class="panel parent">
-    <summary>Veliler için: sınav takvimi</summary>
-    <p>MEB 2026-2027 Kılavuzu'na göre ön değerlendirme tablet ile yapılır. Giriş belgeleri <b>15 Aralık 2026</b>'da yayımlanır, uygulamalar <b>21 Aralık 2026 - 26 Şubat 2027</b> arasında, hafta içi 09.00, 10.15, 11.30, 13.30 ve 14.45 oturumlarında. Bireysel değerlendirmeye kalanlar <b>5 Mart 2027</b>'de açıklanır.</p>
-    <p class="muted">MEB soru sayısını, süreyi ve soru içeriğini yayımlamıyor. Buradaki 40 soru, süreler ve soru türleri hazırlık kaynaklarından derlenmiş bir tahmindir.</p>
-  </details>
 </section>
 
 <!-- HAFIZA / SORU EKRANI -->

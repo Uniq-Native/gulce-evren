@@ -33,8 +33,8 @@
   <span class="badge" id="todayBadge">Bugün görev yok</span>
 </header>
 
-<!-- SEVİYE LİSTESİ (kayabilir) -->
-<section id="liste" class="screen on">
+<!-- SEVİYE LİSTESİ: sayfa kaymaz; özet ve "Başla" sabit, seviyeler kendi kutusunda kayar -->
+<section id="liste" class="screen fit on">
   <div class="ozet panel">
     <div class="oz-rover" aria-hidden="true"><img src="../img/moduller/rover.svg" alt=""></div>
     <div class="oz-yazi">
@@ -43,7 +43,7 @@
     </div>
     <button class="key primary" id="devamBtn" type="button">Başla</button>
   </div>
-  <div id="kademeler"></div>
+  <div id="kademeler" class="kay"></div>
   <p class="muted small not">Blokları sürükle, rover'ı üsse götür. Az blokla çözersen 3 yıldız! Blokların altındaki küçük yazılar kodlamanın İngilizce adları.</p>
 </section>
 

@@ -382,7 +382,6 @@
     }
     $("tekSec").onclick = function () { ayar.mod = "tek"; kurulum(); };
     $("aileSec").onclick = function () { ayar.mod = "aile"; kurulum(); };
-    $("modDegis").onclick = giris;
     function kurulum() {
       var tek = ayar.mod === "tek";
       goster("kurulum"); oyuncuCiz(); cipCiz(); sureliCiz();

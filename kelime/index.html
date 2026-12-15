@@ -29,25 +29,30 @@
   <span class="badge" id="todayBadge">Bugün yapılmadı</span>
 </header>
 
-<!-- ANA EKRAN -->
-<section id="home" class="screen on">
-  <div class="hero panel">
-    <div>
-      <div class="big" id="heroLine">Bugünün kelime görevi hazır</div>
-      <div class="muted" id="heroSub">12 kelime, yaklaşık 5 dakika</div>
+<!-- ANA EKRAN: sayfa kaymaz; görev ve yörüngeler sabit, "Zorlandıkların" ve "Kelime defterim" kendi kutularında kayar -->
+<section id="home" class="screen fit on">
+  <div class="ana-izgara">
+    <div class="ana-sol">
+      <div class="hero panel">
+        <div>
+          <div class="big" id="heroLine">Bugünün kelime görevi hazır</div>
+          <div class="muted" id="heroSub">12 kelime, yaklaşık 5 dakika</div>
+        </div>
+        <button class="key primary" id="startBtn">Başla</button>
+      </div>
+
+      <h2>Kelime yörüngeleri</h2>
+      <div class="orbits" id="orbits"></div>
+      <p class="muted small aciklama">Bildiğin kelime bir üst yörüngeye çıkar ve birkaç gün sonra tekrar gelir. Yanlış yaptığın kelime rampaya döner ve ertesi gün yine sorulur. Yıldızlara ulaşan kelimeyi öğrendin demektir.</p>
+
+      <h2>Zorlandıkların</h2>
+      <div id="hardList" class="wordgrid kay"></div>
     </div>
-    <button class="key primary" id="startBtn">Başla</button>
+    <div class="ana-sag">
+      <h2>Kelime defterim</h2>
+      <div id="bookList" class="kay"></div>
+    </div>
   </div>
-
-  <h2>Kelime yörüngeleri</h2>
-  <div class="orbits" id="orbits"></div>
-  <p class="muted small">Bildiğin kelime bir üst yörüngeye çıkar ve birkaç gün sonra tekrar gelir. Yanlış yaptığın kelime rampaya döner ve ertesi gün yine sorulur. Yıldızlara ulaşan kelimeyi öğrendin demektir.</p>
-
-  <h2>Zorlandıkların</h2>
-  <div id="hardList" class="wordgrid"></div>
-
-  <h2>Kelime defterim</h2>
-  <div id="bookList"></div>
 </section>
 
 <!-- SORU EKRANI -->

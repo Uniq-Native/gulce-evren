@@ -65,3 +65,16 @@ h2 { font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: va
 
 /* Doğru cevapta Devam geri sayımı (kurucu, 15 Ara) */
 #nextBtn { min-width: 9.5em; font-variant-numeric: tabular-nums; }
+
+/* Ana ekran kaydırmasız (shared/ui.css .ana-izgara): solda set + zorlandıkların, sağda konular; listeler kutuda kayar */
+#home.screen.fit { max-width: 1180px; }
+#home .hero { padding: clamp(10px, 2vh, 22px) clamp(14px, 2vw, 22px); }
+#home .big { font-size: clamp(20px, min(3.2vw, 4vh), 30px); }
+#home .stats { margin-top: 0; gap: 10px; }
+#home .stat { padding: clamp(6px, 1.2vh, 14px); }
+#home .stat b { font-size: clamp(22px, 4vh, 28px); }
+#home .row { padding: clamp(8px, 1.4vh, 12px) 14px; }
+/* Dik tablet: iki liste alt alta, ikisi de kalan yeri paylaşır */
+@media (max-aspect-ratio: 1/1) and (min-width: 601px) and (min-height: 501px) {
+  #home .ana-izgara { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+}

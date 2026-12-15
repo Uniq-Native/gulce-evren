@@ -136,3 +136,38 @@ h2 { font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: va
 #quiz .qcard.parca .opt, .review .opts.parca .opt { padding-top: 26px; }   /* harf parçanın üstüne binmesin */
 .parca-yer { animation: parcaYer 1.2s ease-in-out 3; }
 @keyframes parcaYer { 50% { opacity: .25; } }
+
+/* Ana ekran kaydırmasız (kurucu: "her ekranda bir bakışta bütün butonlar gözükmeli"): yatay tablette iki sütun
+   (solda deneme + son denemeler, sağda 12 soru türü), dik tablette tek sütun. Yalnız "Son denemeler" listesi kendi
+   kutusunda kayar; telefonda (dar ya da alçak ekran) bütün içerik başlığın altında tek kutuda kayar. */
+#home.screen.fit { max-width: 1240px; --ana-oran: minmax(0, 1fr) minmax(0, 1.2fr); }
+#home .sub { margin: 0; }
+#home .alistirma { min-height: 44px; margin: 0; }
+#home .hero { padding: clamp(12px, 2vh, 22px) clamp(14px, 2vw, 22px); gap: clamp(10px, 1.8vh, 18px); }
+#home .hero-text { flex-basis: 260px; }
+#home .launch { flex: 1 1 220px; }
+#home .launch .key { min-height: 48px; padding: clamp(8px, 1.6vh, 14px) 18px; }
+#home .big { font-size: clamp(20px, min(3vw, 4vh), 30px); }
+#home .stats { margin-top: 0; gap: 10px; }
+#home .stat { padding: clamp(6px, 1.2vh, 14px); }
+#home .stat b { font-size: clamp(22px, 4vh, 28px); }
+#home .parent { margin-top: 0; padding: 10px 16px; }
+#home .parent summary { padding: 6px 0; }
+#home .parent[open] { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+#home .types { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.4vh, 12px); }
+#home .type { grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 2px; align-items: center; padding: clamp(8px, 1.4vh, 14px) 12px; min-height: 44px; }
+#home .type .ti { grid-row: span 2; font-size: clamp(22px, 3.6vh, 26px); }
+#home .type span:not(.ti) { font-size: 14px; line-height: 1.25; }
+/* Dik tablet: tek sütun (deneme, soru türleri, son denemeler, veli notu); liste kalan yeri alır */
+@media (max-aspect-ratio: 1/1) and (min-width: 601px) and (min-height: 501px) {
+  #home .ana-izgara { display: flex; flex-direction: column; gap: clamp(6px, 1.2vh, 12px); }
+  #home .ana-sol, #home .ana-sag { display: contents; }
+  #home .ana-sag > * { order: 1; }
+  #home .ana-sol > h2, #home .ana-sol > .kay { order: 2; }
+  #home .ana-sol > .parent { order: 3; }
+}
+/* Telefon: ızgara tek kutuda kayar (shared/ui.css) */
+@media (max-width: 600px), (max-height: 500px) {
+  #home .ana-sol > .kay, #home .parent[open] { overflow: visible; }
+  #home .types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

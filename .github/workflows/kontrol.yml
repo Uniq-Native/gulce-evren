@@ -39,3 +39,4 @@ jobs:
       - run: node scripts/test-piyano.mjs
       - run: node scripts/test-uyanik.mjs
       - run: node scripts/test-geri.mjs
+      - run: node scripts/test-sigma.mjs

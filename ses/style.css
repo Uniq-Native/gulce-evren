@@ -121,3 +121,20 @@ h2 { font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: va
 #quiz .slot { height: clamp(48px, 8vh, 68px); font-size: clamp(26px, 4.4vh, 34px); }
 #quiz .tile { height: clamp(48px, 8vh, 66px); font-size: clamp(24px, 4vh, 30px); }
 #quiz .flashword { font-size: clamp(44px, min(12vw, 13vh), 110px); padding: clamp(8px, 2.4vh, 24px) 0; }
+
+/* Ana ekran kaydırmasız (shared/ui.css .ana-izgara): solda görev + ilerleme + oyunlar, sağda ses yolculuğu ve
+   zorlandıkların; ikisi de kendi kutusunda kayar */
+#home.screen.fit { max-width: 1180px; }
+#home .hero { padding: clamp(10px, 2vh, 22px) clamp(14px, 2vw, 22px); }
+#home .big { font-size: clamp(20px, min(3.2vw, 4vh), 30px); }
+#home .prog { margin-top: 0; gap: 10px; }
+#home .pcard { padding: clamp(8px, 1.6vh, 16px) 16px; gap: clamp(4px, .8vh, 8px); }
+#home .pcard .v { font-size: clamp(17px, 2.8vh, 20px); }
+#home .games { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 8px; }
+#home .game { padding: clamp(6px, 1.2vh, 12px) 12px; }
+#home .path { grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); }
+#home .path li { padding: clamp(6px, 1vh, 10px) 12px; }
+#home .ana-sag > .path { flex: 0 1 auto; }
+@media (max-aspect-ratio: 1/1) and (min-width: 601px) and (min-height: 501px) {
+  #home .games { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

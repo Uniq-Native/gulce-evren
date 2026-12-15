@@ -26,43 +26,45 @@
   <span class="badge" id="todayBadge">Bugün yapılmadı</span>
 </header>
 
-<!-- ANA EKRAN -->
-<section id="home" class="screen on">
-  <div class="hero panel">
-    <div>
-      <div class="big" id="heroLine">Bugünün ses görevi hazır</div>
-      <div class="muted" id="heroSub">12 soru, yaklaşık 4 dakika</div>
+<!-- ANA EKRAN: kaydırmasız; solda görev, ilerleme ve oyunlar, sağda ses yolculuğu ve zorlandıkların (kutuda kayar) -->
+<section id="home" class="screen fit on">
+  <div class="ana-izgara">
+    <div class="ana-sol">
+      <div class="hero panel">
+        <div>
+          <div class="big" id="heroLine">Bugünün ses görevi hazır</div>
+          <div class="muted" id="heroSub">12 soru, yaklaşık 4 dakika</div>
+        </div>
+        <button class="key primary" id="startBtn">Başla</button>
+      </div>
+      <div class="prog">
+        <div class="panel pcard">
+          <div class="k">Harf sesleri (<span lang="en">phonics</span>)</div>
+          <div class="v" id="stepLine"></div>
+          <div class="bar2"><i id="stepBar"></i></div>
+          <div class="muted small" id="stepSub"></div>
+        </div>
+        <div class="panel pcard">
+          <div class="k">Sık kelimeler (Dolch)</div>
+          <div class="v" id="dolchLine"></div>
+          <div class="bar2"><i id="dolchBar"></i></div>
+          <div class="muted small" id="dolchSub"></div>
+        </div>
+      </div>
+      <h2>Bugünkü görevde üç oyun</h2>
+      <div class="games">
+        <div class="game"><span class="gi">👂</span><b>Sesi duy, harfi seç</b><small>Kelimeyi dinle, boşluğa gelen harfi bul.</small></div>
+        <div class="game"><span class="gi">🧩</span><b>Kelimeyi kur</b><small>Duyduğun kelimeyi ses kartlarıyla diz.</small></div>
+        <div class="game"><span class="gi">⚡</span><b>Hızlı bakış</b><small>Kelime bir an görünür; duyduğunu seç.</small></div>
+      </div>
     </div>
-    <button class="key primary" id="startBtn">Başla</button>
-  </div>
-
-  <div class="prog">
-    <div class="panel pcard">
-      <div class="k">Harf sesleri (<span lang="en">phonics</span>)</div>
-      <div class="v" id="stepLine"></div>
-      <div class="bar2"><i id="stepBar"></i></div>
-      <div class="muted small" id="stepSub"></div>
-    </div>
-    <div class="panel pcard">
-      <div class="k">Sık kelimeler (Dolch)</div>
-      <div class="v" id="dolchLine"></div>
-      <div class="bar2"><i id="dolchBar"></i></div>
-      <div class="muted small" id="dolchSub"></div>
+    <div class="ana-sag">
+      <h2>Ses yolculuğu</h2>
+      <ol class="path kay" id="path"></ol>
+      <h2>Zorlandıkların</h2>
+      <div id="hardList" class="wordgrid kay"></div>
     </div>
   </div>
-
-  <h2>Ses yolculuğu</h2>
-  <ol class="path" id="path"></ol>
-
-  <h2>Bugünkü görevde üç oyun</h2>
-  <div class="games">
-    <div class="game"><span class="gi">👂</span><b>Sesi duy, harfi seç</b><small>Kelimeyi dinle, boşluğa gelen harfi bul.</small></div>
-    <div class="game"><span class="gi">🧩</span><b>Kelimeyi kur</b><small>Duyduğun kelimeyi ses kartlarıyla diz.</small></div>
-    <div class="game"><span class="gi">⚡</span><b>Hızlı bakış</b><small>Kelime bir an görünür; duyduğunu seç.</small></div>
-  </div>
-
-  <h2>Zorlandıkların</h2>
-  <div id="hardList" class="wordgrid"></div>
 </section>
 
 <!-- SORU EKRANI -->
