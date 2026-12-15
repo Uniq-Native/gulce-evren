@@ -37,3 +37,4 @@ jobs:
       - run: node scripts/test-sekil.mjs
       - run: node scripts/test-duygu.mjs
       - run: node scripts/test-piyano.mjs
+      - run: node scripts/test-uyanik.mjs
