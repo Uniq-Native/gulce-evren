@@ -86,6 +86,12 @@ body:has(.screen.fit.on) > .screen.fit.on { flex: 1 1 auto; min-height: 0; width
 .screen.fit.on .feedback { margin-top: clamp(6px, 1.4vh, 14px); padding-top: clamp(8px, 1.6vh, 16px); padding-bottom: clamp(8px, 1.6vh, 16px); }
 .screen.fit.on .donecard { padding: clamp(14px, 3vh, 30px); gap: clamp(8px, 1.6vh, 14px); }
 .screen.fit.on .huge { font-size: clamp(36px, 8vh, 64px); }
+/* Yüklü uygulama (Android, kenardan kenara): gezinme düğmeleri sayfanın üstüne biniyor ve env(safe-area-inset-bottom)
+   tablette 0 gelebiliyor (kurucu fotoğrafları, 15 Ara: Devam düğmesi yarı kesik). Alt dolgu en az 48px. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  body { padding-bottom: max(env(safe-area-inset-bottom), 48px); }
+  body:has(.screen.fit.on) { padding-bottom: calc(max(env(safe-area-inset-bottom), 48px) + 6px); }
+}
 /* Alçak yatay ekran (telefon yatay): üst şerit ve kart dolguları daha da incelir */
 @media (orientation: landscape) and (max-height: 500px) {
   body:has(.screen.fit.on) { padding-top: calc(env(safe-area-inset-top) + 6px); padding-bottom: calc(env(safe-area-inset-bottom) + 6px); }

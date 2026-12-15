@@ -22,7 +22,7 @@ h2 { font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: va
 .ask { font-size: 15px; color: var(--muted); letter-spacing: .04em; }
 .prompt { font-size: clamp(22px, 3.4vw, 32px); font-weight: 600; line-height: 1.35; }
 .prompt .blank { display: inline-block; min-width: 3.5em; border-bottom: 3px solid var(--amber); color: var(--amber); text-align: center; }
-.tr { color: var(--muted); font-size: 16px; }
+.tr { color: #C9D2F2; font-size: clamp(18px, 2.8vh, 23px); line-height: 1.35; }
 .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .opt { text-align: left; padding: 18px; font-size: 20px; font-weight: 600; }
 .opt.right { background: var(--lime); color: var(--ink); box-shadow: 0 4px 0 var(--lime-deep); }
@@ -47,7 +47,7 @@ h2 { font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: va
 .feedback { margin-top: 14px; padding: 16px 18px; border-radius: var(--r); display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 19px; }
 .feedback.good { background: rgba(200,240,78,.14); border: 1px solid rgba(200,240,78,.45); }
 .feedback.bad { background: rgba(255,107,74,.12); border: 1px solid rgba(255,107,74,.45); }
-.feedback .tip { display: block; font-size: 15px; color: var(--muted); margin-top: 4px; }
+.feedback .tip { display: block; font-size: clamp(16px, 2.4vh, 19px); color: var(--muted); margin-top: 4px; }
 .donecard { padding: 30px; text-align: center; display: grid; gap: 14px; justify-items: center; }
 .donecard .list { width: 100%; text-align: left; }
 .loading { position: fixed; inset: 0; display: grid; place-items: center; background: var(--ink); color: var(--muted); font-size: 20px; }
@@ -62,3 +62,6 @@ h2 { font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: va
 #quiz .match .col { gap: clamp(6px, 1.2vh, 10px); }
 #quiz .word { padding: clamp(8px, 1.5vh, 12px) 16px; font-size: clamp(17px, 2.6vh, 20px); }
 #quiz .answerline { min-height: clamp(44px, 7vh, 64px); }
+
+/* Doğru cevapta Devam geri sayımı (kurucu, 15 Ara) */
+#nextBtn { min-width: 9.5em; font-variant-numeric: tabular-nums; }

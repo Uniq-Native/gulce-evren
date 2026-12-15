@@ -251,7 +251,23 @@
     show("quiz");
     next();
   }
+  /* Kurucu (15 Ara): doğru cevapta 2 sn geri sayım, sonra kendiliğinden sonraki soru; Devam'a basınca hemen geçer.
+     Yanlışta otomatik geçiş yok (açıklamayı okusun). */
+  var OTO_SN = 2, otoSaat = 0;
+  function otoDur() { clearInterval(otoSaat); otoSaat = 0; $("nextBtn").textContent = "Devam"; }
+  function otoBasla() {
+    otoDur();
+    var kalan = OTO_SN;
+    $("nextBtn").textContent = "Devam (" + kalan + ")";
+    otoSaat = setInterval(function () {
+      kalan--;
+      if (kalan > 0) { $("nextBtn").textContent = "Devam (" + kalan + ")"; return; }
+      otoDur();
+      if (!$("feedback").hidden && $("quiz").classList.contains("on")) next();
+    }, 1000);
+  }
   function next() {
+    otoDur();
     if (mic) { mic.cancel(); mic = null; }
     $("feedback").hidden = true;
     if (!run.queue.length) return finish();
@@ -287,6 +303,7 @@
     if (tip) t.appendChild(el("span", "tip", tip));
     fb.hidden = false;
     $("nextBtn").focus();
+    if (ok === true) otoBasla();
   }
   function finish() {
     var secs = Math.round((Date.now() - run.started) / 1000);
