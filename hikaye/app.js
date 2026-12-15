@@ -14,6 +14,8 @@
      referans olarak gönderir, prompt Worker'da kurulur). Gelen resim en çok 768x576'ya küçültülüp WebP olarak (en çok
      GulceBulut.RESIM_BELGE_UST karakter) IndexedDB'ye ve buluttaki resim belgesine yazılır; 1. sayfa kapak kopyası olur.
      Tek sayfada "Nova çizsin / Yeniden çiz", elle çizim ve resim bankası aynen durur.
+   - "✏️ Resmi değiştir" (atölye ve okuyucu, yalnız AI resimlerinde): Gülce "şurasını değiştir" der ya da yazar; Worker /resim
+     duzelt kipi isteği önce metin modelinde süzer, sonra resmi düzeltir. Tek adım "Eskisine dön" (eski resim cihazda kalır).
    - Düzenleme: taslak ve biten kitap aynı atölyede düzenlenir (rafta "✎ Düzenle"): başlık, sayfa yazısı, sayfa ekleme/silme,
      öne/arkaya alma, kitabı silme (uygulama içi onay penceresi; çizimler cihazdan ve buluttan da silinir, silinme işareti
      başka cihazda geri gelmesini önler).
@@ -207,6 +209,7 @@
     resimCiz($("resimIc"), kitap, s, no, false);
     $("resimSecBtn").disabled = $("cizBtn").disabled = $("aiBtn").disabled = !s;
     $("aiBtn").textContent = s && H.aiMi(s) ? "🔄 Yeniden çiz" : "✨ Nova çizsin";
+    $("resimDegistirBtn").hidden = !H.duzeltilebilir(s);
     $("eskiNot").hidden = !(s && H.aiMi(s) && s.resim.eski);
     $("resimKutu").classList.toggle("kapali", !s);
     $("oneBtn").hidden = $("arkayaBtn").hidden = duzenle || !s || kitap.sayfalar.length < 2;
@@ -276,7 +279,7 @@
   $("silBtn").addEventListener("click", function () {
     var s = sayfa(); if (!s) return;
     onay({ baslik: "Sayfa " + no + " silinsin mi?", yazi: "Bu sayfanın yazısı ve resmi silinir.", evet: "Sayfayı sil" }, function () {
-      if (s.resim && s.resim.tur === "cizim") { Depo.sil(s.resim.anahtar); buluttanSil(s.resim.anahtar); }
+      if (s.resim && s.resim.tur === "cizim") { geriTemizle(s.resim.anahtar); Depo.sil(s.resim.anahtar); buluttanSil(s.resim.anahtar); }
       var ilkti = no === 1;
       H.sayfaSil(kitap, no);
       no = Math.max(1, Math.min(no, kitap.sayfalar.length));
@@ -299,7 +302,7 @@
   function kitabiSil(k) {
     onay({ baslik: "“" + (k.baslik || "Adsız hikâye") + "” silinsin mi?", yazi: "Kitabın bütün sayfaları ve resimleri silinir. Bu geri alınamaz.", evet: "Kitabı sil" }, function () {
       if (novaAktif()) K.bitir("dugme");
-      H.cizimler(k).forEach(function (a) { Depo.sil(a); buluttanSil(a); delete cizimOnbellek[a]; });
+      H.cizimler(k).forEach(function (a) { geriTemizle(a); Depo.sil(a); buluttanSil(a); delete cizimOnbellek[a]; });
       H.kitapSil(data, k.id);
       save();
       kitap = null; okunan = null;
@@ -410,7 +413,7 @@
   function resimKoy() {
     if (!seciliResim || !sayfa()) return;
     var eski = sayfa().resim;
-    if (eski && eski.tur === "cizim") { Depo.sil(eski.anahtar); buluttanSil(eski.anahtar); }
+    if (eski && eski.tur === "cizim") { geriTemizle(eski.anahtar); Depo.sil(eski.anahtar); buluttanSil(eski.anahtar); }
     H.resimKoy(kitap, no, { tur: "banka", id: seciliResim });
     if (no === 1) kitap.kapak = null;
     save();
@@ -468,7 +471,7 @@
     Depo.koy(anahtar, veri).then(function (ok) {
       if (!ok && !Depo.kalici()) novaNot("Bu tarayıcı çizimi kalıcı saklayamıyor; sayfa kapanınca çizim kaybolabilir.");
     });
-    if (eski && eski.tur === "cizim" && eski.anahtar !== anahtar) { Depo.sil(eski.anahtar); buluttanSil(eski.anahtar); delete cizimOnbellek[eski.anahtar]; }
+    if (eski && eski.tur === "cizim" && eski.anahtar !== anahtar) { geriTemizle(eski.anahtar); Depo.sil(eski.anahtar); buluttanSil(eski.anahtar); delete cizimOnbellek[eski.anahtar]; }
     bulutaKoy(anahtar, veri);
     H.resimKoy(kitap, no, { tur: "cizim", anahtar: anahtar });
     if (no === 1) {
@@ -520,6 +523,12 @@
       var s = k.sayfalar[okuNo - 1];
       resimCiz(res, k, s, okuNo, false);
       var p = el("p", "oku-yazi", s.metin); p.lang = k.dil; met.appendChild(p);
+      if (H.duzeltilebilir(s)) {
+        var db = el("button", "key duzelt-oku", "✏️ Resmi değiştir"); db.type = "button";
+        db.setAttribute("aria-label", "Sayfa " + okuNo + " resmini değiştir");
+        (function (sno) { db.addEventListener("click", function () { duzeltAc(k, sno); }); })(okuNo);
+        met.appendChild(db);
+      }
     } else {
       res.appendChild(el("span", "son-yildiz", "★"));
       met.appendChild(el("b", "oku-kapak-ad", "Son"));
@@ -752,7 +761,7 @@
     if (duzenle && kitap) metinKaydet(true);
     try { speechSynthesis.cancel(); } catch (e) {}
     $("secici").hidden = true; $("cizimKatman").hidden = true;
-    $("party").hidden = true;
+    $("party").hidden = true; duzeltKapat(true);
     kitap = null; okunan = null;
     renderRaf(); show("raf");
   }
@@ -821,7 +830,7 @@
         if (eski && !eski.ai) return {};
         cizimOnbellek[anahtar] = v;
         Depo.koy(anahtar, v);
-        if (eski && eski.tur === "cizim" && eski.anahtar !== anahtar) { Depo.sil(eski.anahtar); buluttanSil(eski.anahtar); delete cizimOnbellek[eski.anahtar]; }
+        if (eski && eski.tur === "cizim" && eski.anahtar !== anahtar) { geriTemizle(eski.anahtar); Depo.sil(eski.anahtar); buluttanSil(eski.anahtar); delete cizimOnbellek[eski.anahtar]; }
         H.resimKoy(k, sno, { tur: "cizim", anahtar: anahtar, ai: true });
         save();
         bulutaKoy(anahtar, v);
@@ -924,6 +933,198 @@
     okunan = null; atolyeAc(k, false);
   });
 
+  /* ---------------- resmi değiştir (Nova'nın çizdiği resme "şurasını değiştir") ----------------
+     Kurucu isteği (15 Ara): kitap bitince Gülce her AI resmi için "şurasını değiştir" diyebilsin. Panel: büyük önizleme, metin
+     kutusu (🎤 Türkçe konuşma tanıma, shared/mic.js), hazır öneri çipleri, "✨ Değiştir". Worker /resim duzelt: isteği önce metin
+     modeli değerlendirir (uygun değilse 422 istek-uygun-degil, sayaç artmaz), sonra resim modeli düzeltilecek resmi (ilk görsel)
+     ve komşu AI sayfalarını (H.aiKomsular) alır. Yeni resim sayfaCiz'deki gibi küçültülür, Depo'ya, buluta, 1. sayfaysa kapağa.
+     Eskisine dön (tek adım): eski resim bu cihazda Depo'da kalır, "geri:<yeni anahtar>" kaydı eski anahtarı tutar; buluttan
+     silinir (veli yeni resmi görür). Geri dönünce eski resim buluta yeniden yüklenir, yenisi silinir. Resim başka yolla atılırsa
+     (yeniden çiz, elle çiz, seç, sayfa/kitap silme) geri kaydı ve eski resim de silinir (geriTemizle). */
+  var DUZELT_SURE = 120000;
+  var duz = null, duzMic = null;
+  function geriAnahtari(a) { return "geri:" + a; }
+  function geriTemizle(a) {
+    if (!a) return;
+    Depo.al(geriAnahtari(a)).then(function (o) {
+      if (typeof o === "string" && o && o !== a) { Depo.sil(o); delete cizimOnbellek[o]; }
+      Depo.sil(geriAnahtari(a));
+    });
+  }
+  function duzeltDurum(t, tur) { var e = $("duzeltDurum"); e.textContent = t || ""; e.className = "duzelt-durum" + (tur ? " " + tur : ""); }
+  function duzeltCipler(liste) {
+    var box = $("duzeltCipler"); box.textContent = "";
+    liste.forEach(function (t) {
+      var b = el("button", "cip", t); b.type = "button";
+      b.addEventListener("click", function () {
+        if (duz && duz.calisiyor) return;
+        $("duzeltGir").value = t; duzeltDurum("");
+        try { var g = $("duzeltGir"); g.focus(); g.setSelectionRange(t.length, t.length); } catch (e) {}
+      });
+      box.appendChild(b);
+    });
+  }
+  function duzeltOnizle(v) {
+    var o = $("duzeltOnizleme"); o.textContent = "";
+    if (v) { var im = el("img"); im.alt = "Değiştirilecek resim"; im.src = v; o.appendChild(im); }
+    else o.appendChild(el("span", "resim-bos", "Resim yükleniyor…"));
+  }
+  function duzeltKilit(on) {
+    duz.calisiyor = on;
+    $("duzeltKatman").classList.toggle("calisiyor", on);
+    $("duzeltGir").disabled = on;
+    ["duzeltBtn", "duzeltGeri", "duzeltKapat", "duzeltMic"].forEach(function (id) { $(id).disabled = on; });
+    Array.prototype.forEach.call($("duzeltCipler").children, function (b) { b.disabled = on; });
+  }
+  /* Sayfadaki güncel AI resmi (yoksa null) */
+  function duzeltSayfa() {
+    if (!duz) return null;
+    var k = taze(duz.k), s = k && k.sayfalar[duz.sno - 1];
+    return s && H.duzeltilebilir(s) ? { k: k, s: s } : null;
+  }
+  function duzeltGeriGoster() {
+    var x = duzeltSayfa();
+    $("duzeltGeri").hidden = true;
+    if (!x) return;
+    var a = x.s.resim.anahtar;
+    Depo.al(geriAnahtari(a)).then(function (o) {
+      var y = duzeltSayfa();
+      $("duzeltGeri").hidden = !(o && y && y.s.resim.anahtar === a);
+    });
+  }
+  function duzeltAc(k, sno) {
+    if (!k || !H.duzeltilebilir(k.sayfalar[sno - 1])) return;
+    if (duzenle) metinKaydet(true);
+    if (novaAktif()) K.bitir("dugme");
+    try { speechSynthesis.cancel(); } catch (e) {}
+    duz = { k: k, sno: sno, calisiyor: false };
+    $("duzeltBaslik").textContent = "✏️ Sayfa " + sno + " resmini değiştir";
+    $("duzeltGir").value = "";
+    duzeltDurum(aiGiris() ? "" : (B && B.enabled ? H.aiHata(401, {}) : "Nova'nın çizmesi için Gülce Hub girişi gerekir."), aiGiris() ? "" : "err");
+    duzeltCipler(H.DUZELT_CIP);
+    duzeltKilit(false);
+    duzeltOnizle(null);
+    var a = k.sayfalar[sno - 1].resim.anahtar;
+    cizimAl(a).then(function (v) { if (duz && duz.k === k && duz.sno === sno) duzeltOnizle(v || (sno === 1 && k.kapak) || null); });
+    duzeltGeriGoster();
+    $("duzeltKatman").hidden = false;
+    if (!duzMic && window.GulceMic) {
+      duzMic = window.GulceMic.create($("duzeltMic"), {
+        lang: "tr-TR",
+        onText: function (t) { if (t) $("duzeltGir").value = t.slice(0, H.DUZELT_UST); },
+        onSend: function (t) { $("duzeltGir").value = String(t || "").slice(0, H.DUZELT_UST); duzeltDurum("Yazdım! Doğruysa ✨ Değiştir'e dokun."); },
+        onState: function (st) { if (st === "dinliyor") duzeltDurum("🎤 Dinliyorum, söyle…"); },
+        onHint: function (c, m) { duzeltDurum(m || ""); }
+      });
+    }
+    if (!window.GulceMic || !window.GulceMic.supported) $("duzeltMic").hidden = true;
+    try { $("duzeltGir").focus(); } catch (e) {}
+  }
+  function duzeltKapat(zorla) {
+    if (!duz) { $("duzeltKatman").hidden = true; return; }
+    if (duz.calisiyor && !zorla) return;
+    if (duzMic) duzMic.cancel();
+    $("duzeltKatman").hidden = true;
+    duz = null;
+    if ($("atolye").classList.contains("on") && kitap) renderAtolye();
+    else if ($("okuyucu").classList.contains("on") && okunan) okuCiz();
+  }
+  /* Ekrandaki atölye/okuyucuyu yeni resimle tazeler (panel açık kalır) */
+  function duzeltArkaTazele() {
+    if ($("atolye").classList.contains("on") && kitap) renderAtolye();
+    else if ($("okuyucu").classList.contains("on") && okunan) okuCiz();
+  }
+  function duzeltGonder() {
+    if (!duz || duz.calisiyor) return;
+    var x = duzeltSayfa();
+    if (!x) { duzeltDurum("Bu sayfanın resmi değişmiş. Paneli kapatıp yeniden aç.", "err"); return; }
+    var istek = H.duzeltIstek($("duzeltGir").value);
+    if (!istek) { duzeltDurum("Önce neyi değiştireceğimizi yaz ya da 🎤 ile söyle.", "err"); try { $("duzeltGir").focus(); } catch (e) {} return; }
+    if (!aiGiris()) { duzeltDurum(B && B.enabled ? H.aiHata(401, {}) : "Nova'nın çizmesi için Gülce Hub girişi gerekir.", "err"); return; }
+    if (duzMic) duzMic.cancel();
+    var is = duz, k = x.k, sno = is.sno, eskiAnahtar = x.s.resim.anahtar, metin = x.s.metin;
+    duzeltKilit(true);
+    duzeltDurum("🖌️ Nova değiştiriyor…");
+    var sure = new Promise(function (coz) { setTimeout(function () { coz({ durum: 0, j: {}, sure: true }); }, DUZELT_SURE); });
+    cizimAl(eskiAnahtar).then(function (v) {
+      if (!v) return { yok: true };
+      return (v.length <= 270000 ? Promise.resolve(v) : kucult(v, 768, 576, 270000)).then(function (eskiVeri) {
+        if (!eskiVeri) return { yok: true };
+        return Promise.all(H.aiKomsular(k, sno).map(cizimAl)).then(function (refs) {
+          return Promise.race([aiIstek(H.aiGovde(k, sno, refs.filter(Boolean), { istek: istek, resim: eskiVeri })), sure]);
+        });
+      });
+    }).then(function (y) {
+      if (y.yok) return { hata: "Bu resim bu cihazda bulunamadı. Nova sayfayı yeniden çizebilir." };
+      var hata = H.aiHata(y.durum, y.j, true);
+      if (hata) return { hata: hata, uygunDegil: hata === H.UYGUN_DEGIL };
+      return kucult(y.j.resim, 768, 576, RESIM_UST).then(function (v) {
+        if (!v) return { hata: H.aiHata(500, {}) };
+        k = taze(k); var s = k && k.sayfalar[sno - 1];
+        /* çizim sürerken sayfa silindi, taşındı, yazısı ya da resmi değiştiyse dokunma */
+        if (!s || s.metin !== metin || !s.resim || s.resim.anahtar !== eskiAnahtar) return { hata: "Bu sayfa bu arada değişti; yeni resmi koymadım." };
+        var anahtar = H.cizimAnahtari(k.id, sno);
+        if (anahtar === eskiAnahtar) anahtar += "x";
+        cizimOnbellek[anahtar] = v;
+        Depo.koy(anahtar, v);
+        /* tek adım geri: önceki geri kaydı (ve onun eski resmi) atılır, şimdiki resim "eskisi" olur */
+        geriTemizle(eskiAnahtar);
+        Depo.koy(geriAnahtari(anahtar), eskiAnahtar);
+        buluttanSil(eskiAnahtar);
+        H.resimKoy(k, sno, { tur: "cizim", anahtar: anahtar, ai: true });
+        save();
+        bulutaKoy(anahtar, v);
+        return (sno === 1 ? kapakYenile(k) : Promise.resolve()).then(function () { return { v: v }; });
+      });
+    }).catch(function () { return { hata: H.aiHata(500, {}) }; }).then(function (r) {
+      if (duz !== is) return; /* panel kapatıldı */
+      duzeltKilit(false);
+      if (r.v) {
+        duzeltOnizle(r.v);
+        $("duzeltGir").value = "";
+        duzeltCipler(H.DUZELT_CIP);
+        duzeltDurum("✨ Oldu! Başka bir şey de değiştirebilirsin. Beğenmediysen ↩️ Eskisine dön.", "ok");
+        duzeltGeriGoster();
+        duzeltArkaTazele();
+      } else {
+        duzeltDurum(r.hata, "err");
+        if (r.uygunDegil) duzeltCipler(H.DUZELT_BASKA);
+      }
+    });
+  }
+  /* Eskisine dön: geri kaydındaki eski resim yerine konur, yenisi silinir (tek adım) */
+  function duzeltGeriAl() {
+    if (!duz || duz.calisiyor) return;
+    var x = duzeltSayfa(); if (!x) return;
+    var is = duz, k = x.k, sno = is.sno, simdiki = x.s.resim.anahtar;
+    duzeltKilit(true);
+    Depo.al(geriAnahtari(simdiki)).then(function (onceki) {
+      if (!onceki) return { hata: "Eski resim bu cihazda yok." };
+      return cizimAl(onceki).then(function (v) {
+        if (!v) { Depo.sil(geriAnahtari(simdiki)); return { hata: "Eski resim bu cihazda bulunamadı." }; }
+        k = taze(k); var s = k && k.sayfalar[sno - 1];
+        if (!s || !s.resim || s.resim.anahtar !== simdiki) return { hata: "Bu sayfa bu arada değişti." };
+        H.resimKoy(k, sno, { tur: "cizim", anahtar: onceki, ai: true });
+        save();
+        bulutaKoy(onceki, v);
+        Depo.sil(geriAnahtari(simdiki)); Depo.sil(simdiki); buluttanSil(simdiki); delete cizimOnbellek[simdiki];
+        return (sno === 1 ? kapakYenile(k) : Promise.resolve()).then(function () { return { v: v }; });
+      });
+    }).catch(function () { return { hata: "Eski resme dönülemedi." }; }).then(function (r) {
+      if (duz !== is) return;
+      duzeltKilit(false);
+      if (r.v) { duzeltOnizle(r.v); duzeltDurum("↩️ Eski resim geri geldi.", "ok"); duzeltArkaTazele(); }
+      else duzeltDurum(r.hata, "err");
+      duzeltGeriGoster();
+    });
+  }
+  $("resimDegistirBtn").addEventListener("click", function () { if (kitap && sayfa()) duzeltAc(kitap, no); });
+  $("duzeltBtn").addEventListener("click", duzeltGonder);
+  $("duzeltGeri").addEventListener("click", duzeltGeriAl);
+  $("duzeltKapat").addEventListener("click", function () { duzeltKapat(false); });
+  $("duzeltGir").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); duzeltGonder(); } });
+  $("duzeltGir").addEventListener("input", function () { if (duz && !duz.calisiyor) duzeltDurum(""); });
+
   /* ---------------- uygulama içi onay penceresi ---------------- */
   var onayIs = null;
   function onay(o, evet) {
@@ -990,7 +1191,8 @@
     seciciAc: seciciAc, cizimAc: cizimAc, rafaDon: rafaDon,
     ai: function () { if (kitap) aiBaslat(kitap, H.aiSirasi(kitap)); else if (okunan) aiBaslat(okunan, H.aiSirasi(okunan)); },
     duzenle: function (id) { var k = H.bul(data, id); if (k) atolyeAc(k, false); return !!k; },
-    sil: function (id) { var k = H.bul(data, id); if (k) kitabiSil(k); return !!k; }
+    sil: function (id) { var k = H.bul(data, id); if (k) kitabiSil(k); return !!k; },
+    duzelt: function (sno) { var k = kitap || okunan; if (k) duzeltAc(k, sno || no); return !!duz; }
   };
   G.registerSW("../sw.js");
 })();

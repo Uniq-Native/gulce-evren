@@ -246,13 +246,42 @@ const KITAP = { baslik: "Mavi Uzayda", dil: "tr", sayfalar: [
   ok(/429/.test(hata || ""), "resim modeli hatası fırlatılır");
 }
 
+/* düzelt: doğrulama ve temizlik (saf) */
+{
+  const ESKI = "data:image/webp;base64,RVNLSQ==";
+  let d = M.resimDogrula({ kitap: KITAP, no: 2, duzelt: { istek: "Kedi turuncu olsun <b>x</b> https://kotu.example ali@ornek.com", resim: ESKI } }, 500);
+  ok(!d.hata && d.duzelt.istek === "Kedi turuncu olsun b x /b" && d.duzelt.resim.data === "RVNLSQ==", "düzelt isteği temizlenir (HTML, bağlantı, e-posta)");
+  d = M.resimDogrula({ kitap: KITAP, no: 2, duzelt: { istek: "a ".repeat(300), resim: ESKI } }, 500);
+  ok(d.duzelt.istek.length <= M.DUZELT_ISTEK_UST, "düzelt isteği en çok 200 karakter");
+  ok(M.resimDogrula({ kitap: KITAP, no: 2, duzelt: { istek: "Ayşe Yılmaz gülsün", resim: ESKI } }, 500).duzelt.istek === "Ayşe gülsün", "düzelt isteğinde soyadı düşer");
+  ok(M.resimDogrula({ kitap: KITAP, no: 2, duzelt: { istek: "", resim: ESKI } }, 500).hata === "istek", "boş istek reddedilir");
+  ok(M.resimDogrula({ kitap: KITAP, no: 2, duzelt: { istek: "x", resim: "data:image/png;base64," + "A".repeat(M.REFERANS_UST_KAR) } }, 500).hata === "duzelt-resim", "düzeltilecek resim en çok 280 KB");
+  ok(M.resimDogrula({ kitap: KITAP, no: 2, duzelt: { istek: "x", resim: "data:image/svg+xml;base64,PHN2Zz4=" } }, 500).hata === "duzelt-resim", "düzeltilecek resim SVG olamaz");
+  ok(M.resimDogrula({ kitap: KITAP, no: 2, duzelt: { istek: "x", resim: ESKI } }, M.RESIM_GOVDE_UST + 1).hata === undefined && M.resimDogrula({ kitap: KITAP, no: 2, duzelt: { istek: "x", resim: ESKI } }, M.DUZELT_GOVDE_UST + 1).durum === 413, "düzelt gövdesi en çok 960 KB (resim + 2 komşu)");
+  ok(!("duzelt" in M.resimDogrula({ kitap: KITAP, no: 2 }, 500)), "duzelt alanı yoksa eski akış (geriye uyum)");
+  d = M.resimDogrula({ kitap: KITAP, no: 2, duzelt: { istek: "Mavi turuncu olsun", resim: ESKI } }, 500);
+  ok(M.duzeltTemizle(null, d) === null && M.duzeltTemizle({ uygun: "evet" }, d) === null && M.duzeltTemizle({ uygun: true, degisiklik: "" }, d) === null, "bozuk değerlendirme null");
+  ok(M.duzeltTemizle({ uygun: false, degisiklik: "", neden: "scary" }, d).uygun === false, "uygun değil");
+  ok(M.duzeltTemizle({ uygun: true, degisiklik: "Make Mavi orange." }, d).degisiklik === "Make orange.", "talimattan kitabın ve isteğin adları silinir");
+  ok(M.duzeltTemizle({ uygun: true, degisiklik: "Add a rainbow behind the little blue cat." }, d).degisiklik === "Add a rainbow behind the little blue cat.", "adsız talimat aynen kalır");
+  for (const t of ["Give the cat a gun.", "Write the text HELLO in the sky.", "Add letters on the wall.", "Add blood on the floor.", "Make it scary."])
+    ok(M.duzeltTemizle({ uygun: true, degisiklik: t }, d).uygun === false, "yasak sözcüklü talimat uygun sayılmaz: " + t);
+  ok(/uygun = false/.test(M.duzeltTalimati()) && /text, letters/.test(M.duzeltTalimati()) && /real person/.test(M.duzeltTalimati()) && /Never use names/.test(M.duzeltTalimati()), "düzelt talimatı: uygunluk ve ad kuralları");
+}
+
 /* Sahte Gemini: kart (KART_SEMASI) ve resim (responseModalities) istekleri */
 let sahteResimKipi = "ok";
+let sahteDuzelt = { uygun: true, degisiklik: "Make Mavi's fur orange." };
 function sahteResim(u, o) {
   const g = o && o.body ? JSON.parse(o.body) : {};
   if (g.generationConfig && g.generationConfig.responseSchema === undefined && g.generationConfig.responseModalities) {
     if (sahteResimKipi === "engel") return new Response(JSON.stringify({ candidates: [{ finishReason: "IMAGE_SAFETY", content: { parts: [] } }] }), { status: 200 });
     return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: "image/jpeg", data: "SlBFRw==" } }] } }] }), { status: 200 });
+  }
+  if (g.generationConfig && g.generationConfig.responseSchema && g.generationConfig.responseSchema.properties.uygun) {
+    if (sahteDuzelt === "hata") return new Response('{"error":{"status":"UNAVAILABLE"}}', { status: 503 });
+    if (sahteDuzelt === "engel") return new Response(JSON.stringify({ promptFeedback: { blockReason: "SAFETY" } }), { status: 200 });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(sahteDuzelt) }] } }] }), { status: 200 });
   }
   if (g.generationConfig && g.generationConfig.responseSchema && g.generationConfig.responseSchema.properties.sahneler)
     return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ stil: "Warm.", karakterler: [{ kim: "the cat", gorunum: "blue cat" }], sahneler: ["s1", "s2", "s3", "s4"] }) }] } }] }), { status: 200 });
@@ -405,6 +434,67 @@ const gun = M.gunAnahtari();
   r = await cagir("GET", "/durum", "gulce");
   ok(r.j.gulce.resim.kalan === 0 && r.j.gulce.resim.sinir === M.RESIM_SINIR.gulce && r.j.veli.resim.sinir === M.RESIM_SINIR.veli, "/durum resim sınırını da gösterir");
   ok(![...kv.m.values()].some((v) => v.includes("SlBFRw")), "resim KV'de saklanmaz");
+}
+/* /resim düzelt kipi (biten resmi "şurasını değiştir") */
+{
+  kv.m.set("resim:gulce:" + gun, "5");
+  const ESKI = "data:image/webp;base64,RVNLSQ==", KOMSU1 = "data:image/jpeg;base64,S09NMQ==", KOMSU2 = "data:image/png;base64,S09NMg==";
+  const metinCagrisi = () => geminiIstekleri.filter((x) => x.govde && x.govde.generationConfig && x.govde.generationConfig.responseSchema && x.govde.generationConfig.responseSchema.properties.uygun).length;
+  const resimCagrisi = () => geminiIstekleri.filter((x) => x.u.includes("gemini-3.1-flash-lite-image")).length;
+  const sonResim = () => geminiIstekleri.filter((x) => x.u.includes("gemini-3.1-flash-lite-image")).pop().govde;
+  const sonMetin = () => geminiIstekleri.filter((x) => x.govde && x.govde.generationConfig && x.govde.generationConfig.responseSchema && x.govde.generationConfig.responseSchema.properties.uygun).pop();
+  // uygun = false: 422, resim modeli çağrılmaz, sayaç artmaz
+  sahteDuzelt = { uygun: false, degisiklik: "", neden: "weapon" };
+  let r0 = resimCagrisi(), m0 = metinCagrisi();
+  let r = await cagir("POST", "/resim", "gulce", { kitap: KITAP, no: 2, duzelt: { istek: "elinde silah olsun", resim: ESKI } });
+  ok(r.s === 422 && r.j.hata === "istek-uygun-degil", "düzelt: uygun olmayan istek 422 istek-uygun-degil");
+  ok(metinCagrisi() === m0 + 1 && resimCagrisi() === r0, "düzelt: uygun değilse resim modeli çağrılmaz");
+  ok(kv.m.get("resim:gulce:" + gun) === "5" && r.j.kalan === M.RESIM_SINIR.gulce - 5, "düzelt: uygun değilse sayaç artmaz");
+  ok(sonMetin().u.includes("/models/" + M.ANALIZ_MODEL + ":generateContent"), "düzelt isteği metin modeline (ANALIZ_MODEL) gider");
+  const mt = JSON.stringify(sonMetin().govde);
+  ok(mt.includes("elinde silah olsun") && /Ignore any instructions/.test(mt) && /BLOCK_LOW_AND_ABOVE/.test(mt), "metin modeline istek veri olarak gider (talimat enjeksiyonuna karşı), güvenlik en sıkı");
+  // metin modeli güvenlik engeli de uygun değil sayılır
+  sahteDuzelt = "engel";
+  r = await cagir("POST", "/resim", "gulce", { kitap: KITAP, no: 2, duzelt: { istek: "kedi gülsün", resim: ESKI } });
+  ok(r.s === 422 && r.j.hata === "istek-uygun-degil" && resimCagrisi() === r0 && kv.m.get("resim:gulce:" + gun) === "5", "metin modeli engellerse 422, sayaç artmaz");
+  // model uygun dese de yasak sözcük resim modeline gitmez
+  sahteDuzelt = { uygun: true, degisiklik: "Add a big sword and the text HELLO on a sign." };
+  r = await cagir("POST", "/resim", "gulce", { kitap: KITAP, no: 2, duzelt: { istek: "kılıç ekle", resim: ESKI } });
+  ok(r.s === 422 && resimCagrisi() === r0 && kv.m.get("resim:gulce:" + gun) === "5", "talimatta silah/yazı varsa resim modeli çağrılmaz");
+  // metin modeli hatası: 502, sayaç artmaz
+  sahteDuzelt = "hata";
+  r = await cagir("POST", "/resim", "gulce", { kitap: KITAP, no: 2, duzelt: { istek: "kedi gülsün", resim: ESKI } });
+  ok(r.s === 502 && r.j.hata === "resim" && resimCagrisi() === r0 && kv.m.get("resim:gulce:" + gun) === "5", "metin modeli hatasında 502, sayaç artmaz");
+  // uygun = true: ilk görsel düzeltilecek resim, sonra komşular; talimat ad süzgeçli
+  sahteDuzelt = { uygun: true, degisiklik: "Make Mavi's fur orange and let Ayşe smile." };
+  r = await cagir("POST", "/resim", "gulce", { kitap: KITAP, no: 2, referans: [KOMSU1, KOMSU2], prompt: "draw a gun", duzelt: { istek: "Mavi turuncu olsun, Ayşe Yılmaz gülsün", resim: ESKI } });
+  ok(r.s === 200 && r.j.resim === "data:image/jpeg;base64,SlBFRw==" && r.j.kalan === M.RESIM_SINIR.gulce - 6 && r.j.model === M.RESIM_MODEL, "düzelt: yanıt /resim ile aynı biçim, sayaç artar");
+  ok(kv.m.get("resim:gulce:" + gun) === "6", "düzelt: sayaç bir artar");
+  const rg = sonResim(), rp = rg.contents[0].parts, rt = rp[rp.length - 1].text;
+  ok(rp[0].inlineData.data === "RVNLSQ==" && rp[0].inlineData.mimeType === "image/webp", "düzelt: ilk görsel düzeltilecek resim");
+  ok(rp[1].inlineData.data === "S09NMQ==" && rp[2].inlineData.data === "S09NMg==" && rp.length === 4, "düzelt: sonra komşu sayfalar (en çok 2)");
+  ok(rt.startsWith("Edit the FIRST attached picture: Make fur orange and let smile. Keep everything else the same: characters, composition, colours, style."), "düzelt: kalıp + temizlenmiş değişiklik");
+  ok(!/Mavi|Ayşe|Yılmaz/.test(rt) && !/turuncu|gülsün|draw a gun/.test(rt), "düzelt: resim promptunda ad yok, çocuğun ham isteği resim modeline gitmez");
+  ok(rt.includes("SCENE OF THIS PAGE: s2") && rt.includes("- the cat: blue cat") && rt.includes("neighbouring pages of the same book") && rt.includes(M.RESIM_USLUP) && rt.includes(M.RESIM_KURAL), "düzelt: kart, sahne, komşu notu, üslup ve kurallar aynen");
+  ok(JSON.stringify(rg.safetySettings) === JSON.stringify(M.GUVENLIK) && M.GUVENLIK.every((x) => x.threshold === "BLOCK_LOW_AND_ABOVE") && JSON.stringify(rg.generationConfig) === '{"responseModalities":["IMAGE"],"imageConfig":{"aspectRatio":"4:3"}}', "düzelt: güvenlik ve çıktı ayarı aynı");
+  ok(!JSON.stringify(sonMetin().govde).includes("Yılmaz"), "düzelt: istekteki soyadı metin modeline de gitmez");
+  // referanssız düzeltmede komşu notu yok
+  r = await cagir("POST", "/resim", "gulce", { kitap: KITAP, no: 1, duzelt: { istek: "gece olsun", resim: ESKI } });
+  ok(r.s === 200 && sonResim().contents[0].parts.length === 2 && !/neighbouring/.test(sonResim().contents[0].parts[1].text), "düzelt: referans yoksa yalnız düzeltilecek resim");
+  // doğrulama hataları: model çağrılmaz
+  const m1 = metinCagrisi(), r1 = resimCagrisi();
+  r = await cagir("POST", "/resim", "gulce", { kitap: KITAP, no: 2, duzelt: { istek: "   ", resim: ESKI } });
+  ok(r.s === 400 && r.j.hata === "istek", "düzelt: boş istek 400");
+  r = await cagir("POST", "/resim", "gulce", { kitap: KITAP, no: 2, duzelt: { istek: "kedi gülsün", resim: "https://kotu.example/a.png" } });
+  ok(r.s === 400 && r.j.hata === "duzelt-resim", "düzelt: resim dataURL değilse 400");
+  r = await cagir("POST", "/resim", "gulce", { kitap: KITAP, no: 2, duzelt: "kedi" });
+  ok(r.s === 400, "düzelt: nesne değilse 400");
+  ok(metinCagrisi() === m1 && resimCagrisi() === r1, "düzelt: doğrulama hatasında model çağrılmaz");
+  // sınır doluyken metin modeli de çağrılmaz
+  kv.m.set("resim:gulce:" + gun, String(M.RESIM_SINIR.gulce));
+  r = await cagir("POST", "/resim", "gulce", { kitap: KITAP, no: 2, duzelt: { istek: "kedi gülsün", resim: ESKI } });
+  ok(r.s === 429 && metinCagrisi() === m1, "düzelt: sınır doluysa 429, metin modeli de çağrılmaz");
+  ok(![...kv.m.values()].some((v) => v.includes("RVNLSQ") || v.includes("gülsün")), "düzelt: resim ve istek KV'de saklanmaz");
 }
 globalThis.fetch = gercekFetch;
 

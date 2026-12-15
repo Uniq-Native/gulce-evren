@@ -6,6 +6,7 @@
 //     [--bolum yarisma,carpim] [--boyut 1280x650,800x1180] [--png /tmp/sigma] [--onek yarisma2-] [--port 8930] [--standalone]
 //
 // --bolum yoksa modules.json'daki bütün bölümler (yol da verilebilir: "veli/?sahte=1"); --boyut yoksa 1280x650 ve 800x1180.
+// "hikaye-duzelt": Hikâye atölyesi "Resmi değiştir" paneli (sahte giriş ve sahte Worker yanıtıyla).
 // Yarışma için ekran ekran senaryo var (giriş, kurulum, sıra, soru, tur sonu, sonuç, tek kişilik son, davet, veli
 // katılma/bekleme/soru); öteki bölümlerde yalnız açılış ekranı denetlenir.
 // Sayfalar depodan kendi küçük sunucumuzla verilir: shared/bulut-ayar.js yerine "null" (bulut ve şifre ekranı kapalı),
@@ -90,8 +91,10 @@ async function js(ifade) {
 const OLC = `
   const se = document.scrollingElement, iw = innerWidth, ih = innerHeight, tasan = [];
   const gorunur = (e) => { const st = getComputedStyle(e); return e.getClientRects().length && st.visibility !== "hidden" && st.display !== "none" && Number(st.opacity) > 0.05; };
+  /* açık bir pencere (aria-modal) varsa yalnız onun düğmeleri ölçülür: arkada kalanlar zaten dokunulamaz */
+  const pencere = [...document.querySelectorAll("[aria-modal=true]")].find((e) => gorunur(e) && !e.closest("[hidden]"));
   for (const b of document.querySelectorAll("button, a.home, .key, [role=button]")) {
-    if (!gorunur(b) || b.closest("[hidden]")) continue;
+    if (!gorunur(b) || b.closest("[hidden]") || (pencere && !pencere.contains(b))) continue;
     const r = b.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
     const ad = (b.textContent || b.getAttribute("aria-label") || b.id || b.className).trim().replace(/\\s+/g, " ").slice(0, 28);
     let neden = null;
@@ -177,12 +180,63 @@ async function yarisma(boyut) {
   await js(`localStorage.clear();`);
 }
 
+// ---------- hikâye atölyesi senaryosu: "✏️ Resmi değiştir" paneli ----------
+// Biten kitap (AI resimli sayfalar) yerel kayda ve IndexedDB'ye yazılır; bulut girişi ve Worker /resim yanıtı SAHTE
+// (window.fetch sayfa içinde değiştirilir, gerçek Worker'a istek gitmez).
+const HIKAYE_KITAP = { kitaplar: [{ id: "kduz", baslik: "Mavi Uzayda", dil: "tr", olustu: 1, guncel: 2, bitti: true, bitisTarih: "2026-12-14", sayfalar: [
+  { metin: "Bir varmış bir yokmuş, Mavi adında küçük bir kedi varmış.", kim: "nova", resim: { tur: "cizim", anahtar: "kduz/1-a", ai: true } },
+  { metin: "Mavi bir gün roketine binip Ay'a uçtu.", kim: "nova", resim: { tur: "cizim", anahtar: "kduz/2-a", ai: true } },
+  { metin: "Ay'da yeni bir arkadaş buldu ve çok güldü.", kim: "ben", resim: { tur: "cizim", anahtar: "kduz/3-a", ai: true } },
+  { metin: "Sonra eve döndü ve annesine her şeyi anlattı.", kim: "ben", resim: { tur: "cizim", anahtar: "kduz/4-a" } }] }], sessions: [], acik: null, silinen: [] };
+const resimUret = (renk, yazi) => `(() => { const c = document.createElement("canvas"); c.width = 768; c.height = 576; const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, 576); g.addColorStop(0, ${JSON.stringify(renk)}); g.addColorStop(1, "#1B1B3A"); x.fillStyle = g; x.fillRect(0, 0, 768, 576);
+  x.fillStyle = "#FFD166"; x.beginPath(); x.arc(560, 140, 70, 0, 7); x.fill(); x.fillStyle = "#4FC3F7"; x.beginPath(); x.ellipse(300, 400, 120, 80, 0, 0, 7); x.fill();
+  x.fillStyle = "#fff"; x.font = "bold 40px sans-serif"; x.fillText(${JSON.stringify(yazi)}, 40, 70); return c.toDataURL("image/webp", 0.8); })()`;
+async function hikaye(boyut) {
+  const B = "hikaye";
+  await git(KOK + "hikaye/");
+  await js(`localStorage.clear(); Gulce.store.set("gulce.hikaye", ${JSON.stringify(HIKAYE_KITAP)});
+    const D = window.GulceHikayeDepo;
+    await D.koy("kduz/1-a", ${resimUret("#7E57C2", "1")}); await D.koy("kduz/2-a", ${resimUret("#26A69A", "2")});
+    await D.koy("kduz/3-a", ${resimUret("#EF6C00", "3")}); await D.koy("kduz/4-a", ${resimUret("#8D6E63", "elle")});`);
+  await git(KOK + "hikaye/");
+  // sahte giriş ve sahte Worker: gecikmeli yanıt (çizim sürerken ekranı da ölçmek için)
+  await js(`const Bl = window.GulceBulut; Bl.enabled = true; Bl.session = () => ({}); Bl.idToken = () => Promise.resolve("sahte");
+    window.__istekler = []; window.__yanit = null; const gercek = window.fetch;
+    window.fetch = (u, o) => { if (!String(u).endsWith("/resim")) return gercek(u, o);
+      window.__istekler.push(JSON.parse(o.body));
+      return new Promise((coz) => { const bak = () => { const y = window.__yanit; if (!y) return setTimeout(bak, 50); window.__yanit = null;
+        coz(new Response(JSON.stringify(y.j), { status: y.s, headers: { "Content-Type": "application/json" } })); }; bak(); }); };`);
+  await js(`GulceHikayeDeneme.ac("kduz"); document.querySelector("#okuIleri").click();`);
+  await olc(B, "oku-ai-sayfa", boyut);
+  await js(tikla(".duzelt-oku")); await uyu(300);
+  await olc(B, "duzelt-panel", boyut);
+  await js(`document.querySelector("#duzeltGir").value = "Kedi turuncu olsun, arkaya gökkuşağı ekle"; document.querySelector("#duzeltBtn").click();`); await uyu(300);
+  await olc(B, "duzelt-ciziyor", boyut);
+  await js(`window.__yanit = { s: 200, j: { resim: ${resimUret("#F4511E", "yeni")}, kalan: 30, model: "sahte" } };`); await uyu(900);
+  await olc(B, "duzelt-oldu", boyut);
+  await js(`document.querySelector("#duzeltGir").value = "elinde kılıç olsun"; window.__yanit = { s: 422, j: { hata: "istek-uygun-degil", kalan: 30 } }; document.querySelector("#duzeltBtn").click();`); await uyu(900);
+  await olc(B, "duzelt-uygun-degil", boyut);
+  await js(tikla("#duzeltGeri")); await uyu(700);
+  await olc(B, "duzelt-geri", boyut);
+  const ozet = await js(`const g = window.__istekler; return { n: g.length, ilk: g[0] && { istek: g[0].duzelt.istek, resim: g[0].duzelt.resim.slice(0, 22), referans: g[0].referans.length, no: g[0].no, prompt: "prompt" in g[0] },
+    anahtar: Gulce.store.get("gulce.hikaye").kitaplar[0].sayfalar[0].resim.anahtar, geri: !document.querySelector("#duzeltGeri").hidden };`);
+  console.log("  hikâye düzelt istekleri: " + JSON.stringify(ozet));
+  await js(tikla("#duzeltKapat") + `GulceHikayeDeneme.duzenle("kduz");`); await uyu(400);
+  await olc(B, "atolye-ai-sayfa", boyut);
+  await js(`document.querySelectorAll("#sekmeler .sekme")[3].click();`); await uyu(300);
+  const elle = await js(`return document.querySelector("#resimDegistirBtn").hidden;`);
+  console.log("  elle çizilmiş sayfada düğme gizli: " + elle);
+  await js(`localStorage.clear(); indexedDB.deleteDatabase("gulce-hikaye");`);
+}
+
 // ---------- çalıştır ----------
 for (const bolum of BOLUMLER) {
   for (const boyut of BOYUTLAR) {
     await P("Emulation.setDeviceMetricsOverride", { width: boyut.w, height: boyut.h, deviceScaleFactor: 1, mobile: boyut.w < 600 });
     try {
       if (bolum === "yarisma") await yarisma(boyut);
+      else if (bolum === "hikaye-duzelt") await hikaye(boyut);
       else {
         // bölüm adı modül kimliği ya da yol olabilir (ör. "veli/?sahte=1")
         const mod = reg.subjects.flatMap((s) => s.modules).find((m) => m.id === bolum);

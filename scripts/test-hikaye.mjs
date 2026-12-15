@@ -354,7 +354,7 @@ ok(/WORKER \+ "\/resim"/.test(app) && /H\.aiGovde\(/.test(app) && /Authorization
 ok(/kucult\(x\.j\.resim, 768, 576, RESIM_UST\)/.test(app), "gelen resim 768x576'ya ve belge sınırına küçültülür");
 ok(/H\.kapakAyarla\(k, x\)/.test(app) && /H\.KAPAK_UST/.test(app), "AI kapak kopyası kapak sınırına uyar");
 ok(!/confirm\("Sayfa " \+ no/.test(app) && /function onay\(/.test(app) && /kitabiSil/.test(app), "sayfa ve kitap silme uygulama içi onay penceresiyle");
-ok(/H\.kitapSil\(data, k\.id\)/.test(app) && /H\.cizimler\(k\)\.forEach\(function \(a\) \{ Depo\.sil\(a\); buluttanSil\(a\)/.test(app), "kitap silinince resimleri cihazdan ve buluttan silinir");
+ok(/H\.kitapSil\(data, k\.id\)/.test(app) && /H\.cizimler\(k\)\.forEach\(function \(a\) \{ geriTemizle\(a\); Depo\.sil\(a\); buluttanSil\(a\)/.test(app), "kitap silinince resimleri cihazdan ve buluttan silinir");
 ok(/kitap-duzenle/.test(app) && /min-height: 48px/.test(css), "rafta her kitapta büyük ✎ Düzenle düğmesi");
 ok(/bulutDenklestir/.test(app) && /B\.hikayeResim\.liste\(\)/.test(app), "açılışta bulut resim denkleştirmesi");
 ok(/G\.KID === G\.DEFAULT_KID && G\.NS === ""/.test(app), "bulut resimleri yalnız Gülce'nin kendi kaydında (veli ve ?ad= yazmaz)");
@@ -400,6 +400,43 @@ ok(read(".github/workflows/kontrol.yml").includes("node scripts/test-hikaye.mjs"
   ok(/setTimeout\(arkaYurut, 0\)/.test(app), "pencere kapanınca arka plan sürer");
   ok(html.includes('id="arkaDurum"') && css.includes(".arka-durum"), "arka plan durum notu var");
   ok(!/function arkaYurut[\s\S]{0,800}K\.bitir/.test(app), "arka plan çizimi Nova oturumunu kapatmaz");
+}
+
+/* ---------------- resmi değiştir (biten AI resmine "şurasını değiştir") ---------------- */
+{
+  const ai = (a) => ({ tur: "cizim", anahtar: a, ai: true });
+  const kd = { baslik: "Mavi", dil: "tr", sayfalar: [
+    { metin: "s1", resim: ai("d/1") }, { metin: "s2", resim: { tur: "banka", id: "0006-03" } }, { metin: "s3", resim: ai("d/3") },
+    { metin: "s4", resim: { tur: "cizim", anahtar: "d/4" } }, { metin: "s5", resim: { ...ai("d/5"), eski: true } }, { metin: "s6", resim: ai("d/6") }] };
+  ok(H.duzeltilebilir(kd.sayfalar[0]) && H.duzeltilebilir(kd.sayfalar[4]), "AI resmi değiştirilebilir");
+  ok(!H.duzeltilebilir(kd.sayfalar[1]) && !H.duzeltilebilir(kd.sayfalar[3]) && !H.duzeltilebilir({ metin: "x", resim: null }) && !H.duzeltilebilir(null), "elle çizilen ve bankadan seçilen resimde düğme yok");
+  ok(JSON.stringify(H.aiKomsular(kd, 3)) === '["d/1","d/6"]', "komşular: önceki ve sonraki güncel AI resmi (eski ve elle çizim atlanır)");
+  ok(JSON.stringify(H.aiKomsular(kd, 1)) === '["d/3","d/6"]', "ilk sayfada komşular sonraki iki AI sayfası");
+  ok(JSON.stringify(H.aiKomsular(kd, 6)) === '["d/3","d/1"]', "son sayfada komşular önceki iki AI sayfası (yakından uzağa)");
+  ok(H.aiKomsular({ sayfalar: [{ metin: "a", resim: ai("t/1") }] }, 1).length === 0 && H.aiKomsular(null, 1).length === 0, "tek sayfada komşu yok");
+  const g = H.aiGovde(kd, 3, ["data:image/webp;base64,K1", "data:image/webp;base64,K2"], { istek: "  Kedi turuncu olsun, Ayşe Yılmaz gülsün https://x.example  ", resim: "data:image/webp;base64,ESKI" });
+  ok(g.no === 3 && g.referans.length === 2 && g.duzelt.resim === "data:image/webp;base64,ESKI", "düzelt gövdesi: düzeltilecek resim ve komşular");
+  ok(g.duzelt.istek === "Kedi turuncu olsun, Ayşe gülsün …" && !("prompt" in g), "düzelt isteği: metin ve soyadı süzgeci, serbest prompt alanı yok");
+  ok(H.aiGovde(kd, 3, [], { istek: "a".repeat(400), resim: "javascript:x" }).duzelt.istek.length <= H.DUZELT_UST && H.aiGovde(kd, 3, [], { istek: "x", resim: "javascript:x" }).duzelt.resim === "", "istek en çok 200 karakter, resim yalnız dataURL");
+  ok(!("duzelt" in H.aiGovde(kd, 3, [])), "duzelt yoksa gövde eskisi gibi");
+  ok(H.aiHata(422, { hata: "istek-uygun-degil" }, true) === "Bu isteği çizemem, başka bir şey deneyelim mi?" && H.aiHata(422, { hata: "engel" }, true) === H.UYGUN_DEGIL, "uygun olmayan istekte nazik mesaj");
+  ok(/resim hakkın doldu/.test(H.aiHata(429, { hata: "resim-sinir" }, true)) && /İnternet/.test(H.aiHata(0, {}, true)) && /giriş/.test(H.aiHata(401, {}, true)), "düzeltmede ağ, giriş ve sınır mesajları aynı");
+  ok(/çizemedi/.test(H.aiHata(422, { hata: "engel" })), "düzelt dışında güvenlik mesajı değişmedi");
+  ok(JSON.stringify(H.DUZELT_CIP) === JSON.stringify(["Renkleri değiştir", "Arkaya bir şey ekle", "Gülümsesin", "Gece olsun", "Daha büyük çiz"]) && H.DUZELT_BASKA.length >= 3, "öneri çipleri");
+  const app = read("hikaye/app.js"), html = read("hikaye/index.html"), css = read("hikaye/style.css");
+  for (const id of ["resimDegistirBtn", "duzeltKatman", "duzeltOnizleme", "duzeltGir", "duzeltMic", "duzeltCipler", "duzeltDurum", "duzeltGeri", "duzeltBtn", "duzeltKapat"]) ok(html.includes('id="' + id + '"'), "index.html öğe: " + id);
+  ok(html.includes('placeholder="Neyi değiştirelim? Örn: Kedi turuncu olsun"') && html.includes("✨ Değiştir") && html.includes("↩️ Eskisine dön") && html.includes("✏️ Resmi değiştir"), "panel yazıları");
+  ok(html.includes('src="../shared/mic.js"') && /GulceMic\.create\(\$\("duzeltMic"\)/.test(app) && /lang: "tr-TR"/.test(app) && /GulceMic\.supported\) \$\("duzeltMic"\)\.hidden = true/.test(app), "🎤 Türkçe konuşma tanıma (yoksa gizli)");
+  ok(/H\.aiGovde\(k, sno, refs\.filter\(Boolean\), \{ istek: istek, resim: eskiVeri \}\)/.test(app) && /H\.aiKomsular\(k, sno\)/.test(app), "düzelt: mevcut resim ve komşu AI sayfaları gönderilir");
+  ok(/🖌️ Nova değiştiriyor…/.test(app) && /function duzeltKilit\(on\)/.test(app), "çizim sürerken durum yazısı, düğmeler kilitli");
+  ok(/H\.duzeltilebilir\(s\)/.test(app) && /duzelt-oku/.test(app), "okuyucuda ve atölyede yalnız AI resminde düğme");
+  ok(/Depo\.koy\(geriAnahtari\(anahtar\), eskiAnahtar\)/.test(app) && /function duzeltGeriAl/.test(app) && /function geriTemizle/.test(app), "eskisine dön: tek adım, eski resim cihazda");
+  ok((app.match(/geriTemizle\(/g) || []).length >= 7, "resim atılan her yerde geri kaydı da temizlenir");
+  ok(/bulutaKoy\(anahtar, v\);[\s\S]{0,120}kapakYenile\(k\)/.test(app.slice(app.indexOf("function duzeltGonder"))), "yeni resim buluta ve kapağa (1. sayfa)");
+  ok(/buluttanSil\(eskiAnahtar\)/.test(app) && /bulutaKoy\(onceki, v\)/.test(app), "veli buluttaki güncel resmi görür (eski belge silinir, geri dönünce yeniden yüklenir)");
+  ok(/s\.resim\.anahtar !== eskiAnahtar/.test(app), "çizim sürerken sayfa değiştiyse yeni resim konmaz");
+  ok(css.includes(".duzelt-kutu") && /\.duzelt-cipler \{ flex-wrap: wrap/.test(css), "panel düzeni (çipler sarılır, kırpılmaz)");
+  ok(/hikaye-duzelt/.test(read("scripts/sigma-denetim.mjs")), "sığma denetiminde panel senaryosu");
 }
 
 if (fails) { console.error(fails + " / " + checks + " denetim başarısız"); process.exit(1); }

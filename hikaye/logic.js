@@ -375,15 +375,38 @@
     }
     return out.slice(0, 2);
   }
-  /* POST /resim gövdesi: yalnız kitabın metni, sayfa numarası ve referans görseller (serbest prompt alanı yok) */
-  function aiGovde(kitap, no, referanslar) {
-    return { kitap: { baslik: kitap.baslik || "", dil: kitap.dil, sayfalar: kitap.sayfalar.map(function (s) { return s.metin; }) }, no: no,
-      referans: dizi(referanslar).filter(function (r) { return typeof r === "string" && /^data:image\//.test(r); }).slice(0, 2) };
+  /* Resim düzeltme (biten AI resmi "şurasını değiştir") için komşu referanslar: sayfanın hemen önündeki ve arkasındaki güncel
+     AI resimleri (biri yoksa öbür yandan bir sonraki); en çok 2 anahtar, yakından uzağa. */
+  function aiKomsular(kitap, no) {
+    var ss = dizi(kitap && kitap.sayfalar), once = [], sonra = [], out = [];
+    for (var i = no - 2; i >= 0; i--) if (aiMi(ss[i]) && !ss[i].resim.eski) once.push(ss[i].resim.anahtar);
+    for (var j = no; j < ss.length; j++) if (aiMi(ss[j]) && !ss[j].resim.eski) sonra.push(ss[j].resim.anahtar);
+    if (once.length) out.push(once.shift());
+    if (sonra.length) out.push(sonra.shift());
+    while (out.length < 2 && (once.length || sonra.length)) out.push(once.length ? once.shift() : sonra.shift());
+    return out;
   }
-  /* Worker yanıtından çocuğa nazik mesaj ("" = başarılı). durum: HTTP kodu (0: ağ yok) */
-  function aiHata(durum, j) {
+  /* Düzeltilebilir resim: yalnız Nova'nın çizdiği (elle çizilen ve bankadan seçilen değil) */
+  function duzeltilebilir(s) { return aiMi(s); }
+  var DUZELT_UST = 200;
+  var DUZELT_CIP = ["Renkleri değiştir", "Arkaya bir şey ekle", "Gülümsesin", "Gece olsun", "Daha büyük çiz"];
+  var DUZELT_BASKA = ["Gökyüzüne yıldızlar ekle", "Herkes gülümsesin", "Yere çiçekler ekle", "Arkaya gökkuşağı ekle", "Renkler daha parlak olsun"];
+  /* Düzeltme isteği: metin süzgeci + soyadı süzgeci, en çok 200 karakter ("" = boş) */
+  function duzeltIstek(t) { return metinTemizle(soyadSil(t), DUZELT_UST - 1); }
+  /* POST /resim gövdesi: yalnız kitabın metni, sayfa numarası ve referans görseller (serbest prompt alanı yok).
+     duzelt {istek, resim}: biten resmi değiştirme; istek Worker'da önce metin modelinden geçer, resim modeline ham gitmez. */
+  function aiGovde(kitap, no, referanslar, duzelt) {
+    var g = { kitap: { baslik: kitap.baslik || "", dil: kitap.dil, sayfalar: kitap.sayfalar.map(function (s) { return s.metin; }) }, no: no,
+      referans: dizi(referanslar).filter(function (r) { return typeof r === "string" && /^data:image\//.test(r); }).slice(0, 2) };
+    if (duzelt) g.duzelt = { istek: duzeltIstek(duzelt.istek), resim: typeof duzelt.resim === "string" && /^data:image\//.test(duzelt.resim) ? duzelt.resim : "" };
+    return g;
+  }
+  var UYGUN_DEGIL = "Bu isteği çizemem, başka bir şey deneyelim mi?";
+  /* Worker yanıtından çocuğa nazik mesaj ("" = başarılı). durum: HTTP kodu (0: ağ yok). duzelt: resim değiştirme isteği */
+  function aiHata(durum, j, duzelt) {
     j = obj(j);
     if (durum === 200 && typeof j.resim === "string" && /^data:image\//.test(j.resim)) return "";
+    if (j.hata === "istek-uygun-degil" || (duzelt && durum === 422)) return UYGUN_DEGIL;
     if (!durum) return "İnternet yok gibi. Bağlanınca yeniden dene; istersen kendin çiz ya da seç.";
     if (durum === 401) return "Nova'nın çizmesi için ana sayfada şifreyle giriş yapılmalı.";
     if (durum === 429 || j.hata === "resim-sinir") return "Bugünlük resim hakkın doldu. Yarın Nova yine çizer! İstersen kendin çiz ya da bir resim seç.";
@@ -403,7 +426,8 @@
 
   return {
     KEY: KEY, SILINEN_UST: SILINEN_UST, soyadSil: soyadSil, sayfaTasi: sayfaTasi, aiMi: aiMi, aiSirasi: aiSirasi, aiReferans: aiReferans,
-    aiGovde: aiGovde, aiHata: aiHata, aiVar: aiVar, aiNotu: aiNotu, veliKitaplari: veliKitaplari, SAYFA_EN_AZ: SAYFA_EN_AZ, SAYFA_EN_COK: SAYFA_EN_COK, METIN_UST: METIN_UST, BASLIK_UST: BASLIK_UST,
+    aiGovde: aiGovde, aiHata: aiHata, aiKomsular: aiKomsular, duzeltilebilir: duzeltilebilir, duzeltIstek: duzeltIstek, DUZELT_UST: DUZELT_UST,
+    DUZELT_CIP: DUZELT_CIP, DUZELT_BASKA: DUZELT_BASKA, UYGUN_DEGIL: UYGUN_DEGIL, aiVar: aiVar, aiNotu: aiNotu, veliKitaplari: veliKitaplari, SAYFA_EN_AZ: SAYFA_EN_AZ, SAYFA_EN_COK: SAYFA_EN_COK, METIN_UST: METIN_UST, BASLIK_UST: BASLIK_UST,
     KITAP_UST: KITAP_UST, OTURUM_UST: OTURUM_UST, KAPAK_UST: KAPAK_UST, BULUT_UST: BULUT_UST, ARACLAR: [SAYFA_YAZ, BASLIK_YAZ, BITTI],
     metinTemizle: metinTemizle, oku: oku, bul: bul, yeniKitap: yeniKitap, sayfaYaz: sayfaYaz, sayfaSil: sayfaSil, resimKoy: resimKoy,
     baslikYaz: baslikYaz, kapakAyarla: kapakAyarla, yeniDurum: yeniDurum, aracIsle: aracIsle, hazirMi: hazirMi, kitapBitir: kitapBitir,
