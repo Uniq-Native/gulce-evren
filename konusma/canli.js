@@ -279,6 +279,33 @@
     this.olay("kapandi", neden || "");
   };
 
+  /* Model bazen araç çağrısını gerçek function call yerine yazıya döker ("<tools><hedef_tamamindex:1 /></tools>").
+     aracYazisi(ham, adlar, son): turun ham yazısından etiketleri ayıklar. metin = ekrana gidecek temiz yazı (yarım kalmış
+     "<…" etiketi tur bitmeden gösterilmez); cagrilar = etiketlerden çıkan bilinen araç çağrıları [{ad, args}] (ad, adlar
+     listesinden; ad ile argüman bitişik yazılmış olabilir). son: tur bitti, bekleyen yarım parça da karar verilir. */
+  var ETIKET = /<\/?[A-Za-z_][^<>]{0,200}>/g;
+  function aracYazisi(ham, adlar, son) {
+    ham = String(ham || "");
+    var kes = ham.lastIndexOf("<"), bas = ham;
+    if (kes >= 0 && ham.indexOf(">", kes) < 0) {
+      var kuyruk = ham.slice(kes);
+      if (!son && kuyruk.length <= 200 && /^<\/?[A-Za-z_]*/.test(kuyruk)) bas = ham.slice(0, kes);
+      else if (/^<\/?[A-Za-z_]/.test(kuyruk)) bas = ham.slice(0, kes) + (son ? "" : kuyruk);
+    }
+    var cagrilar = [];
+    (bas.match(ETIKET) || []).forEach(function (e) {
+      var govde = e.replace(/^<\/?|\/?>$/g, "").trim();
+      (adlar || []).forEach(function (ad) {
+        if (govde.slice(0, ad.length) !== ad) return;
+        var args = {}, re = /([A-Za-z_]+)\s*[:=]\s*"?([^"\s\/,>]+)"?/g, m, kalan = govde.slice(ad.length);
+        while ((m = re.exec(kalan))) args[m[1]] = /^-?\d+$/.test(m[2]) ? Number(m[2]) : m[2];
+        cagrilar.push({ ad: ad, args: args });
+      });
+    });
+    var temiz = bas.replace(ETIKET, " ").replace(/[ \t]{2,}/g, " ");
+    return { metin: temiz, cagrilar: cagrilar };
+  }
+
   function metin(d) {
     if (typeof d === "string") return Promise.resolve(d);
     if (d && typeof d.text === "function") return d.text();
@@ -290,7 +317,7 @@
   return {
     HOST: HOST, GIRIS_HIZI: GIRIS_HIZI, CIKIS_HIZI: CIKIS_HIZI, GIRIS_MIME: GIRIS_MIME, SURE: SURE,
     sureDurumu: sureDurumu, sureYazi: sureYazi, sessizlik: sessizlik, kapanisNedeni: kapanisNedeni, vedaMi: vedaMi, wsUrl: wsUrl, setupMesaji: setupMesaji,
-    sesMesaji: sesMesaji, sesBittiMesaji: sesBittiMesaji, metinMesaji: metinMesaji, bilgiMesaji: bilgiMesaji, aracYanitMesaji: aracYanitMesaji, coz: coz,
+    sesMesaji: sesMesaji, sesBittiMesaji: sesBittiMesaji, metinMesaji: metinMesaji, bilgiMesaji: bilgiMesaji, aracYanitMesaji: aracYanitMesaji, coz: coz, aracYazisi: aracYazisi,
     b64Bayt: b64Bayt, baytB64: baytB64, pcmFloat: pcmFloat, Oturum: Oturum
   };
 });

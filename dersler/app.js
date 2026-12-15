@@ -160,6 +160,24 @@
 
   /* ---------------- Captain Nova (konusma/oturum.js) ---------------- */
   var novaTur = "", sureSaat = 0, bitisSaat = 0, bitis = null;
+  /* Kurucu: Nova yeni konuya geçince soru sormadan susup Gülce'den "OK" bekliyordu. Tur soru işaretsiz biterse ve
+     Gülce 3,5 sn konuşmazsa Nova'ya "devam et" notu gider (tur başına bir kez; veda/bitişte yok). */
+  var DEVAM_MS = 3500, devamSaat = 0;
+  function devamPlanla(tur) {
+    clearTimeout(devamSaat);
+    var t = String(tur || "").trim();
+    if (!t || /\?["')\s]*$/.test(t) || /\b(good ?bye|bye)\b/i.test(t) || bitis || durum.bitti) return;
+    /* süre Nova'nın sesi bitince başlar (tur yazısı sesten önce biter) */
+    var sessiz = 0;
+    (function bak() {
+      devamSaat = setTimeout(function () {
+        if (!novaAktif() || bitis || durum.bitti) return;
+        if (K.caliyor()) { sessiz = 0; return bak(); }
+        sessiz += 500;
+        if (sessiz >= DEVAM_MS) K.metin(T.NOT.dersDevam); else bak();
+      }, 500);
+    })();
+  }
   var K = window.GulceKapsul ? window.GulceKapsul.olustur({
     worklet: "../konusma/ses-worklet.js",
     notlar: { veda: T.NOT.dersVeda, sessiz: T.NOT.sessiz },
@@ -179,10 +197,11 @@
         if (NOVA_YAZI[d]) $("novaDurum").textContent = NOVA_YAZI[d];
       },
       yazi: function (kim, parca) {
+        clearTimeout(devamSaat);
         if (kim !== "nova") return;
         novaTur += parca; soz(sonCumle(novaTur));
       },
-      turKapat: function () { novaTur = ""; if (bitis) bitis.hazir = true; },
+      turKapat: function () { devamPlanla(novaTur); novaTur = ""; if (bitis) bitis.hazir = true; },
       arac: aracCagrisi,
       duzey: function (x) { $("novaBar").style.setProperty("--duzey", x.toFixed(2)); },
       kalan: function (sn, az) { var e = $("novaKalan"); e.textContent = C.sureYazi(sn); e.classList.toggle("az", az); },
