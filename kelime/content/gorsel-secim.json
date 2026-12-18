@@ -1,5 +1,13 @@
 {
   "_bilgi": "Kelime Kâşifi kart görselleri: kelime kimliği -> {kaynak, ref, karar, not}. karar: uygun (eski görsel gözle doğrulandı), degis (yeni seçildi, gözle doğrulandı), yok (görsel yok; kelime yalnız yazılı/sesli sorularda), bekliyor (aday var, gözle doğrulanmadı; gösterilmez). kaynak: arasaac (ref = piktogram no), mulberry (ref = EN/<ref>.svg), openmoji (ref = hexcode). Kurulum: python3 scripts/kelime-gorsel.py kur",
+  "deaf": {"kaynak": "arasaac", "ref": 4748, "karar": "degis", "not": "kulakları kapalı, çarpı işaretli; gruptaki kör görseliyle karışmıyor"},
+  "blind": {"kaynak": "arasaac", "ref": 4600, "karar": "degis", "not": "beyaz baston ve rehber köpekli kişi"},
+  "braille": {"kaynak": "arasaac", "ref": 12297, "karar": "degis", "not": "parmakla kabartma noktaları okuyan el; kör görselindeki kişiyle karışmasın diye A1 seçilmedi"},
+  "sign-language": {"kaynak": "arasaac", "ref": 11754, "karar": "degis", "not": "iki kişi elleriyle işaretleşiyor"},
+  "touch": {"kaynak": "arasaac", "ref": 3293, "karar": "degis", "not": "parmak bir nesneye dokunuyor"},
+  "progress": {"kaynak": null, "ref": null, "karar": "yok", "not": "soyut kelime (ilerleme); çizilemez"},
+  "graduate": {"kaynak": "openmoji", "ref": "1F9D1-200D-1F393", "karar": "degis", "not": "mezuniyet kepli kişi; diploma görseliyle karışmıyor"},
+  "diploma": {"kaynak": "arasaac", "ref": 27724, "karar": "degis", "not": "kurdeleli diploma belgesi"},
   "hornbill": {"kaynak": null, "ref": null, "karar": "yok", "not": "Onaylı setlerde boynuzgaga piktogramı yok; başka kuş (tukan vb.) yanıltır"},
   "bear": {"kaynak": "arasaac", "ref": 2488, "karar": "degis"},
   "pangolin": {"kaynak": "arasaac", "ref": 39693, "karar": "degis"},

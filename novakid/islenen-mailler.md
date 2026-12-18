@@ -37,5 +37,6 @@ Kelime Kâşifi'nin Novakid gruplarının hangi ders notundan geldiğinin kaydı
 | 2026-12-12 | Ilda | Acil durumlar: acil durum türleri, acil servisler, operatörün soruları, güvenlik önerileri | `emergencies` | yeni grup (10 kelime); ambulance, fire engine, firefighter, police officer, hospital bankada var |
 | 2026-12-14 | Lucy | Hindistan gezisi: baharatlar (zerdeçal, safran, acı biber) ve yemekleri tanımlayan sıfatlar | `india-spices` | yeni grup (10 kelime); delicious, smell, taste, pepper bankada var |
 | 2026-12-15 | Lucy | Hindistan: Meghalaya ormanları ve hayvanları (boynuzgaga, Himalaya kara ayısı, pangolin) | `india-forest` | yeni grup (9 kelime); forest, rainforest, feather, nest bankada var |
+| 2026-12-17 | Ilda | Helen Keller: işitme ve görme engeli, braille, hızlı ilerleme, üniversite diploması (Radcliffe College, VR gezisi); zor durumda yardım etmek | `helen-keller` | yeni grup (8 kelime); university, college, dream bankada var |
 
 Tarihsiz kalan grup: `festival` (Festivals and films). Notlarda bu karışımla birebir eşleşen bir ders yok; 11-09 dersi ayrı bir festival grubu olarak eklendi.
