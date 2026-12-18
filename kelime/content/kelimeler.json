@@ -3,6 +3,19 @@
   "about": "Kelime Kâşifi kelime bankası. Novakid ders notlarından (Ekim-Aralık 2026). Yeni ders gelince ilgili gruba kelime ya da yeni grup eklenir; en yeni ders en üstte. Novakid gruplarından sonra Cambridge Young Learners (A1 Movers, A2 Flyers) konu paketleri gelir (source: yle-movers / yle-flyers); bunlar yalnız Novakid'in yeni kelimesi bitince sete girer, yeni Novakid dersi onların üstüne eklenir.",
   "groups": [
     {
+      "id": "helen-keller", "title": "Helen Keller", "titleTr": "Helen Keller", "lesson": "2026-12-17",
+      "words": [
+        { "id": "deaf", "en": "deaf", "tr": "sağır, işitme engelli", "ex": "Helen Keller was deaf, so she could not hear any sounds.", "cefr": "B1" },
+        { "id": "blind", "en": "blind", "tr": "kör, görme engelli", "ex": "Helen was blind, so she could not see anything.", "cefr": "B1" },
+        { "id": "braille", "en": "Braille", "tr": "Braille alfabesi", "ex": "Braille has small raised dots that you read with your fingers." },
+        { "id": "sign-language", "en": "sign language", "tr": "işaret dili", "ex": "Her teacher spelled words into Helen's hand with sign language." },
+        { "id": "touch", "en": "touch", "tr": "dokunmak", "ex": "Helen learned about the world by touching things.", "cefr": "A1" },
+        { "id": "progress", "en": "progress", "tr": "ilerleme", "ex": "Helen made fast progress and learned many new words.", "cefr": "B1" },
+        { "id": "graduate", "en": "graduate", "tr": "mezun olmak", "ex": "Helen graduated from college with very good grades.", "cefr": "A2" },
+        { "id": "diploma", "en": "diploma", "tr": "diploma", "ex": "Helen got her college diploma in 1904." }
+      ]
+    },
+    {
       "id": "india-forest", "title": "Forests of India", "titleTr": "Hindistan'ın ormanları", "lesson": "2026-12-15",
       "words": [
         { "id": "hornbill", "en": "hornbill", "tr": "boynuzgaga", "ex": "The hornbill has a very big yellow beak." },
