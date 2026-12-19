@@ -3,6 +3,20 @@
   "about": "Kelime Kâşifi kelime bankası. Novakid ders notlarından (Ekim-Aralık 2026). Yeni ders gelince ilgili gruba kelime ya da yeni grup eklenir; en yeni ders en üstte. Novakid gruplarından sonra Cambridge Young Learners (A1 Movers, A2 Flyers) konu paketleri gelir (source: yle-movers / yle-flyers); bunlar yalnız Novakid'in yeni kelimesi bitince sete girer, yeni Novakid dersi onların üstüne eklenir.",
   "groups": [
     {
+      "id": "turkiye", "title": "Türkiye", "titleTr": "Türkiye", "lesson": "2026-12-19",
+      "words": [
+        { "id": "continent", "en": "continent", "tr": "kıta", "ex": "Istanbul is a city on two continents, Europe and Asia.", "cefr": "A2" },
+        { "id": "bazaar", "en": "bazaar", "tr": "çarşı, pazar", "ex": "The Grand Bazaar in Istanbul has thousands of little shops." },
+        { "id": "carpet", "en": "carpet", "tr": "halı", "ex": "We saw red and blue carpets in the bazaar.", "cefr": "B1" },
+        { "id": "mosque", "en": "mosque", "tr": "cami", "ex": "There are many big, beautiful mosques in Istanbul.", "cefr": "A2" },
+        { "id": "hot-air-balloon", "en": "hot air balloon", "tr": "sıcak hava balonu", "ex": "Hundreds of hot air balloons fly over Cappadocia in the morning." },
+        { "id": "fairy-chimney", "en": "fairy chimney", "tr": "peri bacası", "ex": "A fairy chimney is a tall rock shaped by wind and rain." },
+        { "id": "valley", "en": "valley", "tr": "vadi", "ex": "We walked through a valley between the hills.", "cefr": "A2" },
+        { "id": "wavy", "en": "wavy", "tr": "dalgalı", "ex": "The hills in Cappadocia look wavy, like the sea." },
+        { "id": "theme-park", "en": "theme park", "tr": "tema parkı", "ex": "There is a huge theme park with fun rides in Antalya." }
+      ]
+    },
+    {
       "id": "helen-keller", "title": "Helen Keller", "titleTr": "Helen Keller", "lesson": "2026-12-17",
       "words": [
         { "id": "deaf", "en": "deaf", "tr": "sağır, işitme engelli", "ex": "Helen Keller was deaf, so she could not hear any sounds.", "cefr": "B1" },
