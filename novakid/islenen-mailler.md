@@ -1,6 +1,6 @@
 # Novakid öğretmen notları: işlenen mailler
 
-Kelime Kâşifi'nin Novakid gruplarının hangi ders notundan geldiğinin kaydı. Kaynak: Novakid'in "Öğretmeninizden bir not var" mailleri (24 Ağu – 14 Ara 2026). Tarih dersin tarihidir (maildeki "… tarihinde Gülce ile işlediğimiz ders" satırı), mailin gönderildiği gün değil. Öğretmenler yalnız ilk adıyla yazılır; mail kimliği ve bağlantı yazılmaz.
+Kelime Kâşifi'nin Novakid gruplarının hangi ders notundan geldiğinin kaydı. Kaynak: Novakid'in "Öğretmeninizden bir not var" mailleri (24 Ağu – 19 Ara 2026). Tarih dersin tarihidir (maildeki "… tarihinde Gülce ile işlediğimiz ders" satırı), mailin gönderildiği gün değil. Öğretmenler yalnız ilk adıyla yazılır; mail kimliği ve bağlantı yazılmaz.
 
 "Grup" sütunu `kelime/content/kelimeler.json`'daki grubun kimliğidir. "—" olan dersler gramer ya da okuma dersidir; kelime grubu çıkmadı (nedeni "Not" sütununda).
 
@@ -38,5 +38,6 @@ Kelime Kâşifi'nin Novakid gruplarının hangi ders notundan geldiğinin kaydı
 | 2026-12-14 | Lucy | Hindistan gezisi: baharatlar (zerdeçal, safran, acı biber) ve yemekleri tanımlayan sıfatlar | `india-spices` | yeni grup (10 kelime); delicious, smell, taste, pepper bankada var |
 | 2026-12-15 | Lucy | Hindistan: Meghalaya ormanları ve hayvanları (boynuzgaga, Himalaya kara ayısı, pangolin) | `india-forest` | yeni grup (9 kelime); forest, rainforest, feather, nest bankada var |
 | 2026-12-17 | Ilda | Helen Keller: işitme ve görme engeli, braille, hızlı ilerleme, üniversite diploması (Radcliffe College, VR gezisi); zor durumda yardım etmek | `helen-keller` | yeni grup (8 kelime); university, college, dream bankada var |
+| 2026-12-19 | Ilda | Türkiye: İstanbul (iki kıtadaki şehir, Kapalıçarşı VR gezisi), Kapadokya (kaya oluşumları, dalgalı tepeler, sıcak hava balonları), Antalya'da tema parkı | `turkiye` | yeni grup (9 kelime); hill, rock, cave, balloon, souvenir bankada var |
 
 Tarihsiz kalan grup: `festival` (Festivals and films). Notlarda bu karışımla birebir eşleşen bir ders yok; 11-09 dersi ayrı bir festival grubu olarak eklendi.
