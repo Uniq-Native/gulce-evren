@@ -3,6 +3,21 @@
   "about": "Kelime Kâşifi kelime bankası. Novakid ders notlarından (Ekim-Aralık 2026). Yeni ders gelince ilgili gruba kelime ya da yeni grup eklenir; en yeni ders en üstte. Novakid gruplarından sonra Cambridge Young Learners (A1 Movers, A2 Flyers) konu paketleri gelir (source: yle-movers / yle-flyers); bunlar yalnız Novakid'in yeni kelimesi bitince sete girer, yeni Novakid dersi onların üstüne eklenir.",
   "groups": [
     {
+      "id": "dance", "title": "Dance, dance, dance", "titleTr": "Dans, dans, dans", "lesson": "2026-12-24",
+      "words": [
+        { "id": "dancer", "en": "dancer", "tr": "dansçı", "ex": "The dancer jumps high and spins on the stage.", "cefr": "A2" },
+        { "id": "ballet", "en": "ballet", "tr": "bale", "ex": "My cousin wears pink shoes to her ballet class." },
+        { "id": "hip-hop", "en": "hip-hop", "tr": "hip hop (dans)", "ex": "Hip-hop dancers move fast to loud music.", "cefr": "A2" },
+        { "id": "tap-dance", "en": "tap dance", "tr": "step dansı", "ex": "In tap dance, your shoes make a click-clack sound." },
+        { "id": "dance-studio", "en": "dance studio", "tr": "dans stüdyosu", "ex": "We visited a dance studio in Australia with a 360 video." },
+        { "id": "mirror", "en": "mirror", "tr": "ayna", "ex": "Dancers watch their moves in a big mirror.", "cefr": "A2" },
+        { "id": "rhythm", "en": "rhythm", "tr": "ritim", "ex": "Clap your hands to the rhythm of the music.", "cefr": "A2" },
+        { "id": "audience", "en": "audience", "tr": "seyirci", "ex": "The audience clapped loudly after the show.", "cefr": "A2" },
+        { "id": "prefer", "en": "prefer", "tr": "tercih etmek", "ex": "I prefer hip-hop to ballet because it is faster.", "cefr": "A2" },
+        { "id": "both", "en": "both", "tr": "ikisi de, her ikisi", "ex": "Both dance studios were big and bright.", "cefr": "A1" }
+      ]
+    },
+    {
       "id": "turkiye", "title": "Türkiye", "titleTr": "Türkiye", "lesson": "2026-12-19",
       "words": [
         { "id": "continent", "en": "continent", "tr": "kıta", "ex": "Istanbul is a city on two continents, Europe and Asia.", "cefr": "A2" },
