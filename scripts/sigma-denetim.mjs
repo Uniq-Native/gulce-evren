@@ -247,6 +247,40 @@ async function hikaye(boyut) {
   await js(`localStorage.clear(); indexedDB.deleteDatabase("gulce-hikaye");`);
 }
 
+// ---------- "hikaye-esitle": karakterin görünümü değişince öbür sayfalar (sahte Worker; davranış denetimi, ölçüm değil) ----------
+async function hikayeEsitle() {
+  await git(KOK + "hikaye/");
+  const kun = (c) => ({ v: c, i: c.repeat(64) }), KIT = JSON.parse(JSON.stringify(HIKAYE_KITAP)); KIT.kitaplar[0].kunye = kun("a");
+  await js(`localStorage.clear(); Gulce.store.set("gulce.hikaye", ${JSON.stringify(KIT)}); const D = window.GulceHikayeDepo;
+    for (const n of [1, 2, 3, 4]) await D.koy("kduz/" + n + "-a", ${resimUret("#26A69A", "x")});`);
+  await git(KOK + "hikaye/");
+  await js(`const Bl = window.GulceBulut; Bl.enabled = true; Bl.session = () => ({}); Bl.idToken = () => Promise.resolve("sahte");
+    window.__ist = []; window.__bekle = false; const gercek = window.fetch, R = ${resimUret("#F4511E", "yeni")};
+    window.fetch = async (u, o) => { if (!String(u).endsWith("/resim")) return gercek(u, o);
+      const g = JSON.parse(o.body); window.__ist.push(g); await new Promise((c) => setTimeout(c, 100));
+      while (g.duzelt.esitle && window.__bekle) await new Promise((c) => setTimeout(c, 50));
+      return new Response(JSON.stringify({ resim: R, kalan: 9, kunye: ${JSON.stringify(kun("b"))}, ...(g.duzelt.esitle ? {} : { esitle: { kimler: ["the boy"], sayfalar: [2, 3, 4] } }) }), { status: 200 }); };
+    GulceHikayeDeneme.ac("kduz"); document.querySelector("#okuIleri").click();`);
+  const durum = () => js(`const k = Gulce.store.get("gulce.hikaye").kitaplar[0]; return { a: k.sayfalar.map((s) => s.resim.anahtar), esit: k.sayfalar.filter((s) => s.resim.esit).length, kunye: k.kunye.v,
+    ist: window.__ist.map((g) => [g.no, g.duzelt.istek || "", (g.duzelt.esitle || []).join(), g.referans.length, g.kunye && g.kunye.v]), yazi: document.querySelector("#duzeltDurum").textContent };`);
+  const kontrol = (ad, t, d) => { console.log("  " + (t ? "tamam" : "HATA") + ": " + ad + (t ? "" : " " + JSON.stringify(d))); if (!t) sonuclar.push({ bolum: "hikaye-esitle", ekran: ad, boyut: "-", tamam: false, kayar: false, tasan: [] }); };
+  const degistir = () => js(tikla(".duzelt-oku") + `document.querySelector("#duzeltGir").value = "Tuna'nın saçı siyah olsun"; document.querySelector("#duzeltBtn").click();`);
+  const eski = (d, n) => d.a[n - 1] === "kduz/" + n + "-a";
+  await degistir(); await uyu(3000);
+  let d = await durum();
+  kontrol("1. sayfa değişir, 2 ve 3 kendiliğinden güncellenir, elle çizilen 4 kalır", !eski(d, 1) && !eski(d, 2) && !eski(d, 3) && eski(d, 4) && d.esit === 0 && d.ist.length === 3, d);
+  kontrol("öbür sayfalara yeni künye, karakter adı ve yeni resim gider, serbest istek gitmez", JSON.stringify(d.ist.slice(1)) === '[[2,"","the boy",1,"b"],[3,"","the boy",1,"b"]]', d.ist);
+  kontrol("panel hangi sayfaların güncellendiğini söyler", /2, 3\. sayfaları da güncelliyorum/.test(d.yazi), d.yazi);
+  await js(tikla("#duzeltGeri")); await uyu(1200); d = await durum();
+  kontrol("Eskisine dön bütün sayfaları ve künyeyi geri alır", [1, 2, 3, 4].every((n) => eski(d, n)) && d.kunye === "a", d);
+  await js(tikla("#duzeltKapat") + `window.__bekle = true;`); await degistir(); await uyu(1200);
+  await js(tikla("#duzeltGeri")); await uyu(600); await js(`window.__bekle = false;`); await uyu(1500); d = await durum();
+  kontrol("güncelleme sürerken geri alınca yolda olan ve sıradaki sayfalara dokunulmaz", [1, 2, 3, 4].every((n) => eski(d, n)) && d.esit === 0 && d.kunye === "a" && d.ist.length === 5, d);
+  await js(tikla("#duzeltKapat") + `window.__bekle = true;`); await degistir(); await uyu(1200); await git(KOK + "hikaye/"); d = await js(`return Gulce.store.get("gulce.hikaye").kitaplar[0].sayfalar.filter((s) => s.resim.esit).length;`);
+  kontrol("uygulama kapanınca bekleyen sayfalar kayıtta kalır", d === 2, d);
+  await js(`localStorage.clear(); indexedDB.deleteDatabase("gulce-hikaye");`);
+}
+
 // ---------- soru-cevap bölümleri (bolme, bilsem, ingilizce, ses, kelime): ortak sürücü ----------
 // Açılış, "Başla", her soru türünün ilk sorusu, ilk geri bildirim ve bitiş ekranı ölçülür. Cevap olarak soru kartındaki
 // ilk uygun düğmeye basılır (rakam tuşu varsa bir rakam + Tamam); takılırsa (sürükle-bırak gibi) "Boş bırak" ya da çıkış.
@@ -363,6 +397,7 @@ for (const bolum of BOLUMLER) {
     try {
       if (SENARYO[bolum] && !process.argv.includes("--yalniz-acilis")) await SENARYO[bolum](boyut);
       else if (bolum === "hikaye-duzelt") await hikaye(boyut);
+      else if (bolum === "hikaye-esitle") await hikayeEsitle();
       else {
         // bölüm adı modül kimliği ya da yol olabilir (ör. "veli/?sahte=1")
         const mod = reg.subjects.flatMap((s) => s.modules).find((m) => m.id === bolum);

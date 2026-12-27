@@ -27,7 +27,7 @@ export async function kartYap(apiKey, d, fetchFn = fetch) {
   return kart;
 }
 
-/* Düzeltme isteğinin değerlendirmesi (metin modeli): {uygun: true, degisiklik} | {uygun: false, neden}. Ağ/biçim hatası fırlatır.
+/* Düzeltme isteğinin değerlendirmesi (metin modeli): {uygun: true, degisiklik, sahne} | {uygun: false, neden}. Ağ/biçim hatası fırlatır.
    Metin modelinin kendi güvenlik engeli (istem engellendi, SAFETY bitişi) uygun değil sayılır. */
 export async function duzeltDegerlendir(apiKey, kart, d, fetchFn = fetch) {
   const { r, j } = await cagir(apiKey, ANALIZ_MODEL, duzeltIstegi(kart, d), fetchFn);
@@ -48,8 +48,8 @@ export async function duzeltDegerlendir(apiKey, kart, d, fetchFn = fetch) {
 
 /* Sayfa resmi: {mimeType, data} ya da {engel}. Ağ/model hatası fırlatır. Google'ın güvenlik reddi (400 + safety) engel sayılır.
    degisiklik verilirse (düzelt) istek duzeltResimIstegi ile kurulur: ilk görsel düzeltilecek resim. */
-export async function resimYap(apiKey, kart, d, fetchFn = fetch, degisiklik = "") {
-  const govde = degisiklik && d.duzelt ? duzeltResimIstegi(kart, d, degisiklik) : resimIstegi(kart, d);
+export async function resimYap(apiKey, kart, d, fetchFn = fetch, degisiklik = "", sahne = "") {
+  const govde = degisiklik && d.duzelt ? duzeltResimIstegi(kart, d, degisiklik, sahne) : resimIstegi(kart, d);
   const { r, j } = await cagir(apiKey, RESIM_MODEL, govde, fetchFn);
   if (!r.ok) {
     const m = String((j.error && (j.error.message || j.error.status)) || "");

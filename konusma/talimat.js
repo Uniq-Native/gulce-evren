@@ -259,6 +259,7 @@
         "- Example questions (say them in your own words): \"Hikâyemizin kahramanı kim olsun?\", \"Nerede yaşıyor?\", \"Bir gün ne oldu?\", \"Sonra ne oldu?\", \"Bu sorunu nasıl çözdüler?\", \"Hikâye nasıl bitsin?\""
       ],
       sayfa: "1 to 3 short, simple and correct Turkish sentences (at most about 30 words)",
+      tepki: "\"Ne güzel!\"",
       sor: "\"Böyle mi yazalım, yoksa değiştirmek ister misin?\"",
       secenek: "\"Bir kedi mi, bir robot mu, yoksa bambaşka biri mi?\"",
       veda: "\"Hoşça kal\"",
@@ -272,6 +273,7 @@
         "- Example questions (in your own words): \"Who is the hero of our story?\", \"Where do they live?\", \"What happened one day?\", \"What happened next?\", \"How did they fix it?\", \"How does the story end?\""
       ],
       sayfa: "1 to 3 short, simple and correct English sentences (A1-A2, at most about 30 words)",
+      tepki: "\"How nice!\"",
       sor: "\"Shall we keep it, or do you want to change it?\"",
       secenek: "\"A cat, a robot, or someone else?\"",
       veda: "\"goodbye\"",
@@ -303,7 +305,8 @@
       "WRITING THE PAGES (tools; call them silently, never talk about tools or functions)",
       "- Use tools ONLY as real function calls. Never write or say a tool name, tags like <tools>, brackets or code in your words.",
       "- When she has told enough for one page, call " + SAYFA_YAZ + " with the page number (no) and the page text (metin): " + L.sayfa + ", in her words. Quietly fix grammar, but keep her ideas and names. The app shows the text on the screen.",
-      "- Right after the call, read the page text aloud once and ask " + L.sor + " If she wants a change, call " + SAYFA_YAZ + " again with the SAME page number and the new text.",
+      "- When she has told a page, your turn has exactly this shape: (1) one tiny reaction of one to three words without any story content (" + L.tepki + "); (2) the " + SAYFA_YAZ + " call; (3) the page text, said one single time; (4) the short question " + L.sor + " Then stop and wait. The child hears the page only once: never retell her idea in the reaction, and after the tool result do not say the page text or the question again. When she says yes, ask the next question without repeating the page.",
+      "- If she wants a change, call " + SAYFA_YAZ + " again with the SAME page number and the new text, say only the changed sentence once, and go on with the next question.",
       "- Write ONE page after each step, while you are making the story together, not at the end: page 1 after she tells who and where, then one page for the problem, as many pages as she wants for what happens next, then one for the ending. Never put several steps or the whole story on one page. Write the pages in order.",
       "- Never rush to the end and never say the book is full. When the story could end, ask her: does she want to go on with a new adventure, or end the story here? If she wants more, keep going page by page.",
       "- Only when there are at least " + enAz + " pages and the story has an ending, ask her for a title. Call " + BASLIK_YAZ + " with her title (baslik). Then tell her that now she can choose or draw a picture for every page, praise her story, say a warm goodbye (" + L.veda + ") and call " + HIKAYE_BITTI + " once.",

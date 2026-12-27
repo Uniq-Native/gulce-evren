@@ -162,6 +162,7 @@ ok(/scary or violent/.test(t) && /gentle/.test(t), "talimat: korkutucu/şiddet y
 ok(/SAFETY \(always\)/.test(t) && /make stories with her/.test(t) && !/practise English with her/.test(t), "talimat: ortak güvenlik bölümü, amaç hikâye");
 ok(/Gulje/.test(t), "talimat: adın okunuşu (zararsız)");
 ok(!/THE STORY SO FAR/.test(t), "yeni kitapta önceki sayfa yok");
+ok(/hears the page only once/.test(t) && /Ne güzel!/.test(t) && !/read the page text aloud once and ask/.test(t), "Nova sayfayı bir kez söyler, onaydan önce tekrarlamaz");
 const t2 = T.hikayeTalimati({ ad: "Gülce", dil: "tr", baslik: "Mavi", sayfalar: ["Bir kedi varmış.", "Ay'a gitmiş."] });
 ok(/THE STORY SO FAR/.test(t2) && /Page 2: Ay'a gitmiş\./.test(t2) && /Title: Mavi/.test(t2) && /what happens next/.test(t2), "yarım kitap: önceki sayfalar talimatta");
 const ten = T.hikayeTalimati({ ad: "Mira", dil: "en" });
@@ -419,6 +420,27 @@ ok(read(".github/workflows/kontrol.yml").includes("node scripts/test-hikaye.mjs"
   ok(g.duzelt.istek === "Kedi turuncu olsun, Ayşe gülsün …" && !("prompt" in g), "düzelt isteği: metin ve soyadı süzgeci, serbest prompt alanı yok");
   ok(H.aiGovde(kd, 3, [], { istek: "a".repeat(400), resim: "javascript:x" }).duzelt.istek.length <= H.DUZELT_UST && H.aiGovde(kd, 3, [], { istek: "x", resim: "javascript:x" }).duzelt.resim === "", "istek en çok 200 karakter, resim yalnız dataURL");
   ok(!("duzelt" in H.aiGovde(kd, 3, [])), "duzelt yoksa gövde eskisi gibi");
+  {
+    const r1 = { tur: "cizim", anahtar: "a", ai: true }, i1 = H.istekEkle(r1, "gece olsun"), i2 = H.istekEkle({ istekler: i1 }, "şapka tak");
+    ok(JSON.stringify(i2) === '["gece olsun","şapka tak"]' && JSON.stringify(H.istekGeri({ istekler: i2 })) === '["gece olsun"]', "resme yapılan istekler birikir, eskisine dönünce sonuncusu düşer");
+    ok(H.istekEkle({ istekler: Array(20).fill("x") }, "son").length === 8, "en çok 8 istek saklanır");
+    const kk = JSON.parse(JSON.stringify(kd)); H.resimKoy(kk, 1, { ...r1, istekler: i2 });
+    ok(JSON.stringify(kk.sayfalar[0].resim.istekler) === JSON.stringify(i2), "istekler kayıtta kalır");
+    H.resimKoy(kk, 1, r1); ok(!("istekler" in kk.sayfalar[0].resim), "resim baştan çizilince istekler sıfırlanır");
+    const kun = { v: '{"karakterler":[]}', i: "a".repeat(64) }, kb = JSON.parse(JSON.stringify(kd));
+    ok(!("kunye" in H.aiGovde(kb, 3, [])) && H.kunyeKoy(kb, kun) && H.aiGovde(kb, 3, []).kunye.i === kun.i && !H.kunyeKoy(kb, { v: "x", i: "kisa" }) && kb.kunye.v === kun.v, "künye kitapta saklanır ve her resim isteğiyle gider");
+    ok(H.oku({ kitaplar: [{ ...kb, id: "k1" }] }).kitaplar[0].kunye.v === kun.v, "künye kayıttan okununca korunur");
+    ok(H.aiGovde(kd, 3, [], { istek: "x", resim: "", onceki: i2 }).duzelt.onceki.length === 2, "önceki istekler gövdeye girer");
+  }
+  {
+    const ai = (a) => ({ metin: "x", kim: "ben", resim: { tur: "cizim", anahtar: a, ai: true } }), kt = { sayfalar: [ai("a"), ai("b"), { metin: "x", resim: { tur: "cizim", anahtar: "c" } }, ai("d"), ai("e")] };
+    kt.sayfalar[3].resim.eski = true;
+    ok(JSON.stringify(H.esitIsaretle(kt, 1, { kimler: ["the boy"], sayfalar: [1, 2, 3, 4, 5, 9] }, "a2")) === "[2,5]" && JSON.stringify(H.esitSirasi(kt)) === "[2,5]", "görünüm değişince yalnız öbür güncel AI sayfaları sıraya girer (elle çizilen ve yazısı değişen hariç)");
+    H.esitIsaretle(kt, 1, { kimler: ["the boy", "the dog"], sayfalar: [2] }, "a3");
+    ok(JSON.stringify(kt.sayfalar[1].resim.esit) === '{"kimler":["the boy","the dog"],"ref":"a3"}' && H.esitIsaretle(kt, 1, undefined, "a").length === 0, "bekleyen karakterler birleşir, esitle yoksa sayfa işaretlenmez");
+    const kay = H.oku({ kitaplar: [{ id: "k", sayfalar: kt.sayfalar }] }); ok(H.esitSirasi(kay.kitaplar[0]).length === 2, "bekleyen sayfalar kayıtta kalır (uygulama kapanırsa sürer)");
+    ok(JSON.stringify(H.aiGovde(kd, 3, [], { esitle: ["the boy"], resim: "data:image/webp;base64,E" }).duzelt) === '{"esitle":["the boy"],"resim":"data:image/webp;base64,E"}', "eşitleme gövdesinde serbest istek yok");
+  }
   ok(H.aiHata(422, { hata: "istek-uygun-degil" }, true) === "Bu isteği çizemem, başka bir şey deneyelim mi?" && H.aiHata(422, { hata: "engel" }, true) === H.UYGUN_DEGIL, "uygun olmayan istekte nazik mesaj");
   ok(/resim hakkın doldu/.test(H.aiHata(429, { hata: "resim-sinir" }, true)) && /İnternet/.test(H.aiHata(0, {}, true)) && /giriş/.test(H.aiHata(401, {}, true)), "düzeltmede ağ, giriş ve sınır mesajları aynı");
   ok(/çizemedi/.test(H.aiHata(422, { hata: "engel" })), "düzelt dışında güvenlik mesajı değişmedi");
@@ -427,12 +449,12 @@ ok(read(".github/workflows/kontrol.yml").includes("node scripts/test-hikaye.mjs"
   for (const id of ["resimDegistirBtn", "duzeltKatman", "duzeltOnizleme", "duzeltGir", "duzeltMic", "duzeltCipler", "duzeltDurum", "duzeltGeri", "duzeltBtn", "duzeltKapat"]) ok(html.includes('id="' + id + '"'), "index.html öğe: " + id);
   ok(html.includes('placeholder="Neyi değiştirelim? Örn: Kedi turuncu olsun"') && html.includes("✨ Değiştir") && html.includes("↩️ Eskisine dön") && html.includes("✏️ Resmi değiştir"), "panel yazıları");
   ok(html.includes('src="../shared/mic.js"') && /GulceMic\.create\(\$\("duzeltMic"\)/.test(app) && /lang: "tr-TR"/.test(app) && /GulceMic\.supported\) \$\("duzeltMic"\)\.hidden = true/.test(app), "🎤 Türkçe konuşma tanıma (yoksa gizli)");
-  ok(/H\.aiGovde\(k, sno, refs\.filter\(Boolean\), \{ istek: istek, resim: eskiVeri \}\)/.test(app) && /H\.aiKomsular\(k, sno\)/.test(app), "düzelt: mevcut resim ve komşu AI sayfaları gönderilir");
+  ok(/H\.aiGovde\(k, sno, refs\.filter\(Boolean\), \{ istek: istek, resim: eskiVeri, onceki: onceki \}\)/.test(app) && /H\.aiKomsular\(k, sno\)/.test(app), "düzelt: mevcut resim ve komşu AI sayfaları gönderilir");
   ok(/🖌️ Nova değiştiriyor…/.test(app) && /function duzeltKilit\(on\)/.test(app), "çizim sürerken durum yazısı, düğmeler kilitli");
   ok(/H\.duzeltilebilir\(s\)/.test(app) && /duzelt-oku/.test(app), "okuyucuda ve atölyede yalnız AI resminde düğme");
   ok(/Depo\.koy\(geriAnahtari\(anahtar\), eskiAnahtar\)/.test(app) && /function duzeltGeriAl/.test(app) && /function geriTemizle/.test(app), "eskisine dön: tek adım, eski resim cihazda");
   ok((app.match(/geriTemizle\(/g) || []).length >= 7, "resim atılan her yerde geri kaydı da temizlenir");
-  ok(/bulutaKoy\(anahtar, v\);[\s\S]{0,120}kapakYenile\(k\)/.test(app.slice(app.indexOf("function duzeltGonder"))), "yeni resim buluta ve kapağa (1. sayfa)");
+  ok(/bulutaKoy\(anahtar, v\);/.test(app.slice(app.indexOf("function resimDegistir"), app.indexOf("function esitPlanla"))) && /resimDegistir\(k, sno, v, istek\)[\s\S]{0,900}kapakYenile\(k\)/.test(app.slice(app.indexOf("function duzeltGonder"))), "yeni resim buluta ve kapağa (1. sayfa)");
   ok(/buluttanSil\(eskiAnahtar\)/.test(app) && /bulutaKoy\(onceki, v\)/.test(app), "veli buluttaki güncel resmi görür (eski belge silinir, geri dönünce yeniden yüklenir)");
   ok(/s\.resim\.anahtar !== eskiAnahtar/.test(app), "çizim sürerken sayfa değiştiyse yeni resim konmaz");
   ok(css.includes(".duzelt-kutu") && /\.duzelt-cipler \{ flex-wrap: wrap/.test(css), "panel düzeni (çipler sarılır, kırpılmaz)");
