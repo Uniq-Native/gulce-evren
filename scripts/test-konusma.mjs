@@ -351,7 +351,7 @@ const veli = read("veli/app.js");
 ok(veli.includes('"gulce.konusma"') && veli.includes("renderKonusma") && read("veli/index.html").includes('id="konusma"'), "veli ekranında konuşma bölümü");
 const veliHtml = read("veli/index.html");
 ok(veliHtml.includes('id="konusmaAyar"') && veliHtml.includes('id="novaRapor"') && veliHtml.includes("shared/nova.js"), "veli ekranında süre ayarı ve sohbet raporları");
-ok(/\[15, 30, 45, 60, 90\]/.test(veli) && /bugunEkDk: 15/.test(veli) && /istek\("\/ayar"/.test(veli) && /istek\("\/durum"\)/.test(veli), "veli: sınır seçimi, Bugün +15 dk, Worker uçları");
+ok(/\[15, 30, 45, 60, 90, 120\]/.test(veli) && /bugunEkDk: 15/.test(veli) && /istek\("\/ayar"/.test(veli) && /istek\("\/durum"\)/.test(veli), "veli: sınır seçimi, Bugün +15 dk, Worker uçları");
 ok(/data\["gulce\.nova"\]/.test(veli) && /N\.sikZorlanan\(/.test(veli) && /soyledigi/.test(veli) && /dogrusu/.test(veli), "veli raporu: özet, hatalar, 7 günün zorlandıkları");
 const sw = read("sw.js");
 ok(Number((/var VERSION = "gulce-v(\d+)";/.exec(sw) || [])[1]) >= 25, "sw.js VERSION Nova büyümesiyle (gulce-v25) ya da sonrası");

@@ -9,7 +9,7 @@
      veliOzeti} eklenir, tekrarKelimeleri dersin terimleriyle sınırlanır. Bilinmeyen tur sohbet sayılır (eski sürümler uyumlu). */
 
 export const IZINLI = { "gulce.evren@example.com": "gulce", "gulce.veli@example.com": "veli" };
-export const SINIR_SECENEK = [15, 30, 45, 60, 90];
+export const SINIR_SECENEK = [15, 30, 45, 60, 90, 120];
 export const VARSAYILAN_DK = 30;
 export const EK_UST_DK = 180;          /* bir güne eklenebilecek en çok ek süre */
 export const SAYAC_UST_SN = 70;        /* tek /sayac isteğinde sayılan en çok saniye (istemci dakikada bir yollar) */

@@ -20,7 +20,7 @@
   "use strict";
   var G = window.Gulce, B = window.GulceBulut, N = window.GulceNova, SL = window.SesLogic, GR = window.GulceGrafik;
   var WORKER = "https://gulce-konusma.erkayaemre.workers.dev";
-  var SINIRLAR = [15, 30, 45, 60, 90];
+  var SINIRLAR = [15, 30, 45, 60, 90, 120];
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   /* grafik.js'in döndürdüğü SVG metni (içindeki bütün metinler kaçışlı) */
