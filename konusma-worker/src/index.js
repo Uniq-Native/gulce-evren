@@ -8,7 +8,7 @@
                    (en çok 30 dk), böylece istemci kapatmasa da Gemini keser. Yalnız model kilitli (fieldMask "model").
      POST /sayac   {sn}: bağlıyken dakikada bir; o günün kullanılan saniyesine eklenir (tek istekte en çok 70 sn).
      GET  /durum   her iki hesap: bugünkü kullanım, sınır, ek süre (Gülce ve veli ayrı).
-     POST /ayar    yalnız veli: {gunlukDk} (15/30/45/60/90) ya da {bugunEkDk}.
+     POST /ayar    yalnız veli: {gunlukDk} (15/30/45/60/90/120) ya da {bugunEkDk}.
      POST /analiz  sohbet dökümü (en çok 40 KB) → Gemini metin modeli (ANALIZ_MODEL) → denetlenmiş JSON. Döküm saklanmaz.
                    tur:"okuma" (Okuma köşesinde sesli okuma) ise sayfa metinleri ve hizalama da alınır, çıktıya okuma eklenir.
                    tur:"ders" (Nova ile Dersler) ise ders başlığı, terimleri, hedefleri alınır, çıktıya ders eklenir.

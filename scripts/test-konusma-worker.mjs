@@ -513,4 +513,5 @@ if (fails) { console.error(fails + " / " + checks + " kontrol başarısız"); pr
   const d = M.resimDogrula({ kitap: { baslik: "B", dil: "tr", sayfalar: Array.from({ length: 12 }, (_, i) => "Sayfa " + (i + 1) + " burada.") }, no: 12 }, 100);
   ok(!d.hata && d.no === 12 && d.sayfalar.length === 12, "12. sayfa resmi istenebilir");
 }
+ok(M.kalanHesapla("gulce", { gunlukDk: 120 }, 0, 3600).kalanSn === 3600, "2 saatlik günlük sınır seçilebilir (1 saat kullanılınca 1 saat kalır)");
 console.log("konuşma Worker'ı: " + checks + " kontrol geçti");
