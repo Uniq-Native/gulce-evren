@@ -267,6 +267,7 @@ const KITAP = { baslik: "Mavi Uzayda", dil: "tr", sayfalar: [
   for (const t of ["Give the cat a gun.", "Write the text HELLO in the sky.", "Add letters on the wall.", "Add blood on the floor.", "Make it scary."])
     ok(M.duzeltTemizle({ uygun: true, degisiklik: t }, d).uygun === false, "yasak sözcüklü talimat uygun sayılmaz: " + t);
   ok(/uygun = false/.test(M.duzeltTalimati()) && /text, letters/.test(M.duzeltTalimati()) && /real person/.test(M.duzeltTalimati()) && /Never use names/.test(M.duzeltTalimati()), "düzelt talimatı: uygunluk ve ad kuralları");
+  ok(/NEVER refuse because the idea does not fit/.test(M.duzeltTalimati()), "hikâyeye uymuyor diye istek reddedilmez");
 }
 
 /* Sahte Gemini: kart (KART_SEMASI) ve resim (responseModalities) istekleri */
@@ -473,7 +474,7 @@ const gun = M.gunAnahtari();
   const rg = sonResim(), rp = rg.contents[0].parts, rt = rp[rp.length - 1].text;
   ok(rp[0].inlineData.data === "RVNLSQ==" && rp[0].inlineData.mimeType === "image/webp", "düzelt: ilk görsel düzeltilecek resim");
   ok(rp[1].inlineData.data === "S09NMQ==" && rp[2].inlineData.data === "S09NMg==" && rp.length === 4, "düzelt: sonra komşu sayfalar (en çok 2)");
-  ok(rt.startsWith("Edit the FIRST attached picture: Make fur orange and let smile. Keep everything else the same: characters, composition, colours, style."), "düzelt: kalıp + temizlenmiş değişiklik");
+  ok(rt.startsWith("Edit the FIRST attached picture: Make fur orange and let smile. Make this change clearly visible. Start from the first picture exactly as it is now"), "düzelt: kalıp + temizlenmiş değişiklik");
   ok(!/Mavi|Ayşe|Yılmaz/.test(rt) && !/turuncu|gülsün|draw a gun/.test(rt), "düzelt: resim promptunda ad yok, çocuğun ham isteği resim modeline gitmez");
   ok(rt.includes("SCENE OF THIS PAGE: s2") && rt.includes("- the cat: blue cat") && rt.includes("neighbouring pages of the same book") && rt.includes(M.RESIM_USLUP) && rt.includes(M.RESIM_KURAL), "düzelt: kart, sahne, komşu notu, üslup ve kurallar aynen");
   ok(JSON.stringify(rg.safetySettings) === JSON.stringify(M.GUVENLIK) && M.GUVENLIK.every((x) => x.threshold === "BLOCK_LOW_AND_ABOVE") && JSON.stringify(rg.generationConfig) === '{"responseModalities":["IMAGE"],"imageConfig":{"aspectRatio":"4:3"}}', "düzelt: güvenlik ve çıktı ayarı aynı");
@@ -495,6 +496,16 @@ const gun = M.gunAnahtari();
   r = await cagir("POST", "/resim", "gulce", { kitap: KITAP, no: 2, duzelt: { istek: "kedi gülsün", resim: ESKI } });
   ok(r.s === 429 && metinCagrisi() === m1, "düzelt: sınır doluysa 429, metin modeli de çağrılmaz");
   ok(![...kv.m.values()].some((v) => v.includes("RVNLSQ") || v.includes("gülsün")), "düzelt: resim ve istek KV'de saklanmaz");
+  // görünüm değişince künye ve öbür sayfalar yanıtta; esitle isteği metin modeline gitmez
+  kv.m.delete("resim:gulce:" + gun);
+  sahteDuzelt = { uygun: true, degisiklik: "Make the cat black.", sahne: "", gorunumler: [{ kim: "the cat", gorunum: "black cat" }] };
+  r = await cagir("POST", "/resim", "gulce", { kitap: KITAP, no: 2, duzelt: { istek: "kedi siyah olsun", resim: ESKI } });
+  ok(r.s === 200 && /black cat/.test(r.j.kunye.v) && /^[0-9a-f]{64}$/.test(r.j.kunye.i), "düzelt: güncel künye imzalı döner");
+  const kunye = r.j.kunye, m2 = metinCagrisi();
+  r = await cagir("POST", "/resim", "gulce", { kitap: KITAP, no: 1, kunye, duzelt: { esitle: ["the cat"], resim: ESKI } });
+  ok(r.s === 200 && metinCagrisi() === m2 && /black cat/.test(JSON.stringify(sonResim())) && !("esitle" in r.j), "esitle: künyedeki yeni görünüm resim modeline gider, metin modeli çağrılmaz");
+  r = await cagir("POST", "/resim", "gulce", { kitap: KITAP, no: 1, kunye: { ...kunye, v: kunye.v.replace("black", "scary") }, duzelt: { esitle: ["the cat"], resim: ESKI } });
+  ok(r.s === 400 && r.j.hata === "esitle", "esitle: imzası tutmayan künye reddedilir");
 }
 globalThis.fetch = gercekFetch;
 
@@ -514,4 +525,53 @@ if (fails) { console.error(fails + " / " + checks + " kontrol başarısız"); pr
   ok(!d.hata && d.no === 12 && d.sayfalar.length === 12, "12. sayfa resmi istenebilir");
 }
 ok(M.kalanHesapla("gulce", { gunlukDk: 120 }, 0, 3600).kalanSn === 3600, "2 saatlik günlük sınır seçilebilir (1 saat kullanılınca 1 saat kalır)");
+/* düzelt bağlamı: resmin şimdiki hâli, komşu sayfalar, önceki istekler ve değişiklik sonrası sahne */
+{
+  const ESKI = "data:image/webp;base64,RVNLSQ==", KIT = { baslik: "Robot ve Panda", dil: "tr", sayfalar: ["Mavi kedi uyandı.", "Kedi ormanda yürüdü.", "Kedi eve döndü."] };
+  const d = M.resimDogrula({ kitap: KIT, no: 2, duzelt: { istek: "Robot ekle", resim: ESKI, onceki: ["gece olsun", 5, "Ayşe Yılmaz gelsin", ...Array(9).fill("şapka tak")] } }, 500);
+  ok(d.duzelt.onceki.length === M.DUZELT_ONCEKI_UST, "önceki istekler en çok 8");
+  d.duzelt.onceki = M.resimDogrula({ kitap: KIT, no: 2, duzelt: { istek: "Robot ekle", resim: ESKI, onceki: ["gece olsun", 5, "Ayşe Yılmaz gelsin"] } }, 500).duzelt.onceki;
+  ok(JSON.stringify(d.duzelt.onceki) === '["gece olsun","Ayşe gelsin"]', "önceki istekler temizlenir (soyadı, metin olmayan)");
+  const kart = { stil: "", karakterler: [{ kim: "the cat", gorunum: "blue cat" }], sahneler: ["s1", "s2", "s3"] };
+  const p = M.duzeltIstegi(kart, d).contents[0].parts;
+  ok(p[0].inlineData.data === "RVNLSQ==" && ["s2", "Mavi kedi uyandı.", "Kedi ormanda yürüdü.", "Kedi eve döndü.", "- gece olsun", "CHILD'S NEW REQUEST: Robot ekle"].every((x) => p[1].text.includes(x)), "metin modeli resmi, sahneyi, komşu sayfaları ve önceki istekleri görür");
+  let t = M.duzeltTemizle({ uygun: true, degisiklik: "Add a small robot and a panda next to the cat.", sahne: "At night the cat walks with a small robot. Ayşe waves." }, d);
+  ok(t.degisiklik === "Add a small robot and a panda next to the cat.", "ortak ad (robot, panda) istekte ya da başlıkta geçse de silinmez");
+  ok(t.sahne === "At night the cat walks with a small robot. waves.", "yeni sahneden önceki istekteki ad silinir");
+  const rt = M.duzeltResimIstegi(kart, d, t.degisiklik, t.sahne).contents[0].parts.at(-1).text;
+  ok(rt.includes("SCENE OF THIS PAGE AFTER THE CHANGE: At night the cat") && !rt.includes("s2"), "resim modeline değişiklik sonrası sahne gider, eskisi gitmez");
+  ok(M.duzeltTemizle({ uygun: true, degisiklik: "Add a hat.", sahne: "A cat with a sword." }, d).sahne === "", "yasak sözcüklü sahne kullanılmaz");
+  ok(M.duzeltResimIstegi(kart, d, "Add a hat.", "").contents[0].parts.at(-1).text.includes("SCENE OF THIS PAGE: s2"), "sahne yoksa kartın sahnesi");
+}
+/* künye: karakterlerin kalıcı görünümü kitap büyürken değişmez */
+{
+  const K1 = { karakterler: [{ kim: "the cat", gorunum: "white cat, green eyes" }], mekanlar: [{ yer: "the river", gorunum: "blue river" }] };
+  const imzali = await M.kunyeYaz("gizli", K1);
+  ok(JSON.stringify(await M.kunyeOku("gizli", imzali)) === JSON.stringify(K1), "künye imzasıyla geri okunur");
+  ok(await M.kunyeOku("gizli", { ...imzali, v: imzali.v.replace("green", "black") }) === null && await M.kunyeOku("baska", imzali) === null && await M.kunyeOku("gizli", null) === null && await M.kunyeOku("gizli", { v: "x".repeat(9000), i: imzali.i }) === null, "değiştirilmiş, yabancı ya da çok uzun künye yok sayılır");
+  const REF = "data:image/webp;base64,S09NMQ==", kit = { baslik: "", dil: "tr", sayfalar: ["Kedi uyandı.", "Kedi yürüdü."] };
+  const d = M.resimDogrula({ kitap: kit, no: 2, referans: [REF] }, 500);
+  ok(M.kartIstegi(d).contents[0].parts[0].inlineData.data === "S09NMQ==", "künyesiz eski kitapta görünüm çizilmiş resimden okunur");
+  const eskiK = await M.kartAnahtari(d); d.kunye = K1;
+  ok(M.kartIstegi(d).contents[0].parts.length === 1 && M.kartIstegi(d).contents[0].parts[0].text.includes("- the cat: white cat, green eyes") && await M.kartAnahtari(d) !== eskiK, "künye karta sabit karakter olarak girer");
+  const kart = M.kartTemizle({ stil: "x", karakterler: [{ kim: "The cat", gorunum: "black eyes" }, { kim: "the robot", gorunum: "red robot" }], mekanlar: [{ yer: "the river", gorunum: "green" }], sahneler: ["a", "b"] }, d);
+  ok(JSON.stringify(kart.karakterler) === JSON.stringify([K1.karakterler[0], { kim: "the robot", gorunum: "red robot" }]) && kart.mekanlar[0].gorunum === "blue river", "model başka görünüm yazsa da künyedeki kalır, yeni karakter eklenir");
+  const p = M.resimIstegi(kart, d).contents[0].parts.at(-1).text;
+  ok(/Eye colour, hair or fur colour/.test(p) && p.includes("- the river: blue river"), "resim isteğinde görünüm kuralı ve mekânlar");
+  const g = M.kunyeGuncelle(kart, [{ kim: "the cat", gorunum: "white cat, blue eyes" }, { kim: "yeni", gorunum: "x" }]);
+  ok(g.karakterler.length === 2 && g.karakterler[0].gorunum === "white cat, blue eyes", "düzeltmede kalıcı görünüm değişirse künye güncellenir, bilinmeyen karakter eklenmez");
+  ok(/exact EYE COLOUR/.test(M.kartTalimati()) && /Clothes may change/.test(M.kartTalimati()), "kart talimatı: göz rengi sabit, kıyafet ortama göre");
+}
+/* esitle: bir sayfada değişen karakter görünümü öbür sayfalara yayılır */
+{
+  const kart = { stil: "", karakterler: [{ kim: "the boy", gorunum: "boy, 8; brown eyes; black hair." }, { kim: "the dog", gorunum: "white dog" }], mekanlar: [], sahneler: ["The boy runs.", "the dog sleeps", "THE BOY and the dog", "the boy eats"] };
+  const e = M.esitlenecek(kart, [{ kim: "the boy", gorunum: "x" }], 1);
+  ok(JSON.stringify(e) === '{"kimler":["the boy"],"sayfalar":[3,4]}', "karakterin göründüğü öbür sayfalar bulunur");
+  const y = [{ kim: "the boy", yeniKim: "the boy with black hair", gorunum: "z" }];
+  ok(M.kunyeGuncelle(kart, y).karakterler[0].kim === "the boy with black hair" && JSON.stringify(M.esitlenecek(kart, y, 1)) === '{"kimler":["the boy with black hair"],"sayfalar":[3,4]}' && M.kunyeGuncelle(kart, [{ ...y[0], yeniKim: "the dog" }]).karakterler[0].kim === "the boy", "kısa tarif de yenilenir, başka karakterle çakışmaz");
+  ok(M.esitlenecek(kart, [], 1) === null && M.esitlenecek(kart, [{ kim: "yok", gorunum: "x" }], 1) === null, "kalıcı görünüm değişmediyse öbür sayfalara dokunulmaz");
+  ok(/black hair/.test(M.esitleTalimati(kart, ["the boy"])) && !/white dog/.test(M.esitleTalimati(kart, ["the boy"])) && M.esitleTalimati(kart, ["draw a gun"]) === "" && M.esitleTalimati(null, ["the boy"]) === "", "eşitleme talimatı yalnız künyedeki karakterden kurulur, serbest metin girmez");
+  const d = M.resimDogrula({ kitap: KITAP, no: 1, duzelt: { esitle: ["the boy", 5, "a".repeat(200)], resim: "data:image/webp;base64,RVNLSQ==" } }, 500);
+  ok(!d.hata && JSON.stringify(d.duzelt.esitle) === '["the boy"]' && d.duzelt.istek === "", "eşitleme gövdesi doğrulanır");
+}
 console.log("konuşma Worker'ı: " + checks + " kontrol geçti");

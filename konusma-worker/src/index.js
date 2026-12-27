@@ -27,7 +27,7 @@
    değişken tanımlansa bile açılmaz. Yayın: konusma-worker/ içinde `wrangler deploy` (README'de). */
 import { rolBul, gunAnahtari, ayarOku, kalanHesapla, tokenSuresi, sayacArtisi, ayarIstegi, dokumDogrula, ANALIZ_MODEL } from "./mantik.js";
 import { analizYap } from "./analiz.js";
-import { resimDogrula, resimKalan, kartAnahtari, RESIM_MODEL, KART_TTL } from "./mantik.js";
+import { resimDogrula, resimKalan, kartAnahtari, kunyeOku, kunyeYaz, kunyeGuncelle, esitlenecek, esitleTalimati, RESIM_MODEL, KART_TTL } from "./mantik.js";
 import { kartYap, resimYap, duzeltDegerlendir } from "./resim.js";
 
 const PROJE = "project-9d70f88b-8cf8-4430-aa4";
@@ -144,6 +144,7 @@ async function resimUcu(req, env, kv, kim, gun, origin) {
   const sayK = "resim:" + kim.rol + ":" + gun;
   const once = resimKalan(kim.rol, await sayiOku(kv, sayK));
   if (!once.kalan) return json({ hata: "resim-sinir", kalan: 0, sinir: once.sinir }, 429, origin);
+  d.kunye = await kunyeOku(env.GEMINI_API_KEY, g.kunye);
   let kart = null;
   const kartK = await kartAnahtari(d);
   try { kart = JSON.parse((await kv.get(kartK)) || "null"); } catch (e) { kart = null; }
@@ -151,33 +152,42 @@ async function resimUcu(req, env, kv, kim, gun, origin) {
     try {
       kart = await kartYap(env.GEMINI_API_KEY, d);
       await kv.put(kartK, JSON.stringify(kart), { expirationTtl: KART_TTL });
+      /* sıradaki sayfa aynı metinle ama yeni künyeyle gelir: kart yeniden yazılmasın */
+      const k2 = await kartAnahtari({ ...d, kunye: kart });
+      if (k2 !== kartK) await kv.put(k2, JSON.stringify(kart), { expirationTtl: KART_TTL });
     } catch (e) {
       console.log("kart hatası", String(e && e.message));
       return json({ hata: "resim" }, 502, origin);
     }
   }
   /* Düzelt: önce metin modeli isteği değerlendirir; uygun değilse resim modeli çağrılmaz, sayaç artmaz */
-  let degisiklik = "";
-  if (d.duzelt) {
+  let degisiklik = "", yeniSahne = "", esit = null;
+  if (d.duzelt && d.duzelt.esitle) {
+    degisiklik = esitleTalimati(d.kunye, d.duzelt.esitle);
+    if (!degisiklik) return json({ hata: "esitle", kalan: once.kalan }, 400, origin);
+  } else if (d.duzelt) {
     let dg = null;
     try { dg = await duzeltDegerlendir(env.GEMINI_API_KEY, kart, d); } catch (e) {
       console.log("düzelt hatası", String(e && e.message));
       return json({ hata: "resim", kalan: once.kalan }, 502, origin);
     }
     if (!dg.uygun) { console.log("düzelt uygun değil", dg.neden); return json({ hata: "istek-uygun-degil", kalan: once.kalan }, 422, origin); }
-    degisiklik = dg.degisiklik;
+    degisiklik = dg.degisiklik; yeniSahne = dg.sahne;
+    esit = esitlenecek(kart, dg.gorunumler, d.no);
+    kart = kunyeGuncelle(kart, dg.gorunumler);
   }
   const kul = once.kullanilan + 1;
   await kv.put(sayK, String(kul), { expirationTtl: GUN_TTL });
   const kalan = Math.max(0, once.sinir - kul);
   let y = null;
-  try { y = await resimYap(env.GEMINI_API_KEY, kart, d, undefined, degisiklik); } catch (e) {
+  try { y = await resimYap(env.GEMINI_API_KEY, kart, d, undefined, degisiklik, yeniSahne); } catch (e) {
     console.log("resim hatası", String(e && e.message));
     return json({ hata: "resim", kalan }, 502, origin);
   }
   if (y.engel) { console.log("resim engeli", y.engel); return json({ hata: "engel", kalan }, 422, origin); }
   /* Büyük base64'ü JSON.stringify'a sokmadan (CPU) yanıt: base64'te kaçış gerektiren karakter yok */
-  return new Response('{"resim":"data:' + y.mimeType + ";base64," + y.data + '","kalan":' + kalan + ',"model":"' + RESIM_MODEL + '"}',
+  return new Response('{"resim":"data:' + y.mimeType + ";base64," + y.data + '","kalan":' + kalan + ',"model":"' + RESIM_MODEL + '","kunye":' + JSON.stringify(await kunyeYaz(env.GEMINI_API_KEY, kart)) +
+    (esit ? ',"esitle":' + JSON.stringify(esit) : "") + '}',
     { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...cors(origin) } });
 }
 

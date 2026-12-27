@@ -2,7 +2,8 @@
    Kayıt Gulce.store "gulce.hikaye" (bulut eşitlemesi kapsar; yalnız metin, banka resim kimliği ve küçük kapak):
      { kitaplar: [{ id, baslik, dil: "tr"|"en", olustu, guncel (ms), bitti, bitisTarih ("YYYY-MM-DD"),
                     sayfalar: [{ metin, kim: "nova"|"ben", resim: null | {tur: "banka", id: "0006-03"} | {tur: "cizim", anahtar, ai?, eski?} }],
-                    kapak: null | "data:image/jpeg;base64,..." (yalnız kapak çizimi, en çok KAPAK_UST karakter) }],   en yeni başta
+                    kapak: null | "data:image/jpeg;base64,..." (yalnız kapak çizimi, en çok KAPAK_UST karakter),
+                    kunye: null | {v, i} (karakterlerin sabit görünümü; Worker imzalı) }],   en yeni başta
        sessions: [{ date, time, kitap, baslik, sayfa, secs, nova, tur: "bitti"|"nova" }],                     son OTURUM_UST
        acik: kitap kimliği (yarım kalan, açık kitap) | null,
        silinen: [{ id, zaman (ms) }] }   silinen kitapların işareti (tombstone), son SILINEN_UST: başka cihazdaki eski kopya
@@ -73,11 +74,23 @@
     if (r.tur === "banka" && BANKA_ID.test(String(r.id || ""))) return { tur: "banka", id: String(r.id) };
     if (r.tur === "cizim" && typeof r.anahtar === "string" && r.anahtar) {
       var c = { tur: "cizim", anahtar: r.anahtar };
-      if (r.ai === true) { c.ai = true; if (r.eski === true) c.eski = true; }
+      if (r.ai === true) { c.ai = true; if (r.eski === true) c.eski = true;
+        var ist = dizi(r.istekler).map(function (x) { return typeof x === "string" ? duzeltIstek(x) : ""; }).filter(Boolean).slice(-ISTEK_EN_COK);
+        if (ist.length) c.istekler = ist;
+        /* esit: karakterin görünümü "ref" resminde değişti, bu sayfa da uydurulacak (sırada) */
+        var es = obj(r.esit), ek = dizi(es.kimler).filter(function (x) { return typeof x === "string" && x; }).slice(0, 6);
+        if (ek.length) c.esit = { kimler: ek, ref: String(es.ref || "") }; }
       return c;
     }
     return null;
   }
+  /* Kitabın karakter/mekân künyesi: Worker yazar ve imzalar ({v, i}); burada yalnız saklanır ve her resim isteğiyle geri gider,
+     karakterler sayfadan sayfaya aynı görünsün. */
+  function kunyeOku(x) {
+    x = obj(x);
+    return typeof x.v === "string" && x.v && x.v.length <= 6000 && /^[0-9a-f]{64}$/.test(String(x.i || "")) ? { v: x.v, i: x.i } : null;
+  }
+  function kunyeKoy(kitap, x) { var y = kunyeOku(x); if (y) kitap.kunye = y; return !!y; }
   function kitapOku(k) {
     k = obj(k);
     if (!k.id) return null;
@@ -89,7 +102,7 @@
         s = obj(s);
         return { metin: metinTemizle(s.metin || ""), kim: s.kim === "nova" ? "nova" : "ben", resim: resimOku(s.resim) };
       }),
-      kapak: kapak
+      kapak: kapak, kunye: kunyeOku(k.kunye)
     };
   }
   function silinenOku(v) {
@@ -115,7 +128,7 @@
     var id = "k" + simdi.toString(36);
     while (bul(kayit, id)) id += "x";
     var k = { id: id, baslik: "", dil: DILLER.indexOf(o.dil) >= 0 ? o.dil : "tr", olustu: simdi, guncel: simdi, bitti: false, bitisTarih: "",
-      sayfalar: [], kapak: null };
+      sayfalar: [], kapak: null, kunye: null };
     kayit.kitaplar.unshift(k);
     kayit.acik = id;
     /* çok kitap birikirse en eski BİTMEMİŞ boş taslaklar atılır; biten kitap atılmaz */
@@ -388,17 +401,40 @@
   }
   /* Düzeltilebilir resim: yalnız Nova'nın çizdiği (elle çizilen ve bankadan seçilen değil) */
   function duzeltilebilir(s) { return aiMi(s); }
-  var DUZELT_UST = 200;
+  var DUZELT_UST = 200, ISTEK_EN_COK = 8;
+  /* Bu resme şimdiye dek yapılan istekler (resim.istekler, en yeni 8): yeni istek bunların üstüne konur. Resim baştan çizilince sıfırlanır. */
+  function istekEkle(resim, istek) { return dizi(resim && resim.istekler).concat([duzeltIstek(istek)]).filter(Boolean).slice(-ISTEK_EN_COK); }
+  /* Worker'ın {kimler, sayfalar} yanıtı: karakterin göründüğü öbür güncel AI sayfaları işaretlenir. Dönüş: işaretlenen sayfa numaraları */
+  function esitIsaretle(kitap, no, esitle, ref) {
+    var e = obj(esitle), kimler = dizi(e.kimler).filter(function (x) { return typeof x === "string" && x; });
+    if (!kimler.length) return [];
+    return dizi(e.sayfalar).filter(function (n) {
+      var s = n !== no && kitap.sayfalar[n - 1];
+      if (!s || !aiMi(s) || s.resim.eski) return false;
+      var on = s.resim.esit ? s.resim.esit.kimler : [];
+      s.resim.esit = { kimler: on.concat(kimler.filter(function (k) { return on.indexOf(k) < 0; })).slice(0, 6), ref: ref };
+      return true;
+    });
+  }
+  function esitSirasi(kitap) {
+    var out = [];
+    dizi(kitap && kitap.sayfalar).forEach(function (s, i) { if (aiMi(s) && !s.resim.eski && s.resim.esit) out.push(i + 1); });
+    return out;
+  }
+  function istekGeri(resim) { return dizi(resim && resim.istekler).slice(0, -1); }
   var DUZELT_CIP = ["Renkleri değiştir", "Arkaya bir şey ekle", "Gülümsesin", "Gece olsun", "Daha büyük çiz"];
   var DUZELT_BASKA = ["Gökyüzüne yıldızlar ekle", "Herkes gülümsesin", "Yere çiçekler ekle", "Arkaya gökkuşağı ekle", "Renkler daha parlak olsun"];
   /* Düzeltme isteği: metin süzgeci + soyadı süzgeci, en çok 200 karakter ("" = boş) */
   function duzeltIstek(t) { return metinTemizle(soyadSil(t), DUZELT_UST - 1); }
   /* POST /resim gövdesi: yalnız kitabın metni, sayfa numarası ve referans görseller (serbest prompt alanı yok).
-     duzelt {istek, resim}: biten resmi değiştirme; istek Worker'da önce metin modelinden geçer, resim modeline ham gitmez. */
+     duzelt {istek, resim, onceki}: biten resmi değiştirme; istek Worker'da önce metin modelinden geçer, resim modeline ham gitmez. */
   function aiGovde(kitap, no, referanslar, duzelt) {
     var g = { kitap: { baslik: kitap.baslik || "", dil: kitap.dil, sayfalar: kitap.sayfalar.map(function (s) { return s.metin; }) }, no: no,
       referans: dizi(referanslar).filter(function (r) { return typeof r === "string" && /^data:image\//.test(r); }).slice(0, 2) };
-    if (duzelt) g.duzelt = { istek: duzeltIstek(duzelt.istek), resim: typeof duzelt.resim === "string" && /^data:image\//.test(duzelt.resim) ? duzelt.resim : "" };
+    if (kitap.kunye) g.kunye = kitap.kunye;
+    if (duzelt) g.duzelt = { istek: duzeltIstek(duzelt.istek), resim: typeof duzelt.resim === "string" && /^data:image\//.test(duzelt.resim) ? duzelt.resim : "",
+      onceki: dizi(duzelt.onceki).map(duzeltIstek).filter(Boolean).slice(-ISTEK_EN_COK) };
+    if (duzelt && duzelt.esitle) g.duzelt = { esitle: duzelt.esitle, resim: g.duzelt.resim };
     return g;
   }
   var UYGUN_DEGIL = "Bu isteği çizemem, başka bir şey deneyelim mi?";
@@ -426,7 +462,7 @@
 
   return {
     KEY: KEY, SILINEN_UST: SILINEN_UST, soyadSil: soyadSil, sayfaTasi: sayfaTasi, aiMi: aiMi, aiSirasi: aiSirasi, aiReferans: aiReferans,
-    aiGovde: aiGovde, aiHata: aiHata, aiKomsular: aiKomsular, duzeltilebilir: duzeltilebilir, duzeltIstek: duzeltIstek, DUZELT_UST: DUZELT_UST,
+    aiGovde: aiGovde, aiHata: aiHata, aiKomsular: aiKomsular, duzeltilebilir: duzeltilebilir, duzeltIstek: duzeltIstek, kunyeKoy: kunyeKoy, esitIsaretle: esitIsaretle, esitSirasi: esitSirasi, istekEkle: istekEkle, istekGeri: istekGeri, DUZELT_UST: DUZELT_UST,
     DUZELT_CIP: DUZELT_CIP, DUZELT_BASKA: DUZELT_BASKA, UYGUN_DEGIL: UYGUN_DEGIL, aiVar: aiVar, aiNotu: aiNotu, veliKitaplari: veliKitaplari, SAYFA_EN_AZ: SAYFA_EN_AZ, SAYFA_EN_COK: SAYFA_EN_COK, METIN_UST: METIN_UST, BASLIK_UST: BASLIK_UST,
     KITAP_UST: KITAP_UST, OTURUM_UST: OTURUM_UST, KAPAK_UST: KAPAK_UST, BULUT_UST: BULUT_UST, ARACLAR: [SAYFA_YAZ, BASLIK_YAZ, BITTI],
     metinTemizle: metinTemizle, oku: oku, bul: bul, yeniKitap: yeniKitap, sayfaYaz: sayfaYaz, sayfaSil: sayfaSil, resimKoy: resimKoy,
