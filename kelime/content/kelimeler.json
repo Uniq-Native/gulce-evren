@@ -3,6 +3,21 @@
   "about": "Kelime Kâşifi kelime bankası. Novakid ders notlarından (Ekim-Aralık 2026). Yeni ders gelince ilgili gruba kelime ya da yeni grup eklenir; en yeni ders en üstte. Novakid gruplarından sonra Cambridge Young Learners (A1 Movers, A2 Flyers) konu paketleri gelir (source: yle-movers / yle-flyers); bunlar yalnız Novakid'in yeni kelimesi bitince sete girer, yeni Novakid dersi onların üstüne eklenir.",
   "groups": [
     {
+      "id": "steve-jobs", "title": "Steve Jobs and Apple", "titleTr": "Steve Jobs ve Apple", "lesson": "2026-12-28",
+      "words": [
+        { "id": "computer", "en": "computer", "tr": "bilgisayar", "ex": "Steve Jobs and his friend built their first computer in a garage.", "cefr": "A1" },
+        { "id": "laptop", "en": "laptop", "tr": "dizüstü bilgisayar", "ex": "My laptop is light, so I can carry it in my bag." },
+        { "id": "smartphone", "en": "smartphone", "tr": "akıllı telefon", "ex": "You can take photos and play games on a smartphone." },
+        { "id": "keyboard", "en": "keyboard", "tr": "klavye", "ex": "I type my name on the keyboard.", "cefr": "B1" },
+        { "id": "hardware", "en": "hardware", "tr": "donanım (dokunabildiğin parçalar)", "ex": "The screen and the keyboard are computer hardware." },
+        { "id": "software", "en": "software", "tr": "yazılım (bilgisayardaki programlar)", "ex": "Software tells the computer what to do.", "cefr": "A2" },
+        { "id": "company", "en": "company", "tr": "şirket", "ex": "Apple is a big company that makes phones and computers.", "cefr": "A2" },
+        { "id": "founder", "en": "founder", "tr": "kurucu", "ex": "Steve Jobs was one of the founders of Apple." },
+        { "id": "ceo", "en": "CEO", "tr": "CEO, şirketin en üst yöneticisi", "ex": "The CEO is the most important person in a company." },
+        { "id": "logo", "en": "logo", "tr": "logo, amblem", "ex": "The first Apple logo showed a man sitting under a tree.", "cefr": "B1" }
+      ]
+    },
+    {
       "id": "dance", "title": "Dance, dance, dance", "titleTr": "Dans, dans, dans", "lesson": "2026-12-24",
       "words": [
         { "id": "dancer", "en": "dancer", "tr": "dansçı", "ex": "The dancer jumps high and spins on the stage.", "cefr": "A2" },
