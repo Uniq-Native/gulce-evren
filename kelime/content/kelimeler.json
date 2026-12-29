@@ -3,6 +3,20 @@
   "about": "Kelime Kâşifi kelime bankası. Novakid ders notlarından (Ekim-Aralık 2026). Yeni ders gelince ilgili gruba kelime ya da yeni grup eklenir; en yeni ders en üstte. Novakid gruplarından sonra Cambridge Young Learners (A1 Movers, A2 Flyers) konu paketleri gelir (source: yle-movers / yle-flyers); bunlar yalnız Novakid'in yeni kelimesi bitince sete girer, yeni Novakid dersi onların üstüne eklenir.",
   "groups": [
     {
+      "id": "apple-products", "title": "Comparing Apple products", "titleTr": "Apple ürünlerini karşılaştırma", "lesson": "2026-12-29",
+      "words": [
+        { "id": "popular", "en": "popular", "tr": "popüler, çok sevilen", "ex": "The iPhone is one of the most popular phones in the world.", "cefr": "A2" },
+        { "id": "modern", "en": "modern", "tr": "modern, çağdaş", "ex": "New computers are thinner and more modern than old ones.", "cefr": "A2" },
+        { "id": "old-fashioned", "en": "old-fashioned", "tr": "eski moda", "ex": "My grandpa's big old phone looks very old-fashioned.", "cefr": "B1" },
+        { "id": "advanced", "en": "advanced", "tr": "gelişmiş, ileri", "ex": "This new tablet is more advanced than my old one.", "cefr": "A2" },
+        { "id": "launch", "en": "launch", "tr": "(yeni ürünü) piyasaya sürmek", "ex": "Apple launched the first iPhone in 2007.", "cefr": "B1" },
+        { "id": "design", "en": "design", "tr": "tasarım; tasarlamak", "ex": "I want to design my own logo with a lion and a giraffe.", "cefr": "A1" },
+        { "id": "device", "en": "device", "tr": "cihaz, alet", "ex": "A tablet is the best device for drawing pictures.", "cefr": "B1" },
+        { "id": "thick", "en": "thick", "tr": "kalın", "ex": "Old laptops were thicker and heavier than new ones.", "cefr": "A1" },
+        { "id": "heavy", "en": "heavy", "tr": "ağır", "ex": "This box is too heavy for me to carry.", "cefr": "A1" }
+      ]
+    },
+    {
       "id": "steve-jobs", "title": "Steve Jobs and Apple", "titleTr": "Steve Jobs ve Apple", "lesson": "2026-12-28",
       "words": [
         { "id": "computer", "en": "computer", "tr": "bilgisayar", "ex": "Steve Jobs and his friend built their first computer in a garage.", "cefr": "A1" },

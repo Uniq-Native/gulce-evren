@@ -1,6 +1,6 @@
 # Novakid öğretmen notları: işlenen mailler
 
-Kelime Kâşifi'nin Novakid gruplarının hangi ders notundan geldiğinin kaydı. Kaynak: Novakid'in "Öğretmeninizden bir not var" mailleri (24 Ağu – 28 Ara 2026). Tarih dersin tarihidir (maildeki "… tarihinde Gülce ile işlediğimiz ders" satırı), mailin gönderildiği gün değil. Öğretmenler yalnız ilk adıyla yazılır; mail kimliği ve bağlantı yazılmaz.
+Kelime Kâşifi'nin Novakid gruplarının hangi ders notundan geldiğinin kaydı. Kaynak: Novakid'in "Öğretmeninizden bir not var" mailleri (24 Ağu – 29 Ara 2026). Tarih dersin tarihidir (maildeki "… tarihinde Gülce ile işlediğimiz ders" satırı), mailin gönderildiği gün değil. Öğretmenler yalnız ilk adıyla yazılır; mail kimliği ve bağlantı yazılmaz.
 
 "Grup" sütunu `kelime/content/kelimeler.json`'daki grubun kimliğidir. "—" olan dersler gramer ya da okuma dersidir; kelime grubu çıkmadı (nedeni "Not" sütununda).
 
@@ -42,5 +42,6 @@ Kelime Kâşifi'nin Novakid gruplarının hangi ders notundan geldiğinin kaydı
 | 2026-12-24 | Ilda | Dans, dans, dans: popüler dans türleri, ABD ve Avustralya'da iki dans stüdyosu (VR), other / others / another / both, I prefer / I would like ile tercihler | `dance` | yeni grup (10 kelime); dance, stage, costume, step, spin bankada var |
 | 2026-12-26 | Ilda | Dans, dans, dans (24 Aralık dersinin tekrarı): dans türleri, other / others / another / both, I prefer / I would like ile tercihler | `dance` | grup zaten vardı (24 Aralık); yeni kelime eklenmedi |
 | 2026-12-28 | Lucy | Steve Jobs ve Apple: Apple'ın kurucuları, Apple ürünlerinin tarihi, ilk Apple logosu, Prag'daki Apple Müzesi (VR); hardware, software, CEO | `steve-jobs` | yeni grup (10 kelime); museum, screen, invent, designer bankada var |
+| 2026-12-29 | Lucy | Apple ürünlerinin tarihi, ilk Apple logosu; cihazları karşılaştırma (karşılaştırmalı ve en üstün sıfatlar); kendi logonu tasarla | `apple-products` | yeni grup (9 kelime); thin, expensive, tablet bankada var |
 
 Tarihsiz kalan grup: `festival` (Festivals and films). Notlarda bu karışımla birebir eşleşen bir ders yok; 11-09 dersi ayrı bir festival grubu olarak eklendi.
