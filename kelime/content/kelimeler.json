@@ -3,6 +3,21 @@
   "about": "Kelime Kâşifi kelime bankası. Novakid ders notlarından (Ekim-Aralık 2026). Yeni ders gelince ilgili gruba kelime ya da yeni grup eklenir; en yeni ders en üstte. Novakid gruplarından sonra Cambridge Young Learners (A1 Movers, A2 Flyers) konu paketleri gelir (source: yle-movers / yle-flyers); bunlar yalnız Novakid'in yeni kelimesi bitince sete girer, yeni Novakid dersi onların üstüne eklenir.",
   "groups": [
     {
+      "id": "unusual-transport", "title": "Unusual transport around the world", "titleTr": "Dünyadan alışılmadık ulaşım araçları", "lesson": "2026-12-31",
+      "words": [
+        { "id": "tuk-tuk", "en": "tuk-tuk", "tr": "tuk-tuk (üç tekerlekli motorlu taksi)", "ex": "In Thailand, we rode a noisy tuk-tuk through the busy streets." },
+        { "id": "cable-car", "en": "cable car", "tr": "teleferik", "ex": "The cable car is not as fast as a plane, but it is fun!" },
+        { "id": "hovercraft", "en": "hovercraft", "tr": "hava yastıklı tekne", "ex": "A hovercraft can travel on water and on land." },
+        { "id": "ferry", "en": "ferry", "tr": "feribot", "ex": "We took the ferry across the sea with our car.", "cefr": "B1" },
+        { "id": "monorail", "en": "monorail", "tr": "tek raylı tren", "ex": "The monorail goes above the streets on one big rail." },
+        { "id": "tram", "en": "tram", "tr": "tramvay", "ex": "A tram is as long as a train, but it drives in the city.", "cefr": "A2" },
+        { "id": "double-decker-bus", "en": "double-decker bus", "tr": "iki katlı otobüs", "ex": "I always sit upstairs on the red double-decker bus in London." },
+        { "id": "vehicle", "en": "vehicle", "tr": "taşıt, araç", "ex": "A tuk-tuk is a small vehicle with three wheels.", "cefr": "B1" },
+        { "id": "unusual", "en": "unusual", "tr": "alışılmadık, sıra dışı", "ex": "Riding a camel to school is very unusual!", "cefr": "A2" },
+        { "id": "location", "en": "location", "tr": "konum, yer", "ex": "Can you find the location of Thailand on the map?", "cefr": "B1" }
+      ]
+    },
+    {
       "id": "apple-products", "title": "Comparing Apple products", "titleTr": "Apple ürünlerini karşılaştırma", "lesson": "2026-12-29",
       "words": [
         { "id": "popular", "en": "popular", "tr": "popüler, çok sevilen", "ex": "The iPhone is one of the most popular phones in the world.", "cefr": "A2" },
